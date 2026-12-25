@@ -1,0 +1,36 @@
+import React from 'react';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { View, StyleSheet } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { NonProductionBanner } from '@kin/design-system';
+import { ThemeProvider } from '../lib/theme-context';
+import { ErrorBoundary } from '../components/ErrorBoundary';
+
+export default function RootLayout() {
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider>
+        <ErrorBoundary>
+          <View style={styles.container}>
+            <NonProductionBanner />
+            <View style={styles.content}>
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  contentStyle: { backgroundColor: '#FFFFFF' },
+                }}
+              />
+            </View>
+          </View>
+          <StatusBar style="auto" />
+        </ErrorBoundary>
+      </ThemeProvider>
+    </SafeAreaProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+  content: { flex: 1 },
+});

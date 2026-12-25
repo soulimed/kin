@@ -30,7 +30,9 @@ class Settings(BaseSettings):
             return self.jwt_secret
         if self.env == "development":
             return "dev-only-insecure-jwt-secret-change-in-production"
-        raise ValueError("BACKEND_JWT_SECRET must be set in non-development environments")
+        raise ValueError(
+            "BACKEND_JWT_SECRET must be set in non-development environments"
+        )
 
     @property
     def async_database_url(self) -> str:

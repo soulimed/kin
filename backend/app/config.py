@@ -1,8 +1,6 @@
-"""Application configuration via environment variables.
+"""Application configuration via environment variables."""
 
-Postgres and Redis URLs are declared as optional architectural boundaries.
-Phase 1A does not connect to them.
-"""
+import secrets
 
 from pydantic_settings import BaseSettings
 
@@ -15,11 +13,41 @@ class Settings(BaseSettings):
     port: int = 8000
     cors_origins: list[str] = ["http://localhost:8081", "http://localhost:5173"]
 
-    database_url: str = ""
+    database_url: str = "postgresql+asyncpg://kin:kin@localhost:5432/kin"
     redis_url: str = ""
-    session_secret: str = ""
+
+    jwt_secret: str = ""
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 30
+    refresh_token_expire_days: int = 30
+
+    email_verification_expire_hours: int = 24
+    password_reset_expire_hours: int = 1
 
     model_config = {"env_prefix": "BACKEND_", "env_file": ".env", "extra": "ignore"}
+
+    @property
+    def jwt_secret_key(self) -> str:
+        if self.jwt_secret:
+            return self.jwt_secret
+        if self.env == "development":
+            return "dev-only-insecure-jwt-secret-change-in-production"
+        raise ValueError("BACKEND_JWT_SECRET must be set in non-development environments")
+
+    @property
+    def async_database_url(self) -> str:
+        url = self.database_url
+        if url.startswith("postgresql://"):
+            url = url.replace("postgresql://", "postgresql+asyncpg://", 1)
+        return url
+
+    @property
+    def sync_database_url(self) -> str:
+        """Synchronous URL for Alembic migrations."""
+        url = self.database_url
+        if "+asyncpg" in url:
+            url = url.replace("+asyncpg", "")
+        return url
 
 
 settings = Settings()

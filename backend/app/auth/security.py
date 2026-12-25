@@ -27,7 +27,9 @@ def create_access_token(user_id: uuid.UUID, session_id: uuid.UUID) -> str:
         "exp": expire,
         "type": "access",
     }
-    return jwt.encode(payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
+    return jwt.encode(
+        payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm
+    )
 
 
 def create_refresh_token() -> str:

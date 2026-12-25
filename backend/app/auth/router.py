@@ -44,9 +44,7 @@ RATE_LIMIT_MAX = 10
 def _check_rate_limit(key: str) -> None:
     now = datetime.now(UTC).timestamp()
     window_start = now - RATE_LIMIT_WINDOW
-    _rate_limit_store[key] = [
-        ts for ts in _rate_limit_store[key] if ts > window_start
-    ]
+    _rate_limit_store[key] = [ts for ts in _rate_limit_store[key] if ts > window_start]
     if len(_rate_limit_store[key]) >= RATE_LIMIT_MAX:
         raise ApiError(
             status_code=429,
@@ -88,7 +86,7 @@ async def login(
     db: AsyncSession = Depends(get_db),
 ) -> TokenResponse:
     _check_rate_limit(f"login:{_client_ip(request)}")
-    user, access_token, refresh_token = await login_user(
+    _user, access_token, refresh_token = await login_user(
         db, email=body.email, password=body.password
     )
     return TokenResponse(
@@ -120,7 +118,9 @@ async def logout(
 ) -> MessageResponse:
     authorization = request.headers.get("authorization", "")
     if not authorization.startswith("Bearer "):
-        raise ApiError(status_code=401, code="UNAUTHORIZED", message="Not authenticated")
+        raise ApiError(
+            status_code=401, code="UNAUTHORIZED", message="Not authenticated"
+        )
 
     payload = decode_access_token(authorization[7:])
     if payload and "sid" in payload:

@@ -19,7 +19,7 @@ KIN’s **planning-stage** technical architecture is documented in:
 Deferred: cloud provider (E4), data residency (E5), messaging E2E (E8), media-safety **providers** (E10 — requirements defined in Phase 0; providers before wider public media).
 
 Decision record: [phase-0/founder-approval-list.md](./phase-0/founder-approval-list.md).  
-Roadmap: [phase-0/roadmap.md](./phase-0/roadmap.md) (Phase 0–8).  
+Roadmap: [phase-0/roadmap.md](./phase-0/roadmap.md) (Phase 0–8; Market=3, Messenger=4).  
 MVP cut-line (Phase 1+2 combined): [phase-0/mvp-scope.md](./phase-0/mvp-scope.md).  
 Sketches: [phase-0/db-design-sketch.md](./phase-0/db-design-sketch.md), [phase-0/security-architecture.md](./phase-0/security-architecture.md).
 

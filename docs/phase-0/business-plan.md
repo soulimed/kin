@@ -1,6 +1,6 @@
 # KIN — Business plan (Phase 0)
 
-**Status:** Aligned to founder decisions (2026-12-25 Africa/Tunis). **H1** (full pack acceptance) still deferred.  
+**Status:** Aligned to founder decisions (2026-12-25 Africa/Tunis). **H1** (full pack acceptance) still deferred. Revision 3: Market=Phase 3, Messenger=Phase 4.  
 **Source brief:** [founder-brief.md](./founder-brief.md)  
 **Decisions:** [founder-approval-list.md](./founder-approval-list.md)  
 **Financial assumptions:** [financial-projections.md](./financial-projections.md)
@@ -129,7 +129,7 @@ Payments posture: prefer licensed PSP checkout/settlement; avoid unauthorized mo
 
 1. **Geography:** Tunisia
 2. **Clients:** Android + iOS first (React Native + Expo); **web later**
-3. **Product:** Progressive modules — Foundation + KIN Social first (MVP = Phase 1+2; [mvp-scope.md](./mvp-scope.md); [roadmap.md](./roadmap.md))
+3. **Product:** Progressive modules — Foundation + KIN Social first (MVP = Phase 1+2; [mvp-scope.md](./mvp-scope.md); [roadmap.md](./roadmap.md) — then Market Phase 3, Messenger Phase 4)
 4. **Beta [D B4]:** Closed alpha → invite Tunisian beta; exact count/mechanics deferred (no public registration / no referrals in MVP docs)
 5. **Validation gate before international:** retention, trust/safety incident rates, marketplace unit economics (when Market launches), support load
 6. **Legal [D G1–G2]:** Tunisian counsel before public beta; counsel-reviewed ToS, Privacy, Community Guidelines before beta
@@ -147,7 +147,7 @@ Payments posture: prefer licensed PSP checkout/settlement; avoid unauthorized mo
 | Incumbent network effects | Niche communities + commerce utility; polish UX |
 | Monetization vs privacy conflict | Placement ads only; hard bans on selling sensitive data |
 | Regulatory / data protection gaps | Counsel before beta; residency TBD (**[D] E5**) |
-| Scope creep across six modules | Strict progressive roadmap (Phase 0–8); MVP discipline; Market before Messenger if forced (B3) |
+| Scope creep across six modules | Strict progressive roadmap (Phase 0–8); MVP discipline; Market before Messenger (B2/B3 Approved) |
 
 Detail: [risks-and-compliance.md](./risks-and-compliance.md), [legal-risk-register.md](./legal-risk-register.md).
 

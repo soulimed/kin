@@ -15,7 +15,7 @@ Questions **still open** after founder decisions (2026-12-25 Africa/Tunis). Reso
 | Minimum age? | **18+** launch; minors after legal/safety review (A3) |
 | Positioning vs clones? | Privacy-conscious integrated ecosystem (A5) |
 | MVP cut-line? | Social + accounts/security/admin/moderation (B1) — **final wording under MVP doc review** |
-| Market vs Messenger priority? | Market next; Market over Messenger if forced (B2–B3) |
+| Market vs Messenger priority? | Market next after Social; Market over Messenger if forced (B2–B3). Roadmap numbers: Messenger=Phase 3, Market=Phase 4 — see [roadmap.md](./roadmap.md) |
 | Beta shape? | Closed alpha → invite Tunisian beta; count TBD (B4) |
 | Commission? | Configurable 5%; validate vs PSP/sellers (C1) |
 | Ads model? | Placements + privacy-conscious targeting (C2) |
@@ -24,7 +24,7 @@ Questions **still open** after founder decisions (2026-12-25 Africa/Tunis). Reso
 | Fraud copy? | Risk-reduction only (D2) |
 | Public ID fields? | No gov ID/biometrics on profiles (D3) |
 | Mobile / backend stack? | RN+Expo+TS; FastAPI; Postgres; Redis (E1–E2) |
-| Architecture? | Modular monolith Phase 1 (E3) |
+| Architecture? | Modular monolith from Phase 1 Foundation (E3) |
 | Admin / realtime? | React+TS admin; WebSockets (E6–E7) |
 | Auth MVP? | Email verification + optional TOTP; SMS not default (E9) |
 | Money role? | Licensed PSP; avoid unauthorized money transmitter (F2) |
@@ -37,6 +37,7 @@ Questions **still open** after founder decisions (2026-12-25 Africa/Tunis). Reso
 
 1. Exact media limits (image file size / count / dimensions) for MVP posts? *(MVP: [mvp-open-questions.md](./mvp-open-questions.md) M9; video out of MVP)*
 2. Groups/communities in MVP or strictly post-MVP? *(MVP default: out — confirm M4)*
+2b. Privacy/follow model Option A/B/C? *(MVP: M8 / M25–M26)*
 3. Studio: cosmetic-only, or also layout/accessibility packs in v1?
 4. Live: creator application / gating requirements?
 5. What’s the brand voice (formal vs youth-casual) in AR/FR?
@@ -75,7 +76,7 @@ Questions **still open** after founder decisions (2026-12-25 Africa/Tunis). Reso
 23. E2E messaging requirements document content (E8 deferred — write when Messenger nears)?
 24. Push providers (FCM/APNs) and whether/when SMS OTP vendor in Tunisia (E9)?
 25. Passkeys evaluation timeline (E9)?
-26. Media-safety / CSAM provider shortlist before public media launch (E10)? *(MVP gate clarity: M10–M11)*
+26. Media-safety / CSAM provider shortlist before wider public media (E10)? *(MVP gate clarity: M10–M11, M27)*
 27. Self-host vs managed AI for listing moderation (F5)?
 28. Multi-region active-active needed before international, or single region + DR?
 29. Expo workflow details (EAS, OTA updates policy) for Phase 1?
@@ -97,7 +98,7 @@ Questions **still open** after founder decisions (2026-12-25 Africa/Tunis). Reso
 ## Still open — Go-to-market
 
 37. First beachhead audience (university, creators, SMB vertical)?
-38. Invite-only growth mechanics detail?
+38. Invite-only growth mechanics detail? *(MVP: M24 — allowlist/codes/admin; no referrals/public registration)*
 39. App Store / Play listing localization and screenshots ownership?
 40. Metrics thresholds that unlock international expansion?
 
@@ -106,6 +107,7 @@ Questions **still open** after founder decisions (2026-12-25 Africa/Tunis). Reso
 ## Still open — Process
 
 41. **H1:** When does founder accept the full Phase 0 pack? *(MVP cut-line: M22–M23)*
+41b. Confirm roadmap Phase 0–8 numbering (M31) and B3-vs-order under capacity pressure (M32)?
 42. Preferred cadence for founder review of Phase 0 revisions?
 43. Should any Phase 0 docs be shared outside the private repo? (roadmap stays internal — H3)
 

@@ -1,13 +1,16 @@
-# Phase 0 — Business & technical planning pack
+# Phase 0 — Business, product and technical planning pack
 
-**Status:** Founder decision matrix recorded (2026-12-25 Africa/Tunis). **H1** (final pack acceptance) still **deferred**. MVP cut-line rewritten for founder review — see [mvp-scope.md](./mvp-scope.md) and [mvp-review-notes.md](./mvp-review-notes.md). Planning only — no application feature implementation until H1 (or an explicit subset) plus **H2** gates.
+**Status:** Founder decision matrix recorded (2026-12-25 Africa/Tunis). **H1** (final pack acceptance) still **deferred**. MVP cut-line **Revision 2** — roadmap Phase 0–8 consistency + privacy/media/age/invite/DoD gaps. See [mvp-scope.md](./mvp-scope.md), [mvp-review-notes.md](./mvp-review-notes.md), [mvp-open-questions.md](./mvp-open-questions.md). Planning only — no application feature implementation until H1 (or an explicit subset) plus **H2** gates.
 
 **Source of truth for product intent:** [founder-brief.md](./founder-brief.md)  
-**Decision record:** [founder-approval-list.md](./founder-approval-list.md)
+**Decision record (authoritative):** [founder-approval-list.md](./founder-approval-list.md)
 
 **Market:** Tunisia first; architecture ready for later international expansion.
 
 **Approved stack:** React Native + Expo + TypeScript · Python + FastAPI · PostgreSQL · Redis · React + TypeScript admin · WebSockets · modular monolith.
+
+**Roadmap (internal):** Phase 0 planning · 1 Foundation · 2 KIN Social · 3 Messenger · 4 Market · 5 Studio · 6 Ads/business accounts · 7 Live · 8 Security/compliance/production readiness — [roadmap.md](./roadmap.md).  
+**MVP delivery:** combined Phase 1 + Phase 2 requirements in [mvp-scope.md](./mvp-scope.md) (does not renumber the roadmap).
 
 **Hard constraints (from brief):**
 
@@ -28,14 +31,14 @@
 | Document | Purpose |
 |----------|---------|
 | [founder-brief.md](./founder-brief.md) | Faithful record of the founder product brief |
-| [founder-approval-list.md](./founder-approval-list.md) | Decision + rationale matrix (A1–H3) |
+| [founder-approval-list.md](./founder-approval-list.md) | Decision + rationale matrix (A1–H3) — **authoritative** |
 | [business-plan.md](./business-plan.md) | Vision, market, audiences, monetization, launch, metrics |
 | [product-blueprint.md](./product-blueprint.md) | Six modules, UX principles, privacy/trust |
 | [technical-blueprint.md](./technical-blueprint.md) | Approved stack & architecture (deferred items marked) |
-| [mvp-scope.md](./mvp-scope.md) | **Authoritative MVP cut-line** (self-contained; testable) |
+| [mvp-scope.md](./mvp-scope.md) | **Authoritative MVP cut-line** (Phase 1+2 combined; testable) |
 | [mvp-review-notes.md](./mvp-review-notes.md) | MVP review: changes, gaps, risks, recommendations |
 | [mvp-open-questions.md](./mvp-open-questions.md) | Founder decisions still needed for MVP acceptance |
-| [roadmap.md](./roadmap.md) | Phased delivery roadmap (**internal** until founder publishes) |
+| [roadmap.md](./roadmap.md) | Phased delivery roadmap Phase 0–8 (**internal** until founder publishes) |
 | [risks-and-compliance.md](./risks-and-compliance.md) | Privacy, fraud posture, regulatory notes (assumptions) |
 | [open-questions.md](./open-questions.md) | Remaining open questions (full Phase 0 list) |
 
@@ -43,14 +46,14 @@
 
 | Document | Purpose |
 |----------|---------|
-| [prd-summary.md](./prd-summary.md) | Concise PRD summary for Social MVP |
+| [prd-summary.md](./prd-summary.md) | Concise PRD summary for Social MVP (Phase 1+2) |
 | [financial-projections.md](./financial-projections.md) | Financial **assumptions** (no fake precision) |
 | [db-design-sketch.md](./db-design-sketch.md) | Early PostgreSQL domain sketch |
 | [security-architecture.md](./security-architecture.md) | Security architecture baseline |
 | [identity-strategy.md](./identity-strategy.md) | Identity / verification strategy |
 | [privacy-requirements.md](./privacy-requirements.md) | Privacy requirements |
 | [legal-risk-register.md](./legal-risk-register.md) | Legal risk register (assumptions) |
-| [phase-acceptance-criteria.md](./phase-acceptance-criteria.md) | Exit criteria per phase |
+| [phase-acceptance-criteria.md](./phase-acceptance-criteria.md) | Exit criteria per phase (0–8) |
 
 ---
 
@@ -61,7 +64,8 @@
 3. Review [business-plan.md](./business-plan.md) and [product-blueprint.md](./product-blueprint.md).
 4. Treat [technical-blueprint.md](./technical-blueprint.md) as the **approved** stack (E4/E5/E8/E10 provider selection still deferred).
 5. Confirm [mvp-scope.md](./mvp-scope.md); read [mvp-review-notes.md](./mvp-review-notes.md); answer [mvp-open-questions.md](./mvp-open-questions.md).
-6. Track broader leftovers in [open-questions.md](./open-questions.md).
-7. Accept the pack (**H1**) before Phase 1 code.
+6. Confirm [roadmap.md](./roadmap.md) Phase 0–8 numbers (and B3 product-priority note).
+7. Track broader leftovers in [open-questions.md](./open-questions.md).
+8. Accept the pack (**H1**) before Phase 1 code — **not** approved by this revision.
 
 Related repo docs: [docs/README.md](../README.md), [docs/architecture.md](../architecture.md).

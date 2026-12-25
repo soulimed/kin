@@ -20,8 +20,10 @@ Project documentation lives here.
 | [phase-0/business-plan.md](./phase-0/business-plan.md) | Business plan |
 | [phase-0/product-blueprint.md](./phase-0/product-blueprint.md) | Product / modules blueprint |
 | [phase-0/technical-blueprint.md](./phase-0/technical-blueprint.md) | Technical blueprint (approved stack) |
-| [phase-0/mvp-scope.md](./phase-0/mvp-scope.md) | MVP scope |
-| [phase-0/roadmap.md](./phase-0/roadmap.md) | Phased roadmap (internal) |
+| [phase-0/mvp-scope.md](./phase-0/mvp-scope.md) | MVP scope (Phase 1+2 combined cut-line) |
+| [phase-0/mvp-review-notes.md](./phase-0/mvp-review-notes.md) | MVP review notes |
+| [phase-0/mvp-open-questions.md](./phase-0/mvp-open-questions.md) | Founder MVP open questions |
+| [phase-0/roadmap.md](./phase-0/roadmap.md) | Phased roadmap 0–8 (internal) |
 | [phase-0/risks-and-compliance.md](./phase-0/risks-and-compliance.md) | Risks & compliance notes |
 | [phase-0/open-questions.md](./phase-0/open-questions.md) | Remaining open questions |
 | [phase-0/prd-summary.md](./phase-0/prd-summary.md) | PRD summary |

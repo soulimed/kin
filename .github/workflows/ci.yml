@@ -51,26 +51,35 @@ jobs:
           python-version: '3.12'
       - name: Install dependencies
         run: pip install -r requirements.txt aiosqlite
-      - name: Debug and run tests
+      - name: Run all checks
         shell: bash
         run: |
-          set -o pipefail
-          echo '=== Python version ==='
-          python --version
-          echo ''
-          echo '=== Running pytest ==='
-          python -m pytest tests/ -v --tb=long 2>&1 | tee /tmp/pytest.log
-          PYTEST_RC=${PIPESTATUS[0]}
-          echo ''
-          echo '=== Running ruff check ==='
-          ruff check . 2>&1 | tee /tmp/ruff-check.log
-          RUFF_CHECK_RC=${PIPESTATUS[0]}
-          echo ''
-          echo '=== Running ruff format ==='
-          ruff format --check . 2>&1 | tee /tmp/ruff-format.log
-          RUFF_FORMAT_RC=${PIPESTATUS[0]}
-          echo ''
-          echo "=== Exit codes: pytest=$PYTEST_RC ruff-check=$RUFF_CHECK_RC ruff-format=$RUFF_FORMAT_RC ==="
-          if [ $PYTEST_RC -ne 0 ] || [ $RUFF_CHECK_RC -ne 0 ] || [ $RUFF_FORMAT_RC -ne 0 ]; then
-            exit 1
-          fi
+          FAIL=0
+          echo '### Python' >> $GITHUB_STEP_SUMMARY
+          python --version >> $GITHUB_STEP_SUMMARY 2>&1
+          echo '' >> $GITHUB_STEP_SUMMARY
+
+          echo '### Pytest' >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          python -m pytest tests/ -v --tb=long > /tmp/pytest.log 2>&1 || FAIL=1
+          cat /tmp/pytest.log >> $GITHUB_STEP_SUMMARY
+          cat /tmp/pytest.log
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          echo '' >> $GITHUB_STEP_SUMMARY
+
+          echo '### Ruff Check' >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          ruff check . > /tmp/ruff-check.log 2>&1 || FAIL=1
+          cat /tmp/ruff-check.log >> $GITHUB_STEP_SUMMARY
+          cat /tmp/ruff-check.log
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          echo '' >> $GITHUB_STEP_SUMMARY
+
+          echo '### Ruff Format' >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          ruff format --check . > /tmp/ruff-format.log 2>&1 || FAIL=1
+          cat /tmp/ruff-format.log >> $GITHUB_STEP_SUMMARY
+          cat /tmp/ruff-format.log
+          echo '```' >> $GITHUB_STEP_SUMMARY
+
+          exit $FAIL

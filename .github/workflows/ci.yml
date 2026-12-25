@@ -50,37 +50,41 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install dependencies
-        run: pip install -r requirements.txt aiosqlite
-      - name: Capture debug output
         run: |
-          mkdir -p /tmp/ci-debug
-          echo '=== PYTHON VERSION ===' > /tmp/ci-debug/output.txt
-          python --version >> /tmp/ci-debug/output.txt 2>&1
-          echo '' >> /tmp/ci-debug/output.txt
-          echo '=== PIP LIST ===' >> /tmp/ci-debug/output.txt
-          pip list >> /tmp/ci-debug/output.txt 2>&1
-          echo '' >> /tmp/ci-debug/output.txt
-          echo '=== RUFF CHECK ===' >> /tmp/ci-debug/output.txt
-          ruff check . >> /tmp/ci-debug/output.txt 2>&1 || true
-          echo '' >> /tmp/ci-debug/output.txt
-          echo '=== RUFF FORMAT CHECK ===' >> /tmp/ci-debug/output.txt
-          ruff format --check . >> /tmp/ci-debug/output.txt 2>&1 || true
-          echo '' >> /tmp/ci-debug/output.txt
-          echo '=== PYTEST ===' >> /tmp/ci-debug/output.txt
-          python -m pytest tests/ -v --tb=long >> /tmp/ci-debug/output.txt 2>&1 || true
-          echo '' >> /tmp/ci-debug/output.txt
-          echo '=== FILE LISTING ===' >> /tmp/ci-debug/output.txt
-          find . -name '*.py' -not -path './venv/*' | sort >> /tmp/ci-debug/output.txt 2>&1
-          cat /tmp/ci-debug/output.txt
-      - name: Upload debug output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: backend-debug-output
-          path: /tmp/ci-debug/output.txt
+          pip install -r requirements.txt aiosqlite 2>&1 | tee /tmp/pip-output.txt
+          echo '### Pip Install' >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          tail -5 /tmp/pip-output.txt >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
       - name: Run tests
-        run: python -m pytest tests/ -v
+        run: |
+          set +e
+          python -m pytest tests/ -v --tb=long 2>&1 | tee /tmp/pytest-output.txt
+          PYTEST_EXIT=$?
+          echo '### Pytest Output' >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          cat /tmp/pytest-output.txt >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          exit $PYTEST_EXIT
       - name: Ruff check
-        run: ruff check .
+        if: always()
+        run: |
+          set +e
+          ruff check . 2>&1 | tee /tmp/ruff-check-output.txt
+          RUFF_EXIT=$?
+          echo '### Ruff Check' >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          cat /tmp/ruff-check-output.txt >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          exit $RUFF_EXIT
       - name: Ruff format
-        run: ruff format --check .
+        if: always()
+        run: |
+          set +e
+          ruff format --check . 2>&1 | tee /tmp/ruff-format-output.txt
+          RUFF_EXIT=$?
+          echo '### Ruff Format' >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          cat /tmp/ruff-format-output.txt >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          exit $RUFF_EXIT

@@ -1,0 +1,15 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "paths": {
+      "@kin/shared": ["../../packages/shared/src/index.ts"],
+      "@kin/shared/*": ["../../packages/shared/src/*"],
+      "@kin/design-system": ["../../packages/design-system/src/index.ts"],
+      "@kin/design-system/*": ["../../packages/design-system/src/*"],
+      "@kin/api-client": ["../../packages/api-client/src/index.ts"],
+      "@kin/api-client/*": ["../../packages/api-client/src/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"]
+}

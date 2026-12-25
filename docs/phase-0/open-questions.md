@@ -1,82 +1,112 @@
 # KIN — Open questions (Phase 0)
 
-Questions not fully settled by the founder brief. Related proposals live in [founder-approval-list.md](./founder-approval-list.md).
+Questions **still open** after founder decisions (2026-12-25 Africa/Tunis). Resolved items are struck or moved to “Resolved.” Related decisions: [founder-approval-list.md](./founder-approval-list.md).
 
 ---
 
-## Product
+## Resolved by founder decisions (do not re-litigate)
 
-1. Follow vs friend (or hybrid) for Social MVP graph?
-2. Exact media limits (video length, file size) for MVP posts?
-3. Groups/communities in MVP or strictly post-MVP?
-4. Should Messenger ship a thin “seller chat” with Market before general social DMs?
-5. Studio: cosmetic-only, or also layout/accessibility packs in v1?
-6. Live: creator application / gating requirements?
-7. What languages ship on day one (AR/FR/EN mix)?
-8. What’s the brand voice (formal vs youth-casual) in AR/FR?
-
----
-
-## Trust & ID
-
-9. Which verification levels exist at Market launch vs Social-only?
-10. Will KIN ever require government ID for ordinary social users, or only sellers/businesses?
-11. Biometrics: on-device only, or server-side templates with a vendor?
-12. How long are ID documents retained after check?
-13. What exact badge strings are approved (localized)?
-
----
-
-## Market & monetization
-
-14. Is 5% commission inclusive or exclusive of payment processing fees?
-15. Who pays shipping by default? Platform-suggested rates?
-16. Allowed categories at Market launch (and banned categories)?
-17. Inventory model: single-item C2C, SMB catalogs, or both?
-18. Refunds: KIN-mediated escrow vs seller-direct with dispute escalation?
-19. Ads: which placements first (feed, Market home, profile)?
-20. Premium pack SKUs and prices in TND?
+| Was | Resolution |
+|-----|------------|
+| Follow vs friend for MVP? | **Asymmetric follow**; close friends later (A1) |
+| Languages day one? | **AR + FR primary; EN secondary** (A2) |
+| Minimum age? | **18+** launch; minors after legal/safety review (A3) |
+| Positioning vs clones? | Privacy-conscious integrated ecosystem (A5) |
+| MVP cut-line? | Social + accounts/security/admin/moderation (B1) |
+| Market vs Messenger priority? | Market next; Market over Messenger if forced (B2–B3) |
+| Beta shape? | Closed alpha → invite Tunisian beta; count TBD (B4) |
+| Commission? | Configurable 5%; validate vs PSP/sellers (C1) |
+| Ads model? | Placements + privacy-conscious targeting (C2) |
+| Studio vs creator subs? | Studio paid packs first; creator subs later (C3) |
+| Badge wording? | “Identity checked” / levels; never auto-trustworthy (D1) |
+| Fraud copy? | Risk-reduction only (D2) |
+| Public ID fields? | No gov ID/biometrics on profiles (D3) |
+| Mobile / backend stack? | RN+Expo+TS; FastAPI; Postgres; Redis (E1–E2) |
+| Architecture? | Modular monolith Phase 1 (E3) |
+| Admin / realtime? | React+TS admin; WebSockets (E6–E7) |
+| Auth MVP? | Email verification + optional TOTP; SMS not default (E9) |
+| Money role? | Licensed PSP; avoid unauthorized money transmitter (F2) |
+| Counsel / policies / LICENSE / LE? | G1–G4 as approved |
+| Phase 1 gate / roadmap publicity? | H2 / H3 as approved |
 
 ---
 
-## Technical
+## Still open — Product
 
-21. Flutter vs React Native (hiring/skills constraint)?
-22. Backend language preference?
-23. Cloud + data residency choice given Tunisian counsel?
-24. E2E encryption for Messenger — required for brand promise or defer?
-25. Push providers (FCM/APNs) and SMS OTP vendor in Tunisia?
-26. Self-host vs managed AI for listing moderation (privacy vs speed)?
-27. Multi-region active-active needed before international, or single region + DR?
-
----
-
-## Legal / ops
-
-28. Exact personal-data registration and DPO-like obligations in Tunisia?
-29. Minimum age and Market age (same or higher)?
-30. Content categories illegal or restricted under Tunisian law (counsel list)?
-31. Business entity that contracts with users and PSP?
-32. Support hours / language for beta moderation?
-33. Insurance or reserve for buyer protection payouts?
+1. Exact media limits (video length, file size) for MVP posts?
+2. Groups/communities in MVP or strictly post-MVP?
+3. Studio: cosmetic-only, or also layout/accessibility packs in v1?
+4. Live: creator application / gating requirements?
+5. What’s the brand voice (formal vs youth-casual) in AR/FR?
+6. Exact invite beta count (B4 left count deferred)?
 
 ---
 
-## Go-to-market
+## Still open — Trust & ID
 
-34. First beachhead audience (university, creators, SMB vertical)?
-35. Invite-only growth mechanics?
-36. App Store / Play listing localization and screenshots ownership?
-37. Metrics thresholds that unlock international expansion?
-
----
-
-## Process
-
-38. Which approval-list items are hard blockers for starting Phase 1 code?
-39. Preferred cadence for founder review of Phase 0 revisions?
-40. Should any Phase 0 docs be shared outside the private repo?
+7. Which verification levels exist at Market launch vs Social-only? (docs/biometrics deferred — D4)
+8. Will KIN ever require government ID for ordinary social users, or only sellers/businesses?
+9. Biometrics: on-device only, or server-side templates with a vendor? (after D4)
+10. How long are ID documents retained after check?
+11. Exact badge strings approved (localized AR/FR/EN)?
 
 ---
 
-As answers arrive, update the relevant blueprint and mark the matching row on [founder-approval-list.md](./founder-approval-list.md); remove or strike resolved questions here.
+## Still open — Market & monetization
+
+12. Is 5% commission inclusive or exclusive of payment processing fees?
+13. Who pays shipping by default? Platform-suggested rates?
+14. Allowed categories at Market launch (and banned categories)?
+15. Inventory model: single-item C2C, SMB catalogs, or both?
+16. Refunds: KIN-mediated escrow vs seller-direct with dispute escalation?
+17. Ads: which placements first (feed, Market home, profile)?
+18. Premium pack SKUs and prices in TND? (C4 business pricing also deferred)
+19. Buyer protection window length (F3)?
+20. Listing review SLA hours (F4)?
+
+---
+
+## Still open — Technical
+
+21. Cloud provider comparison outcome (E4)?
+22. Data residency after Tunisian legal + market assessment (E5)?
+23. E2E messaging requirements document content (E8 deferred — write when Messenger nears)?
+24. Push providers (FCM/APNs) and whether/when SMS OTP vendor in Tunisia (E9)?
+25. Passkeys evaluation timeline (E9)?
+26. Media-safety / CSAM provider shortlist before public media launch (E10)?
+27. Self-host vs managed AI for listing moderation (F5)?
+28. Multi-region active-active needed before international, or single region + DR?
+29. Expo workflow details (EAS, OTA updates policy) for Phase 1?
+
+---
+
+## Still open — Legal / ops
+
+30. Exact personal-data registration and DPO-like obligations in Tunisia?
+31. Content categories illegal or restricted under Tunisian law (counsel list)?
+32. Business entity that contracts with users and PSP?
+33. Support hours / language for beta moderation?
+34. Insurance or reserve for buyer protection payouts?
+35. Trademark clearance status for “KIN” (A4)?
+36. Local/regional PSP shortlist (F1)?
+
+---
+
+## Still open — Go-to-market
+
+37. First beachhead audience (university, creators, SMB vertical)?
+38. Invite-only growth mechanics detail?
+39. App Store / Play listing localization and screenshots ownership?
+40. Metrics thresholds that unlock international expansion?
+
+---
+
+## Still open — Process
+
+41. **H1:** When does founder accept the full Phase 0 pack?
+42. Preferred cadence for founder review of Phase 0 revisions?
+43. Should any Phase 0 docs be shared outside the private repo? (roadmap stays internal — H3)
+
+---
+
+As answers arrive, update the relevant blueprint and the decision row on [founder-approval-list.md](./founder-approval-list.md) if a Deferred item is resolved; remove or strike questions here.

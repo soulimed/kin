@@ -108,6 +108,13 @@ coverage/
 .parcel-cache/
 .webpack/
 
+# --- Expo ---
+.expo/
+web-build/
+ios/
+android/
+*.hbc
+
 # --- Local databases & data ---
 *.db
 *.db-journal

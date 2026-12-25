@@ -51,14 +51,36 @@ jobs:
           python-version: '3.12'
       - name: Install dependencies
         run: pip install -r requirements.txt aiosqlite
-      - name: Run tests
-        run: python -m pytest tests/ -v --tb=long 2>&1 || true
-      - name: Ruff check
-        run: ruff check . 2>&1 || true
-      - name: Ruff format
-        run: ruff format --check . 2>&1 || true
-      - name: Final validation
+      - name: Capture debug output
         run: |
-          python -m pytest tests/ -v --tb=short
-          ruff check .
-          ruff format --check .
+          mkdir -p /tmp/ci-debug
+          echo '=== PYTHON VERSION ===' > /tmp/ci-debug/output.txt
+          python --version >> /tmp/ci-debug/output.txt 2>&1
+          echo '' >> /tmp/ci-debug/output.txt
+          echo '=== PIP LIST ===' >> /tmp/ci-debug/output.txt
+          pip list >> /tmp/ci-debug/output.txt 2>&1
+          echo '' >> /tmp/ci-debug/output.txt
+          echo '=== RUFF CHECK ===' >> /tmp/ci-debug/output.txt
+          ruff check . >> /tmp/ci-debug/output.txt 2>&1 || true
+          echo '' >> /tmp/ci-debug/output.txt
+          echo '=== RUFF FORMAT CHECK ===' >> /tmp/ci-debug/output.txt
+          ruff format --check . >> /tmp/ci-debug/output.txt 2>&1 || true
+          echo '' >> /tmp/ci-debug/output.txt
+          echo '=== PYTEST ===' >> /tmp/ci-debug/output.txt
+          python -m pytest tests/ -v --tb=long >> /tmp/ci-debug/output.txt 2>&1 || true
+          echo '' >> /tmp/ci-debug/output.txt
+          echo '=== FILE LISTING ===' >> /tmp/ci-debug/output.txt
+          find . -name '*.py' -not -path './venv/*' | sort >> /tmp/ci-debug/output.txt 2>&1
+          cat /tmp/ci-debug/output.txt
+      - name: Upload debug output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-debug-output
+          path: /tmp/ci-debug/output.txt
+      - name: Run tests
+        run: python -m pytest tests/ -v
+      - name: Ruff check
+        run: ruff check .
+      - name: Ruff format
+        run: ruff format --check .

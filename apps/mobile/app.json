@@ -23,7 +23,8 @@
       "typedRoutes": true
     },
     "splash": {
-      "backgroundColor": "#0D7C66",
+      "image": "./assets/icon.png",
+      "backgroundColor": "#EDF2F7",
       "resizeMode": "contain"
     },
     "ios": {
@@ -45,7 +46,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#0D7C66"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#EDF2F7"
       },
       "package": "com.kin.app"
     }

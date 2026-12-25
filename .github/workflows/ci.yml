@@ -49,42 +49,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install dependencies
-        run: |
-          pip install -r requirements.txt aiosqlite 2>&1 | tee /tmp/pip-output.txt
-          echo '### Pip Install' >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          tail -5 /tmp/pip-output.txt >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
-      - name: Run tests
-        run: |
-          set +e
-          python -m pytest tests/ -v --tb=long 2>&1 | tee /tmp/pytest-output.txt
-          PYTEST_EXIT=$?
-          echo '### Pytest Output' >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          cat /tmp/pytest-output.txt >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          exit $PYTEST_EXIT
-      - name: Ruff check
-        if: always()
-        run: |
-          set +e
-          ruff check . 2>&1 | tee /tmp/ruff-check-output.txt
-          RUFF_EXIT=$?
-          echo '### Ruff Check' >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          cat /tmp/ruff-check-output.txt >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          exit $RUFF_EXIT
-      - name: Ruff format
-        if: always()
-        run: |
-          set +e
-          ruff format --check . 2>&1 | tee /tmp/ruff-format-output.txt
-          RUFF_EXIT=$?
-          echo '### Ruff Format' >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          cat /tmp/ruff-format-output.txt >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          exit $RUFF_EXIT
+      - run: pip install -r requirements.txt aiosqlite
+      - run: python -m pytest tests/ -v
+      - run: ruff check .
+      - run: ruff format --check .

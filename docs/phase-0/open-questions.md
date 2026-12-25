@@ -2,6 +2,8 @@
 
 Questions **still open** after founder decisions (2026-12-25 Africa/Tunis). Resolved items are struck or moved to “Resolved.” Related decisions: [founder-approval-list.md](./founder-approval-list.md).
 
+**MVP founder decisions (cut-line review):** Prefer [mvp-open-questions.md](./mvp-open-questions.md) for items that block **B1 / H1** acceptance of [mvp-scope.md](./mvp-scope.md). Review context: [mvp-review-notes.md](./mvp-review-notes.md).
+
 ---
 
 ## Resolved by founder decisions (do not re-litigate)
@@ -12,7 +14,7 @@ Questions **still open** after founder decisions (2026-12-25 Africa/Tunis). Reso
 | Languages day one? | **AR + FR primary; EN secondary** (A2) |
 | Minimum age? | **18+** launch; minors after legal/safety review (A3) |
 | Positioning vs clones? | Privacy-conscious integrated ecosystem (A5) |
-| MVP cut-line? | Social + accounts/security/admin/moderation (B1) |
+| MVP cut-line? | Social + accounts/security/admin/moderation (B1) — **final wording under MVP doc review** |
 | Market vs Messenger priority? | Market next; Market over Messenger if forced (B2–B3) |
 | Beta shape? | Closed alpha → invite Tunisian beta; count TBD (B4) |
 | Commission? | Configurable 5%; validate vs PSP/sellers (C1) |
@@ -33,12 +35,12 @@ Questions **still open** after founder decisions (2026-12-25 Africa/Tunis). Reso
 
 ## Still open — Product
 
-1. Exact media limits (video length, file size) for MVP posts?
-2. Groups/communities in MVP or strictly post-MVP?
+1. Exact media limits (image file size / count / dimensions) for MVP posts? *(MVP: [mvp-open-questions.md](./mvp-open-questions.md) M9; video out of MVP)*
+2. Groups/communities in MVP or strictly post-MVP? *(MVP default: out — confirm M4)*
 3. Studio: cosmetic-only, or also layout/accessibility packs in v1?
 4. Live: creator application / gating requirements?
 5. What’s the brand voice (formal vs youth-casual) in AR/FR?
-6. Exact invite beta count (B4 left count deferred)?
+6. Exact invite beta count (B4 left count deferred)? *(also M19)*
 
 ---
 
@@ -73,7 +75,7 @@ Questions **still open** after founder decisions (2026-12-25 Africa/Tunis). Reso
 23. E2E messaging requirements document content (E8 deferred — write when Messenger nears)?
 24. Push providers (FCM/APNs) and whether/when SMS OTP vendor in Tunisia (E9)?
 25. Passkeys evaluation timeline (E9)?
-26. Media-safety / CSAM provider shortlist before public media launch (E10)?
+26. Media-safety / CSAM provider shortlist before public media launch (E10)? *(MVP gate clarity: M10–M11)*
 27. Self-host vs managed AI for listing moderation (F5)?
 28. Multi-region active-active needed before international, or single region + DR?
 29. Expo workflow details (EAS, OTA updates policy) for Phase 1?
@@ -85,7 +87,7 @@ Questions **still open** after founder decisions (2026-12-25 Africa/Tunis). Reso
 30. Exact personal-data registration and DPO-like obligations in Tunisia?
 31. Content categories illegal or restricted under Tunisian law (counsel list)?
 32. Business entity that contracts with users and PSP?
-33. Support hours / language for beta moderation?
+33. Support hours / language for beta moderation? *(also M15–M16)*
 34. Insurance or reserve for buyer protection payouts?
 35. Trademark clearance status for “KIN” (A4)?
 36. Local/regional PSP shortlist (F1)?
@@ -103,10 +105,10 @@ Questions **still open** after founder decisions (2026-12-25 Africa/Tunis). Reso
 
 ## Still open — Process
 
-41. **H1:** When does founder accept the full Phase 0 pack?
+41. **H1:** When does founder accept the full Phase 0 pack? *(MVP cut-line: M22–M23)*
 42. Preferred cadence for founder review of Phase 0 revisions?
 43. Should any Phase 0 docs be shared outside the private repo? (roadmap stays internal — H3)
 
 ---
 
-As answers arrive, update the relevant blueprint and the decision row on [founder-approval-list.md](./founder-approval-list.md) if a Deferred item is resolved; remove or strike questions here.
+As answers arrive, update the relevant blueprint and the decision row on [founder-approval-list.md](./founder-approval-list.md) if a Deferred item is resolved; remove or strike questions here. For MVP-blocking answers, also update [mvp-open-questions.md](./mvp-open-questions.md) and [mvp-scope.md](./mvp-scope.md) unresolved labels.

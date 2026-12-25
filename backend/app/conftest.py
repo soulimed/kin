@@ -4,15 +4,14 @@ Tests that need a database use the SQLite async backend for speed
 and CI compatibility (no PostgreSQL required for unit tests).
 """
 
-import asyncio
 from collections.abc import AsyncIterator
 
 import pytest
 from httpx import ASGITransport, AsyncClient
-from main import app
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from database import get_db
+from main import app
 from models import Base
 
 TEST_DB_URL = "sqlite+aiosqlite:///test.db"
@@ -21,13 +20,6 @@ test_engine = create_async_engine(TEST_DB_URL, echo=False)
 test_session_factory = async_sessionmaker(
     test_engine, class_=AsyncSession, expire_on_commit=False
 )
-
-
-@pytest.fixture(scope="session")
-def event_loop():
-    loop = asyncio.new_event_loop()
-    yield loop
-    loop.close()
 
 
 @pytest.fixture(autouse=True)

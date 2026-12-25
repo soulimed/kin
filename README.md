@@ -1,6 +1,8 @@
 # KIN
 
-Private source repository for the **KIN** project — collaboration, application code, and project documentation.
+Private source repository for the **KIN** project — a Tunisia-first, people-first digital ecosystem (social, messaging, marketplace, identity, personalization, live), with collaboration, application code, and project documentation.
+
+> **Philosophy:** Built by people. Powered by people. For people.
 
 > **License:** Not chosen yet. The founder may add a `LICENSE` file later. Until then, all rights reserved; do not redistribute outside authorized collaborators.
 
@@ -8,8 +10,9 @@ Private source repository for the **KIN** project — collaboration, application
 
 | Path | Purpose |
 |------|--------|
-| `src/` | Application source (placeholder until the stack is chosen) |
+| `src/` | Application source (placeholder until Phase 1 implementation) |
 | `docs/` | Project documentation |
+| `docs/phase-0/` | **Phase 0 business & technical planning pack** |
 | `scripts/` | Helper scripts for local setup and maintenance |
 | `.env.example` | Environment variable template (no secrets) |
 | `CONTRIBUTING.md` | How to contribute and the branch/commit strategy |
@@ -21,7 +24,7 @@ Private source repository for the **KIN** project — collaboration, application
 - Access to this private repository (`soulimed/kin`)
 - A local copy of secrets via `.env` (never commit it)
 
-Exact language/runtime tooling will be documented here once the stack is finalized.
+Exact language/runtime tooling will be documented once the stack is **founder-approved** (see [docs/phase-0/technical-blueprint.md](./docs/phase-0/technical-blueprint.md) and [docs/phase-0/founder-approval-list.md](./docs/phase-0/founder-approval-list.md)).
 
 ## Setup
 
@@ -54,6 +57,15 @@ Details: [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 Do not commit secrets, `.env` files, keys, certificates, or production data. See [SECURITY.md](./SECURITY.md) for vulnerability reporting.
 
+**Privacy hard rules (product):** ads sell placements (not private data); never sell DMs, identity documents, or biometrics; KIN ID must not expose government ID or biometrics on public profiles. See Phase 0 docs.
+
 ## Status
 
-This repository was initialized with professional scaffolding. Application implementation and stack selection follow in later work.
+| Phase | State |
+|-------|--------|
+| Repo scaffolding | Done |
+| **Phase 0 — business & technical planning** | **Docs drafted — awaiting founder approval** |
+| Phase 1 — Social MVP + foundations | Not started (blocked on Phase 0 approval) |
+
+Start here for planning: **[docs/phase-0/README.md](./docs/phase-0/README.md)**  
+Founder decisions: **[docs/phase-0/founder-approval-list.md](./docs/phase-0/founder-approval-list.md)**

@@ -5,14 +5,14 @@ No production features, auth, or live database connections.
 """
 
 import logging
-from contextlib import asynccontextmanager
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from config import settings
 from api.v1.router import api_router
+from config import settings
 from errors import register_error_handlers
 
 logger = logging.getLogger("kin")

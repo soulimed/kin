@@ -1,13 +1,15 @@
 import React from 'react';
 import { View, ScrollView, StyleSheet, Switch, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { KinText, colors, spacing } from '@kin/design-system';
+import { KinText, KinButton, colors, spacing } from '@kin/design-system';
 import { useTheme } from '../../lib/theme-context';
 import { t, setLocale, getLocale } from '../../lib/i18n';
+import { useAuth } from '../../lib/auth-context';
 import type { Locale } from '@kin/shared';
 
 export default function SettingsScreen() {
   const { isDark, toggleTheme } = useTheme();
+  const { user, logout } = useAuth();
   const [, forceUpdate] = React.useState(0);
   const locale = getLocale();
 
@@ -24,6 +26,18 @@ export default function SettingsScreen() {
             {t('settings')}
           </KinText>
         </View>
+
+        {user && (
+          <View style={styles.section}>
+            <View style={styles.row}>
+              <View>
+                <KinText variant="labelMedium" color={colors.neutral[800]}>{user.display_name}</KinText>
+                <KinText variant="caption" color={colors.neutral[400]}>@{user.username}</KinText>
+              </View>
+              <KinText variant="caption" color={colors.neutral[300]}>{user.email}</KinText>
+            </View>
+          </View>
+        )}
 
         <View style={styles.section}>
           <View style={styles.row}>
@@ -52,7 +66,7 @@ export default function SettingsScreen() {
                 {loc === 'ar' ? '\u0627\u0644\u0639\u0631\u0628\u064a\u0629' : loc === 'fr' ? 'Fran\u00e7ais' : 'English'}
               </KinText>
               {locale === loc && (
-                <KinText variant="bodyMedium" color={colors.primary[500]}>\u2713</KinText>
+                <KinText variant="bodyMedium" color={colors.primary[500]}>{'\u2713'}</KinText>
               )}
             </TouchableOpacity>
           ))}
@@ -64,10 +78,22 @@ export default function SettingsScreen() {
               {t('about')}
             </KinText>
             <KinText variant="caption" color={colors.neutral[400]}>
-              v0.0.1 (Phase 1A)
+              v0.1.0 (Phase 1B.1)
             </KinText>
           </View>
         </View>
+
+        {user && (
+          <View style={styles.logoutSection}>
+            <KinButton
+              title={t('logout')}
+              variant="outline"
+              size="md"
+              onPress={logout}
+              style={styles.logoutBtn}
+            />
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -102,4 +128,9 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.neutral[50],
   },
   activeRow: { backgroundColor: colors.primary[50] },
+  logoutSection: {
+    marginTop: spacing['3xl'],
+    paddingHorizontal: spacing.lg,
+  },
+  logoutBtn: { width: '100%' },
 });

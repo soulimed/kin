@@ -1,7 +1,8 @@
 # KIN — Product blueprint (Phase 0)
 
-**Status:** Draft for founder approval. Planning only.  
-**Source brief:** [founder-brief.md](./founder-brief.md)
+**Status:** Aligned to founder decisions (2026-12-25 Africa/Tunis). **H1** (full pack acceptance) still deferred.  
+**Source brief:** [founder-brief.md](./founder-brief.md)  
+**Decisions:** [founder-approval-list.md](./founder-approval-list.md)
 
 ---
 
@@ -9,9 +10,11 @@
 
 KIN is one ecosystem with **six modules**. Users should feel a single product identity (shared account, profile, trust signals, settings) while each module has a clear job.
 
+**Positioning [D A5]:** Privacy-conscious **integrated** ecosystem — not a feature-parity clone of Meta apps.
+
 ```text
                     ┌─────────────┐
-                    │   KIN ID    │  trust signals (private docs/biometrics)
+                    │   KIN ID    │  trust signals (private docs/biometrics later)
                     └──────┬──────┘
            ┌───────────────┼───────────────┐
            ▼               ▼               ▼
@@ -25,6 +28,10 @@ KIN is one ecosystem with **six modules**. Users should feel a single product id
      └──────────┘                 └──────────┘
 ```
 
+**Launch languages [D A2]:** Arabic + French primary UI; English secondary.  
+**Age [D A3]:** **18+** at initial launch; minors only after legal/safety review.  
+**Brand [D A4]:** Trademark clearance for “KIN” before public branding (deferred).
+
 ---
 
 ## 2. Module blueprints
@@ -33,17 +40,17 @@ KIN is one ecosystem with **six modules**. Users should feel a single product id
 
 **Job:** People connect, share, and discover content and communities without opaque engagement-max UX.
 
-**Core concepts (proposed):** profiles, posts (text/media), follow/friend graph (exact model TBD — approval), feed, comments/reactions, notifications, reporting/blocking, basic discovery.
+**Core concepts:** profiles, posts (text/media), **asymmetric follow** for MVP (**[D] A1**; close-friends lists later), feed, comments/reactions, notifications, reporting/blocking, basic discovery.
 
 **Privacy / trust:**
 
 - Granular audience controls (who can see posts)
 - Clear reporting path into moderation
-- No dark-pattern “forced public” defaults without consent (*proposal:* private-by-choice defaults for sensitive fields)
+- No dark-pattern “forced public” defaults without consent (*assumption:* private-by-choice defaults for sensitive fields)
 
-**MVP:** Usable Social is the **primary** MVP surface ([mvp-scope.md](./mvp-scope.md)).
+**MVP:** Usable Social is the **primary** MVP surface ([mvp-scope.md](./mvp-scope.md)) — **[D] B1**.
 
-**Later:** advanced discovery, communities/groups depth, promoted content (labeled), richer media formats.
+**Later:** advanced discovery, communities/groups depth, promoted content (labeled), richer media formats, close friends.
 
 ---
 
@@ -51,13 +58,14 @@ KIN is one ecosystem with **six modules**. Users should feel a single product id
 
 **Job:** Private messaging between people (and later buyer–seller threads tied to Market).
 
-**Core concepts (proposed):** 1:1 chats, media messages, read/delivery states, block/report, notifications.
+**Core concepts:** 1:1 chats, media messages, read/delivery states, block/report, notifications.
 
 **Hard constraint:** Message content is **never sold**. Ads must not be justified by reading DM contents for targeting resale.
 
-**MVP:** Out of MVP core; foundation may include notification/account plumbing only.
+**MVP:** Out of MVP core; foundation may include notification/account plumbing only.  
+**Sequencing [D B3]:** If forced to choose early Messenger vs Market, **prioritize Market**.
 
-**Later:** groups, business messaging, Market-order threads, optional E2E (*open question* — see [open-questions.md](./open-questions.md)).
+**Later:** groups, business messaging, Market-order threads. **E2E encryption deferred [D E8]** — document future requirements; TLS + at-rest first.
 
 ---
 
@@ -65,50 +73,41 @@ KIN is one ecosystem with **six modules**. Users should feel a single product id
 
 **Job:** Safer online commerce for Tunisian buyers and sellers — payments, delivery tracking, disputes, buyer protection, listing quality.
 
-**Core concepts (proposed):**
+**Core concepts:**
 
 - Buyer/seller roles on the same KIN account (or linked business profile)
 - Listings with media, price, condition, category
 - **AI-assisted listing checks + human review** before/during publish
-- Checkout and payments (local partners TBD)
+- Checkout via **licensed PSP** (**[D] F2**); local/regional PSP comparison deferred (**[D] F1**)
 - Order states + delivery tracking
-- Disputes and buyer protection workflows
+- Disputes and buyer protection (window deferred — **[D] F3**)
 - Seller performance signals (not the same as “verified = trustworthy”)
 
-**Monetization:** ~**5% commission proposal**, subject to validation against payment fees and market norms.
+**Monetization [D C1]:** Configurable **~5%** commission; validate vs PSP fees, research, and sellers.  
+**Business account pricing [D C4]:** Deferred.
 
 **Privacy / trust:**
 
-- Seller verification may use KIN ID **signals**, not public display of gov ID / biometrics
-- Evidence retained for disputes under strict access control
-- Honest copy: review reduces risk; it does not eliminate fraud
+- Seller verification may use KIN ID **signals**, not public display of gov ID / biometrics (**[D] D3**)
+- Honest copy: review reduces risk; it does not eliminate fraud (**[D] D2**)
 
-**MVP:** Out of first usable Social MVP; **next major module** after foundations.
-
-**Later:** promoted products, multi-warehouse logistics partners, advanced analytics for SMBs.
+**MVP:** Out of first usable Social MVP; **next major module** after foundations (**[D] B2**).
 
 ---
 
 ### 2.4 ID (KIN ID)
 
-**Job:** Give users control over digital identity and provide **trust signals** for accounts / sellers — without turning profiles into doxxing surfaces.
+**Job:** Give users control over digital identity and provide **trust signals** — without turning profiles into doxxing surfaces.
 
-**Hard constraints:**
+**Hard constraints / decisions:**
 
-- Government ID numbers and biometrics must **not** appear on public profiles
+- Government ID numbers and biometrics must **not** appear on public profiles (**[D] D3**)
 - Identity documents and biometrics must **never** be sold
-- Verification ≠ trustworthiness guarantee
+- Verification ≠ trustworthiness; use “Identity checked” / level labels (**[D] D1**)
+- Document/biometric verification **deferred** until legal + privacy + provider eval (**[D] D4**)
 
-**Core concepts (proposed):**
-
-- Verification levels (e.g., email/phone → document-backed → business)
-- Badge/signal language carefully worded (“identity checked”, not “trusted person”)
-- Secure vault for sensitive artifacts (access-logged, least privilege)
-- User ability to see what is stored and request deletion where legally allowed
-
-**MVP:** Lightweight account identity (email/phone) + security; document/biometric flows deferred until compliance and vendor choices are approved.
-
-**Later:** fuller KIN ID, seller/business verification, selective disclosure for disputes/support.
+**MVP:** Email verification + account security (optional TOTP) — see E9 in [technical-blueprint.md](./technical-blueprint.md).  
+**Later:** fuller KIN ID vault & selective disclosure. Detail: [identity-strategy.md](./identity-strategy.md).
 
 ---
 
@@ -116,11 +115,9 @@ KIN is one ecosystem with **six modules**. Users should feel a single product id
 
 **Job:** Personalization — themes and presentation of the user’s KIN experience; some features paid.
 
-**Core concepts (proposed):** theme packs, profile presentation options, accessibility-friendly variants, premium cosmetic packs.
+**Monetization [D C3]:** Studio **paid packs first**; creator subscriptions later (with Live maturity).
 
-**MVP:** Minimal theming hooks only if cheap; full Studio later.
-
-**Later:** paid packs, subscriptions, creator profile skins aligned with brand guidelines.
+**MVP:** Minimal theming hooks only if cheap; full Studio later (Phase 4).
 
 ---
 
@@ -128,10 +125,7 @@ KIN is one ecosystem with **six modules**. Users should feel a single product id
 
 **Job:** Live streaming for creators and communities; monetization later.
 
-**Core concepts (proposed):** live sessions, viewers, chat moderation, basic discovery from Social.
-
-**MVP:** Out of scope.
-
+**MVP:** Out of scope.  
 **Later:** gifts/subscriptions, shopping-from-live, stronger moderation tooling.
 
 ---
@@ -143,8 +137,8 @@ Aligned with founder priorities (users/privacy, security/trust, polished UX):
 1. **People over engagement hacks** — no dark patterns that trick users into public sharing or endless addiction loops as the primary KPI.
 2. **One ecosystem, clear modules** — shared account and navigation; each module has one primary job.
 3. **Privacy visible in the UI** — audience pickers, data settings, and “why am I seeing this?” for ads/placements.
-4. **Honest trust language** — never imply verified users cannot scam.
-5. **Mobile-first polish** — Android/iOS primary; performance and offline-tolerant basics matter.
+4. **Honest trust language** — never imply verified users cannot scam (**[D] D1–D2**).
+5. **Mobile-first polish** — Android/iOS primary (React Native + Expo); performance and offline-tolerant basics matter.
 6. **Progressive disclosure** — full ecosystem designed; complexity revealed as modules ship.
 7. **Moderation reachable** — report/block within 1–2 taps from content and profiles.
 8. **Transparent commerce** — fees, shipping, and dispute steps explained before purchase.
@@ -156,11 +150,14 @@ Aligned with founder priorities (users/privacy, security/trust, polished UX):
 | Constraint | Product implication |
 |------------|---------------------|
 | Privacy-first | Minimize collection; purpose limitation; user controls |
-| Ads = placements | Sponsored slots labeled; no selling private data |
+| Ads = placements **[D C2]** | Sponsored slots labeled; privacy-conscious targeting; no selling private data |
 | Never sell DMs / ID docs / biometrics | Contractual + technical access controls; audit |
-| No public gov ID / biometrics | Profile schema excludes these fields |
-| Fraud honesty | Help/FAQ and Market copy avoid absolute safety claims |
-| Tunisia first | Locale, language (AR/FR/EN mix TBD), local payment UX |
+| No public gov ID / biometrics **[D D3]** | Profile schema excludes these fields |
+| Fraud honesty **[D D2]** | Help/FAQ and Market copy avoid absolute safety claims |
+| Tunisia first | Locale; AR/FR primary, EN secondary **[D A2]**; local payment UX later |
+| 18+ launch **[D A3]** | Age gate; no minors until legal/safety review |
+
+See [privacy-requirements.md](./privacy-requirements.md).
 
 ---
 
@@ -168,15 +165,15 @@ Aligned with founder priorities (users/privacy, security/trust, polished UX):
 
 | Area | MVP | Later |
 |------|-----|-------|
-| Social | Usable core (post, profile, graph, feed, report/block) | Rich discovery, communities depth, promotions |
-| Accounts / security | Signup/login, recovery, sessions, basic 2FA proposal | Advanced device trust, passkeys |
-| Admin / moderation | Admin console foundations, report queue, enforce actions | ML triage scale, appeals sophistication |
-| Market | — | Listings, AI+human review, payments, disputes, ~5% take |
-| Messenger | — | 1:1 then richer messaging |
-| Studio | — / thin hooks | Paid themes & packs |
-| Ads | — | Placement inventory + business accounts |
+| Social | Usable core (post, profile, **follow**, feed, report/block) | Rich discovery, communities, close friends, promotions |
+| Accounts / security | Signup/login, email verification, recovery, sessions, **optional TOTP** | SMS OTP / passkeys if approved; advanced device trust |
+| Admin / moderation | Admin console foundations, report queue, enforce actions; media-safety **requirements** defined | Provider selection before public media scale; ML triage |
+| Market | — | Listings, AI+human review, PSP checkout, disputes, ~5% take |
+| Messenger | — | 1:1 then richer messaging; E2E requirements documented when ready |
+| Studio | — / thin hooks | Paid packs first; creator subs later |
+| Ads | — | Placement inventory + business accounts (pricing TBD) |
 | Live | — | Streaming + monetization |
-| KIN ID (docs/biometrics) | Phone/email foundations only | Full verification vault & signals |
+| KIN ID (docs/biometrics) | Email foundations only | Full verification after D4 unlock |
 | Web | — | After mobile validation |
 
-Engineering cut-line: [mvp-scope.md](./mvp-scope.md). Phasing: [roadmap.md](./roadmap.md).
+Engineering cut-line: [mvp-scope.md](./mvp-scope.md). Phasing: [roadmap.md](./roadmap.md). PRD summary: [prd-summary.md](./prd-summary.md).

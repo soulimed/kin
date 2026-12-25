@@ -1,104 +1,120 @@
 # KIN — Founder approval list (Phase 0)
 
-Every uncertain decision below is a **proposal**. Phase 1 engineering should wait for founder decisions (or an explicit “decide later / defer” mark) on items that affect architecture or legal posture.
+Decisions recorded from founder review. Phase 1 engineering waits for **H1** (full pack acceptance) plus the Phase 1 gates in **H2**.
 
-**How to use:** set **Decision** to `Approved` / `Rejected` / `Deferred` and note the chosen option.  
-**Source constraints** from the brief are listed as non-negotiable where applicable.
+**How to use:** **Decision** is `Approved` / `Rejected` / `Deferred` / `Revised`. **Rationale** is the founder’s stated reason or chosen option.  
+**Source constraints** from the brief remain non-negotiable (see below).
+
+**Decisions recorded:** 2026-12-25 (Africa/Tunis)
 
 ---
 
 ## A. Product & positioning
 
-| ID | Topic | Proposal | Brief constraint | Decision |
-|----|-------|----------|------------------|----------|
-| A1 | Graph model for MVP Social | Start with **follow** (asymmetric) for creator-friendly growth; add close-friends lists later | — | |
-| A2 | Launch languages | **Arabic + French** primary UI; English secondary | Tunisia first | |
-| A3 | Minimum age | **16+** with parental rules TBD by counsel; or **18+** for simpler Market later | — | |
-| A4 | Brand / trademark | Confirm “KIN” clearance in Tunisia and target classes | — | |
-| A5 | Competitive messaging | Position as integrated privacy-conscious ecosystem, not feature-parity clone of Meta apps | Alternative to fragmented apps | |
+| ID | Topic | Proposal (pre-decision) | Decision | Rationale |
+|----|-------|-------------------------|----------|-----------|
+| A1 | Graph model for MVP Social | Start with **follow** (asymmetric); add close-friends later | **Approved** | Asymmetric follow for MVP; close friends later |
+| A2 | Launch languages | **Arabic + French** primary; English secondary | **Approved** | Arabic + French primary; English secondary |
+| A3 | Minimum age | **16+** or **18+** | **Approved** | **18+** initial launch; minors only after legal/safety review |
+| A4 | Brand / trademark | Confirm “KIN” clearance | **Deferred** | Trademark clearance for KIN before public branding |
+| A5 | Competitive messaging | Privacy-conscious integrated ecosystem, not a clone | **Approved** | Privacy-conscious integrated ecosystem, not a clone |
 
 ---
 
 ## B. MVP cut-line
 
-| ID | Topic | Proposal | Brief constraint | Decision |
-|----|-------|----------|------------------|----------|
-| B1 | MVP = Social + accounts/security/admin/moderation | Approve [mvp-scope.md](./mvp-scope.md) as written | Yes — brief | |
-| B2 | Market is next major module after MVP | Approve sequencing in [roadmap.md](./roadmap.md) | Market next after foundations | |
-| B3 | If forced to choose early Messenger vs Market | Prefer **Market** first | Progressive; Market emphasized after Social | |
-| B4 | Beta size / invite-only | Closed alpha → invite beta in Tunisia (size TBD by founder) | Validate before intl | |
+| ID | Topic | Proposal (pre-decision) | Decision | Rationale |
+|----|-------|-------------------------|----------|-----------|
+| B1 | MVP = Social + accounts/security/admin/moderation | Approve [mvp-scope.md](./mvp-scope.md) | **Approved** | Social + accounts/security/admin/moderation MVP, subject to final MVP doc review |
+| B2 | Market next after MVP | Approve sequencing in [roadmap.md](./roadmap.md) | **Approved** | Marketplace follows Social MVP |
+| B3 | Early Messenger vs Market | Prefer **Market** first | **Approved** | If choosing Messenger vs Market, prioritize Market |
+| B4 | Beta size / invite-only | Closed alpha → invite Tunisian beta | **Approved** | Closed alpha → invite Tunisian beta; exact count deferred |
 
 ---
 
 ## C. Monetization
 
-| ID | Topic | Proposal | Brief constraint | Decision |
-|----|-------|----------|------------------|----------|
-| C1 | Market commission | Start at **5%** configurable; validate vs PSP fees & seller willingness before lock | ~5% proposal subject to validation | |
-| C2 | Ads model | Placement inventory only; contextual/coarse targeting; never sell private data/DMs/ID/biometrics | Ads = placements; never sell sensitive data | |
-| C3 | Premium / subscriptions structure | Consumer Studio packs first; creator sub later with Live | Premium packs + subscriptions in brief | |
-| C4 | Business accounts pricing | Defer exact TND pricing until Market/ads nearer | Business accounts in brief | |
+| ID | Topic | Proposal (pre-decision) | Decision | Rationale |
+|----|-------|-------------------------|----------|-----------|
+| C1 | Market commission | Start at **5%** configurable; validate vs PSP/sellers | **Approved** | Configurable 5% commission; validate vs PSP fees/research/sellers |
+| C2 | Ads model | Placement inventory; privacy-conscious targeting; never sell private data | **Approved** | Sponsored placements + privacy-conscious targeting; never sell private data |
+| C3 | Premium / subscriptions | Studio packs first; creator subs later | **Approved** | Studio paid packs first; creator subscriptions later |
+| C4 | Business account pricing | Defer exact TND pricing | **Deferred** | Business account pricing later |
 
 ---
 
 ## D. Trust, ID, safety copy
 
-| ID | Topic | Proposal | Brief constraint | Decision |
-|----|-------|----------|------------------|----------|
-| D1 | Verification badge wording | Use “Identity checked” / level labels — **never** “Trusted” | Verification ≠ trustworthiness | |
-| D2 | Market safety copy | Risk-reduction language only; no fraud-elimination claims | Must not promise fraud eliminated | |
-| D3 | Public profile fields | Schema forbids gov ID numbers & biometrics | No public gov ID/biometrics | |
-| D4 | When to introduce document/biometric ID | After counsel + vendor; optionally with Market sellers | ID module exists; progressive | |
+| ID | Topic | Proposal (pre-decision) | Decision | Rationale |
+|----|-------|-------------------------|----------|-----------|
+| D1 | Verification badge wording | “Identity checked” / level labels — never “Trusted” | **Approved** | “Identity checked” / level labels; never imply auto-trustworthy |
+| D2 | Market safety copy | Risk-reduction language only | **Approved** | Risk-reduction language only; no fraud-elimination promises |
+| D3 | Public profile fields | Forbid gov ID numbers & biometrics | **Approved** | No gov ID numbers or biometrics on public profiles |
+| D4 | Document/biometric ID timing | After counsel + vendor | **Deferred** | Doc/biometric verification after legal + privacy + provider eval |
 
 ---
 
-## E. Technical stack **[all proposals]**
+## E. Technical stack
 
-| ID | Topic | Proposal | Notes | Decision |
-|----|-------|----------|-------|----------|
-| E1 | Mobile framework | **Flutter** for Android/iOS | Alt: React Native | |
-| E2 | Backend | **TypeScript (NestJS)** + PostgreSQL + Redis | Alt: Kotlin | |
-| E3 | Architecture style | Modular monolith for Phase 1 | Extract later | |
-| E4 | Cloud provider | Founder picks **AWS / GCP / Azure** | Residency TBD | |
-| E5 | Data residency | Prefer region compatible with Tunisian counsel guidance (EU or local if available) | Assumption until counsel | |
-| E6 | Admin web | React/Next.js admin | — | |
-| E7 | Realtime | WebSockets on own API for notifications; Messenger later | — | |
-| E8 | Messaging E2E encryption | **Defer** E2E; TLS + at-rest first | Open product/security tradeoff | |
-| E9 | 2FA in MVP | TOTP optional + SMS OTP for login | SMS cost/abuse | |
-| E10 | Media / CSAM scanning vendor | Select before public media scale | Safety | |
+| ID | Topic | Pre-decision proposal | Decision | Rationale |
+|----|-------|----------------------|----------|-----------|
+| E1 | Mobile framework | Flutter (alt: React Native) | **Approved** | **React Native + Expo + TypeScript** (not Flutter) |
+| E2 | Backend | NestJS + PostgreSQL + Redis (alt: Kotlin) | **Approved** | **Python + FastAPI** + **PostgreSQL** + **Redis** (not NestJS) |
+| E3 | Architecture style | Modular monolith Phase 1 | **Approved** | Modular monolith Phase 1 |
+| E4 | Cloud provider | Founder picks AWS / GCP / Azure | **Deferred** | Cloud provider after comparison |
+| E5 | Data residency | Prefer counsel-compatible region | **Deferred** | Data residency after Tunisian legal + market assessment |
+| E6 | Admin web | React / Next.js admin | **Approved** | **React + TypeScript** admin |
+| E7 | Realtime | WebSockets | **Approved** | WebSockets realtime |
+| E8 | Messaging E2E encryption | Defer E2E; TLS + at-rest first | **Deferred** | E2E deferred; document future requirements |
+| E9 | Auth / 2FA in MVP | TOTP + SMS OTP | **Revised** | Secure **email verification** + **optional TOTP**; evaluate SMS OTP and passkeys separately; **SMS not default** without security/cost analysis |
+| E10 | Media / CSAM scanning vendor | Select before public media scale | **Deferred** | Define moderation/media-safety **requirements now**; select providers before public media launch |
+
+### Approved stack (propagate everywhere)
+
+| Layer | Choice |
+|-------|--------|
+| Mobile | React Native + Expo + TypeScript |
+| Backend | Python + FastAPI |
+| Database | PostgreSQL |
+| Cache / jobs | Redis |
+| Admin | React + TypeScript |
+| Realtime | WebSockets |
+| Architecture | Modular monolith |
+
+Historical alternatives (Flutter, NestJS, etc.) may appear only as **labeled historical comparisons**, not as current recommendations. See [technical-blueprint.md](./technical-blueprint.md).
 
 ---
 
 ## F. Market / payments (pre–Phase 2, early awareness)
 
-| ID | Topic | Proposal | Decision |
-|----|-------|----------|----------|
-| F1 | PSP for Tunisia | Shortlist local/regional PSPs; founder + finance pick | |
-| F2 | KIN’s money role | Prefer PSP-hosted checkout; avoid becoming unlicensed money transmitter | |
-| F3 | Buyer protection window | e.g. N days after delivery (exact N TBD) | |
-| F4 | Listing review SLA | Human review within X business hours for first publish | |
-| F5 | AI vendor for listing checks | Cloud API vs self-hosted — privacy review required | |
+| ID | Topic | Proposal (pre-decision) | Decision | Rationale |
+|----|-------|-------------------------|----------|-----------|
+| F1 | PSP for Tunisia | Shortlist local/regional PSPs | **Deferred** | Compare local/regional PSPs |
+| F2 | KIN’s money role | Prefer PSP-hosted checkout; avoid unlicensed money transmitter | **Approved** | Prefer licensed PSP checkout/settlement; avoid unauthorized money transmitter |
+| F3 | Buyer protection window | Exact N days TBD | **Deferred** | Buyer protection window after ops/legal |
+| F4 | Listing review SLA | Human review within X business hours | **Deferred** | Listing review SLA after moderation capacity |
+| F5 | AI vendors for listing checks | Privacy review required | **Deferred** | AI providers after privacy/security/cost/accuracy |
 
 ---
 
 ## G. Legal & compliance
 
-| ID | Topic | Proposal | Decision |
-|----|-------|----------|----------|
-| G1 | Engage Tunisian counsel before public beta | Required | |
-| G2 | Terms / Privacy / Community Guidelines | Counsel-reviewed drafts before beta | |
-| G3 | LICENSE for repo | Keep all-rights-reserved until founder chooses open vs proprietary | |
-| G4 | Law-enforcement request process | Private channel + legal review (document in SECURITY/legal later) | |
+| ID | Topic | Proposal (pre-decision) | Decision | Rationale |
+|----|-------|-------------------------|----------|-----------|
+| G1 | Engage Tunisian counsel before public beta | Required | **Approved** | Tunisian counsel before public beta |
+| G2 | Terms / Privacy / Community Guidelines | Counsel-reviewed drafts before beta | **Approved** | Counsel-reviewed ToS, Privacy, Community Guidelines before beta |
+| G3 | LICENSE for repo | All-rights-reserved until founder chooses | **Approved** | Proprietary; no open-source license without founder approval |
+| G4 | Law-enforcement request process | Private channel + legal review | **Approved** | Legally reviewed LE request process |
 
 ---
 
 ## H. Organization / delivery
 
-| ID | Topic | Proposal | Decision |
-|----|-------|----------|----------|
-| H1 | Phase 0 pack acceptance | Approve docs under `docs/phase-0/` as planning baseline | |
-| H2 | Start Phase 1 only after E1–E5 + B1 + G1 path clear | Avoid rework | |
-| H3 | Public roadmap disclosure | Keep roadmap internal until founder wants public narrative | |
+| ID | Topic | Proposal (pre-decision) | Decision | Rationale |
+|----|-------|-------------------------|----------|-----------|
+| H1 | Phase 0 pack acceptance | Approve docs under `docs/phase-0/` as planning baseline | **Deferred** | Final Phase 0 acceptance after full doc review |
+| H2 | Start Phase 1 only after MVP + stack + legal path clear | Avoid rework | **Approved** | Phase 1 needs approved MVP, stack, legal strategy |
+| H3 | Public roadmap disclosure | Keep roadmap internal until founder publishes | **Approved** | Public roadmap internal until founder publishes |
 
 ---
 
@@ -113,7 +129,7 @@ These come from the founder brief and are **not** open for weakening in Phase 0 
 5. Do not claim fraud elimination or that verification guarantees trustworthiness  
 6. Tunisia first; Android + iOS first; web later  
 7. Design full ecosystem; build progressively  
-8. Planning-only until blueprint approval  
+8. Planning-only until blueprint approval (H1)
 
 ---
 
@@ -121,5 +137,7 @@ These come from the founder brief and are **not** open for weakening in Phase 0 
 
 | Role | Name | Date (Africa/Tunis) | Signature / note |
 |------|------|---------------------|------------------|
-| Founder | | | |
+| Founder | | 2026-12-25 | Decision matrix recorded (A1–H3). **H1** still deferred pending full pack review |
 | (Optional) Counsel | | | |
+
+**Phase 1 gate (H2):** Do not start application implementation until MVP scope (B1), approved stack (E1–E3, E6–E7, E9), and legal strategy path (G1–G2, G4) are clear — and **H1** accepts this pack (or founder explicitly authorizes a subset).

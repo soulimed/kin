@@ -1,8 +1,9 @@
 # KIN — Business plan (Phase 0)
 
-**Status:** Draft for founder approval. Planning only.  
+**Status:** Aligned to founder decisions (2026-12-25 Africa/Tunis). **H1** (full pack acceptance) still deferred.  
 **Source brief:** [founder-brief.md](./founder-brief.md)  
-**Uncertain decisions:** [founder-approval-list.md](./founder-approval-list.md)
+**Decisions:** [founder-approval-list.md](./founder-approval-list.md)  
+**Financial assumptions:** [financial-projections.md](./financial-projections.md)
 
 ---
 
@@ -14,7 +15,7 @@ KIN is a **people-first digital ecosystem** that unifies social networking, priv
 
 **Mission:** respect users, protect privacy, enable genuine connections, make online commerce safer (without false guarantees), and create opportunity for creators and businesses.
 
-KIN positions itself as a coherent alternative to using many fragmented apps (social, chat, shopping, creator tools) that often prioritize engagement and opaque advertising over user control.
+**Positioning [D A5]:** Privacy-conscious **integrated** ecosystem — not a feature-parity clone of Meta apps.
 
 ---
 
@@ -31,11 +32,18 @@ KIN positions itself as a coherent alternative to using many fragmented apps (so
 - **Architecture and data model** should not hard-block internationalization (locale, currency, content policy, payments adapters)
 - **Commercial expansion** only after Tunisia validation (metrics in §9)
 
+### Languages & age
+
+- **[D] A2:** Arabic + French primary; English secondary
+- **[D] A3:** 18+ initial launch; minors only after legal/safety review
+
+### Brand
+
+- **[D] A4:** Trademark clearance for “KIN” before public branding (deferred)
+
 ### Competitive context (high level)
 
 Users today stitch together Facebook / Instagram / TikTok / Snapchat / WhatsApp (and local marketplaces). KIN’s bet is **integration + privacy-conscious design + safer commerce workflows**, not feature parity with every incumbent on day one.
-
-*Assumption:* Exact competitive positioning copy and brand naming/trademark clearance are founder-owned ([founder-approval-list.md](./founder-approval-list.md)).
 
 ---
 
@@ -43,11 +51,11 @@ Users today stitch together Facebook / Instagram / TikTok / Snapchat / WhatsApp 
 
 | Audience | Primary needs | Early value on KIN |
 |----------|---------------|--------------------|
-| Ordinary people | Social presence, control over personal info | Usable Social + strong account controls |
+| Ordinary people (18+) | Social presence, control over personal info | Usable Social + strong account controls |
 | Young adults / communities | Respectful social, less manipulation | Feed/UX that does not optimize only for addiction |
 | Buyers | Safer shopping | Market with review, disputes, buyer protection (post-MVP) |
 | Sellers / SMBs / shops / brands | Reach + trustworthy storefront | Market seller tools; later business accounts & promotions |
-| Creators | Audience + monetization path | Social → Studio → Live (progressive) |
+| Creators | Audience + monetization path | Social → Studio packs → Live (progressive) |
 | Identity-conscious users | Control over digital identity | KIN ID signals without public gov ID / biometrics |
 
 ---
@@ -68,8 +76,8 @@ KIN addresses these through privacy-conscious design, transparent monetization, 
 
 ### What KIN must not claim
 
-- Fraud is **not** eliminated
-- Identity verification **does not** guarantee that a person or seller is trustworthy
+- Fraud is **not** eliminated (**[D] D2**)
+- Identity verification **does not** guarantee that a person or seller is trustworthy (**[D] D1**)
 
 Safer ≠ perfect. Messaging to users and partners must stay honest.
 
@@ -79,11 +87,11 @@ Safer ≠ perfect. Messaging to users and partners must stay honest.
 
 | Module | Role in the ecosystem | Monetization touchpoints (later or progressive) |
 |--------|----------------------|--------------------------------------------------|
-| **Social** | Core graph, posts, discovery, communities | Promoted content (later); retention for all revenue |
+| **Social** | Core graph (follow MVP), posts, discovery | Promoted content (later); retention for all revenue |
 | **Messenger** | Private messaging | Never sold; may unlock premium features later |
-| **Market** | Buy/sell, payments, delivery tracking, disputes | ~**5% commission proposal** (validate); promoted products |
-| **ID** | Verification / trust signals | Business/verified tiers; never sell docs/biometrics |
-| **Studio** | Themes / personalization | Some paid packs / subscriptions |
+| **Market** | Buy/sell, payments, delivery tracking, disputes | Configurable **~5%** commission (**[D] C1**); promoted products |
+| **ID** | Verification / trust signals | Business/verified tiers; never sell docs/biometrics; docs/biometrics deferred (**[D] D4**) |
+| **Studio** | Themes / personalization | **Paid packs first** (**[D] C3**); creator subs later |
 | **Live** | Streaming | Later creator/Live monetization |
 
 Full product detail: [product-blueprint.md](./product-blueprint.md).
@@ -94,34 +102,39 @@ Full product detail: [product-blueprint.md](./product-blueprint.md).
 
 ### Principles
 
-1. **Ads sell placements**, not private user profiles or behavioral dossiers for third-party resale.
+1. **Ads sell placements**, not private user profiles — privacy-conscious targeting only (**[D] C2**).
 2. **Never sell** DMs, identity documents, or biometrics.
 3. Revenue should be **understandable** to users (what is paid, what is sponsored, what is organic).
 4. Monetization must remain **compatible with privacy-first priorities**.
 
-### Proposed revenue streams (from brief)
+### Revenue streams
 
-| Stream | Notes |
-|--------|-------|
-| Market commissions | ~5% proposed; subject to validation (competitor rates, payment fees, seller willingness) |
-| Premium packs | Studio / UX / convenience features |
-| Subscriptions | Consumer and/or creator tiers (structure TBD — founder approval) |
-| Sponsored ads / placements | Placement inventory; clear labeling |
-| Business accounts | SMB tooling and visibility |
+| Stream | Status / notes |
+|--------|----------------|
+| Market commissions | ~5% configurable; validate vs PSP fees/research/sellers (**[D] C1**) |
+| Premium packs | Studio packs first (**[D] C3**) |
+| Subscriptions | Creator subscriptions later (**[D] C3**) |
+| Sponsored ads / placements | Placement inventory; clear labeling (**[D] C2**) |
+| Business accounts | Pricing deferred (**[D] C4**) |
 | Creator / Live monetization | After Live maturity |
 | Promoted products / content | Market + Social |
 
-*Assumption:* Exact pricing, tax treatment, and payout schedules for Tunisia need legal/finance validation ([risks-and-compliance.md](./risks-and-compliance.md)).
+Payments posture: prefer licensed PSP checkout/settlement; avoid unauthorized money transmitter (**[D] F2**). PSP comparison deferred (**[D] F1**).
+
+*Assumption:* Exact tax treatment and payout schedules for Tunisia need legal/finance validation ([risks-and-compliance.md](./risks-and-compliance.md), [financial-projections.md](./financial-projections.md)).
 
 ---
 
 ## 7. Launch strategy
 
 1. **Geography:** Tunisia
-2. **Clients:** Android + iOS first; **web later**
+2. **Clients:** Android + iOS first (React Native + Expo); **web later**
 3. **Product:** Progressive modules — Social + foundations first ([mvp-scope.md](./mvp-scope.md))
-4. **Validation gate before international:** retention, trust/safety incident rates, marketplace unit economics (when Market launches), support load
-5. **Brand & acquisition:** TBD by founder (organic communities, campus/creator seeding, SMB outreach — proposals on approval list)
+4. **Beta [D B4]:** Closed alpha → invite Tunisian beta; exact count deferred
+5. **Validation gate before international:** retention, trust/safety incident rates, marketplace unit economics (when Market launches), support load
+6. **Legal [D G1–G2]:** Tunisian counsel before public beta; counsel-reviewed ToS, Privacy, Community Guidelines before beta
+7. **Brand [D A4]:** No public branding push until trademark clearance
+8. **Roadmap disclosure [D H3]:** Keep public roadmap internal until founder publishes
 
 ---
 
@@ -130,13 +143,13 @@ Full product detail: [product-blueprint.md](./product-blueprint.md).
 | Risk | Mitigation direction |
 |------|----------------------|
 | Trust/safety failures (scams, abuse) | Strong accounts, moderation, Market review — without over-promising |
-| Payments / logistics friction in Tunisia | Local payment partners; phased Market; clear dispute UX |
+| Payments / logistics friction in Tunisia | Licensed PSP; phased Market; clear dispute UX |
 | Incumbent network effects | Niche communities + commerce utility; polish UX |
 | Monetization vs privacy conflict | Placement ads only; hard bans on selling sensitive data |
-| Regulatory / data protection gaps | Treat as assumptions until counsel reviews ([risks-and-compliance.md](./risks-and-compliance.md)) |
-| Scope creep across six modules | Strict progressive roadmap; MVP discipline |
+| Regulatory / data protection gaps | Counsel before beta; residency TBD (**[D] E5**) |
+| Scope creep across six modules | Strict progressive roadmap; MVP discipline; Market before Messenger if forced |
 
-Detail: [risks-and-compliance.md](./risks-and-compliance.md).
+Detail: [risks-and-compliance.md](./risks-and-compliance.md), [legal-risk-register.md](./legal-risk-register.md).
 
 ---
 
@@ -144,7 +157,8 @@ Detail: [risks-and-compliance.md](./risks-and-compliance.md).
 
 ### Phase 0 (planning)
 
-- Founder approval of blueprint pack
+- Decision matrix recorded (done 2026-12-25)
+- **H1** full pack acceptance still required
 - Clear MVP cut-line and Phase 1 backlog readiness
 
 ### MVP / early Social (proposed)
@@ -172,6 +186,7 @@ Never use “zero fraud” or “verified = trustworthy” as success narratives
 
 ---
 
-## 10. Phase 0 gate
+## 10. Phase 0 / Phase 1 gates
 
-No feature implementation until founder approves this business plan together with the product/technical blueprints and the [founder-approval-list.md](./founder-approval-list.md).
+- **H1 Deferred:** Final Phase 0 acceptance after full doc review.
+- **H2 Approved:** Phase 1 needs approved MVP, stack, and legal strategy — do not start app implementation until those are clear and H1 (or an explicit subset) authorizes it.

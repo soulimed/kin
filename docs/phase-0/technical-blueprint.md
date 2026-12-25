@@ -1,10 +1,10 @@
 # KIN — Technical blueprint (Phase 0)
 
-**Status:** **Proposal.** Stack and vendors are assumptions pending founder approval.  
-**Planning only** — no implementation in this phase.  
-**Related:** [product-blueprint.md](./product-blueprint.md), [mvp-scope.md](./mvp-scope.md), [founder-approval-list.md](./founder-approval-list.md)
+**Status:** Aligned to founder decisions (2026-12-25 Africa/Tunis). Cloud provider (E4), data residency (E5), E2E messaging (E8), and media-safety **providers** (E10) remain deferred.  
+**Planning only** — no application implementation in this phase.  
+**Related:** [product-blueprint.md](./product-blueprint.md), [mvp-scope.md](./mvp-scope.md), [founder-approval-list.md](./founder-approval-list.md), [db-design-sketch.md](./db-design-sketch.md), [security-architecture.md](./security-architecture.md)
 
-Legend: **[A]** = assumption / proposal · **[B]** = from founder brief (constraint or direction)
+Legend: **[D]** = founder decision · **[A]** = assumption / still open · **[B]** = from founder brief (constraint)
 
 ---
 
@@ -18,92 +18,113 @@ Legend: **[A]** = assumption / proposal · **[B]** = from founder brief (constra
 
 ---
 
-## 2. Proposed system context
+## 2. Approved stack **[D]**
 
-```text
-[Android] [iOS] ──HTTPS/TLS──► API Gateway / Edge
-                                    │
-                    ┌───────────────┼───────────────┐
-                    ▼               ▼               ▼
-              App services    Realtime (WS)    Media CDN
-                    │               │               │
-                    └───────┬───────┘               │
-                            ▼                       ▼
-                     Primary DB + cache      Object storage
-                            │
-              ┌─────────────┼─────────────┐
-              ▼             ▼             ▼
-         Identity vault  Payments PSP  Moderation tools
-         (highly locked) (Market later) (human + AI assist)
-```
+| Layer | Choice | Decision |
+|-------|--------|----------|
+| Mobile | **React Native + Expo + TypeScript** | E1 |
+| Backend | **Python + FastAPI** | E2 |
+| Database | **PostgreSQL** | E2 |
+| Cache / jobs | **Redis** | E2 |
+| Admin | **React + TypeScript** | E6 |
+| Realtime | **WebSockets** | E7 |
+| Architecture | **Modular monolith** (Phase 1) | E3 |
 
-**[A]** Prefer a **modular monolith** for MVP (faster delivery, simpler ops), with clear module boundaries so Market / Messenger / Live can extract later if needed. Microservices-from-day-one is **not** recommended for Phase 1.
+### Historical alternatives (not current recommendations)
+
+Earlier Phase 0 drafts proposed **Flutter** (mobile) and **NestJS / TypeScript** (backend). Those are **superseded**. Keep them only as hiring/comparison notes if useful — they are not the approved path.
 
 ---
 
-## 3. Client applications
+## 3. System context
 
-| Surface | Proposal | Notes |
-|---------|----------|-------|
-| Mobile | **[A]** Cross-platform **Flutter** *or* **React Native** | Founder picks one; prioritize polish + one team |
-| Web | **[A]** Later: React/Next.js or Flutter web | After mobile validation **[B]** |
-| Admin | **[A]** Web admin for moderation/support | Required early for Social MVP foundations |
+```text
+[Android] [iOS]  (React Native + Expo)
+        │
+        └──HTTPS/TLS──► Edge / API (FastAPI modular monolith)
+                              │
+              ┌───────────────┼───────────────┐
+              ▼               ▼               ▼
+        App modules     WebSockets       Media CDN
+        (Social, …)     (notifications)       │
+              │               │               ▼
+              └───────┬───────┘         Object storage
+                      ▼
+               PostgreSQL + Redis
+                      │
+        ┌─────────────┼─────────────┐
+        ▼             ▼             ▼
+   Identity vault  Payments PSP  Moderation tools
+   (later / locked) (Market later) (human + AI assist)
+```
 
-**[A]** Recommendation to approve: **Flutter** for Android/iOS (and optional future web), TypeScript admin web — unless founder prefers React Native for hiring reasons.
+**[D]** Modular monolith for Phase 1: clear module boundaries so Market / Messenger / Live can extract later if needed. Microservices-from-day-one is not recommended for Phase 1.
+
+---
+
+## 4. Client applications
+
+| Surface | Choice | Notes |
+|---------|--------|-------|
+| Mobile | **[D]** React Native + Expo + TypeScript | Android + iOS first **[B]** |
+| Web | **[A]** Later (React/TypeScript family preferred for consistency) | After mobile validation **[B]** |
+| Admin | **[D]** React + TypeScript | Moderation/support for Social MVP foundations |
 
 Offline: **[A]** optimistic UI for Social compose; durable draft storage on device; no offline Market checkout in early versions.
 
 ---
 
-## 4. Backend
+## 5. Backend
 
-| Concern | Proposal |
-|---------|----------|
-| Language/runtime | **[A]** TypeScript (**NestJS** or **Fastify**) *or* Kotlin/Spring — pick for hiring |
+| Concern | Choice |
+|---------|--------|
+| Language / framework | **[D]** Python + **FastAPI** |
 | API style | **[A]** REST + OpenAPI for MVP; GraphQL optional later |
-| Realtime | **[A]** WebSockets (or Firebase/Supabase realtime) for notifications / later Messenger |
-| Jobs | **[A]** Queue (e.g. Redis + worker) for media processing, AI listing checks, emails/SMS |
-| Auth | **[A]** OAuth2/OIDC-style sessions + refresh; phone/email OTP; optional TOTP 2FA in MVP |
+| Realtime | **[D]** WebSockets on own API (notifications; Messenger later) |
+| Jobs | **[D]** Redis-backed workers for media processing, emails, later AI listing checks |
+| Auth (MVP) | **[D]** Secure **email verification** + **optional TOTP**; sessions + refresh **[A]**; SMS OTP and passkeys evaluated separately — **SMS not default** without security/cost analysis (E9) |
 
-**[A]** Hosting: start on a major cloud (AWS / GCP / Azure) with Tunisia/EU data residency preference to be decided — see compliance.
+**[A]** Hosting: major cloud TBD (E4 deferred). Data residency TBD after Tunisian legal + market assessment (E5 deferred).
 
 ---
 
-## 5. Data
+## 6. Data
 
-### 5.1 Stores
+### 6.1 Stores
 
 | Store | Use |
 |-------|-----|
-| **[A]** PostgreSQL | System of record (users, social graph, posts metadata, orders later) |
-| **[A]** Redis | Sessions, rate limits, feed fanout helpers, queues |
-| **[A]** Object storage (S3-compatible) | Media; encrypted objects for sensitive ID artifacts |
-| **[A]** Search (Meilisearch/OpenSearch) later | Discovery — not required day one |
+| **[D]** PostgreSQL | System of record (users, social graph, posts metadata, orders later) |
+| **[D]** Redis | Sessions, rate limits, feed helpers, job queues |
+| **[A]** Object storage (S3-compatible) | Media; encrypted objects for sensitive ID artifacts (later) |
+| **[A]** Search later | Discovery — not required day one |
 | **[A]** Analytics warehouse later | Product analytics with privacy review |
 
-### 5.2 Data classification **[A]**
+Sketch: [db-design-sketch.md](./db-design-sketch.md).
+
+### 6.2 Data classification **[A]**
 
 | Class | Examples | Controls |
 |-------|----------|----------|
 | Public | Display name, public posts | CDN-friendly |
-| Private social | Friend-only posts | AuthZ on every read |
+| Private social | Restricted-audience posts | AuthZ on every read |
 | Confidential messaging | DM payloads | Encryption in transit; at-rest encryption; never sold **[B]** |
-| Restricted identity | Gov ID images, biometrics templates | Separate vault, strict ACL, no public profile fields **[B]** |
-| Payment | Tokens, PSP references | PCI via PSP; minimal local storage |
+| Restricted identity | Gov ID images, biometrics templates | Separate vault, strict ACL, no public profile fields **[B]** **[D]** D3 |
+| Payment | Tokens, PSP references | PCI via PSP; minimal local storage **[D]** F2 |
 
-### 5.3 Retention **[A]**
+### 6.3 Retention **[A]**
 
 - Define retention per class; dispute evidence kept for a fixed window
 - Soft-delete → hard-delete pipelines with legal hold exceptions
-- Founder/legal must approve schedules ([founder-approval-list.md](./founder-approval-list.md))
+- Schedules need founder/legal approval
 
 ---
 
-## 6. Security
+## 7. Security
 
-**[B]** Security/trust is a top priority.
+**[B]** Security/trust is a top priority. Detail: [security-architecture.md](./security-architecture.md).
 
-Proposed baseline:
+Baseline:
 
 - TLS everywhere; HSTS on web later
 - Secure session storage; device session list + revoke
@@ -118,32 +139,34 @@ Proposed baseline:
 
 ---
 
-## 7. Identity (KIN ID)
+## 8. Identity (KIN ID)
 
-**[B]** No government ID / biometrics on public profiles. Never sell ID docs or biometrics.
+**[B]** **[D]** No government ID / biometrics on public profiles. Never sell ID docs or biometrics. Doc/biometric verification deferred (D4).
 
-Technical proposal **[A]:**
+Technical direction:
 
-1. **Account identity (MVP):** email and/or phone, password or OTP, session management
-2. **Verification vault (later):** encrypted object store + metadata DB with separate credentials; access only via break-glass / support workflows with dual control where feasible
-3. **Signals API:** expose booleans/levels (“phone verified”, “document checked on DATE”) — never raw document fields to clients
-4. **Biometrics:** if used, prefer on-device / certified vendor; store templates only if legally justified; never on profiles
-5. Copy in clients must avoid “trustworthy” claims **[B]**
+1. **Account identity (MVP):** email verification, password or equivalent, optional TOTP, session management **[D]** E9
+2. **Verification vault (later):** encrypted object store + metadata DB; dual control where feasible **[A]**
+3. **Signals API:** levels/labels (“email verified”, “identity checked”) — never raw document fields to clients **[D]** D1
+4. **Biometrics:** only after legal + privacy + provider eval **[D]** D4
+5. Client copy must avoid “trustworthy” claims **[B]** **[D]** D1–D2
+
+See [identity-strategy.md](./identity-strategy.md).
 
 ---
 
-## 8. Marketplace payments & disputes (post-MVP design)
+## 9. Marketplace payments & disputes (post-MVP design)
 
 **[B]** Market includes payments, delivery tracking, disputes, buyer protection, AI + human listing review; ~5% commission proposal.
 
-### 8.1 Payments **[A]**
+### 9.1 Payments
 
-- Integrate a **Payment Service Provider** suitable for Tunisia (and expandable abroad)
-- Prefer hosted/checkout or tokenization so KIN is not raw-PAN PCI scope
-- Ledger of orders, fees, refunds, commission (~5% configurable)
-- Payout schedules to sellers TBD with finance/legal
+- **[D]** Prefer **licensed PSP** checkout/settlement; avoid unauthorized money transmitter (F2)
+- **[A]** PSP shortlist deferred (F1)
+- Ledger of orders, fees, refunds, commission (~5% configurable) **[D]** C1
+- Payout schedules TBD with finance/legal
 
-### 8.2 Listing review pipeline **[B]/[A]**
+### 9.2 Listing review pipeline **[B]**
 
 ```text
 Seller submit → AI-assisted checks (policy, scam heuristics, category mismatch)
@@ -151,92 +174,81 @@ Seller submit → AI-assisted checks (policy, scam heuristics, category mismatch
              → Publish
 ```
 
-AI assists; humans decide edge cases. Model choice and hosting TBD.
+AI assists; humans decide edge cases. AI providers deferred (F5). Review SLA deferred (F4).
 
-### 8.3 Orders & delivery **[A]**
+### 9.3 Orders, delivery, disputes **[A]**
 
 - State machine: created → paid → shipped → delivered → closed (and cancel/refund branches)
-- Carrier/tracking adapters (manual tracking URL first)
-- Notifications to buyer/seller
-
-### 8.4 Disputes & buyer protection **[A]**
-
-- Open dispute within policy window
-- Evidence uploads (restricted retention)
-- Agent tools in admin
-- Outcomes: refund, partial, release to seller, account limits
-- Messaging: risk reduction, not fraud elimination **[B]**
+- Buyer protection window deferred (F3)
+- Messaging: risk reduction, not fraud elimination **[B]** **[D]** D2
 
 ---
 
-## 9. Moderation & admin
+## 10. Moderation & media safety
 
 Required early for Social MVP foundations **[B]**.
 
-**[A]** Capabilities:
+**[D]** E10: define **requirements now**; select providers before public media launch.
 
-- Report reasons taxonomy
-- Queue with SLA timers
-- Actions: remove content, warn, suspend, ban, shadow-limit (use carefully)
-- Appeals (simple first)
-- Audit trail
-- Policy docs versioned alongside code
+Requirements (planning baseline — not a vendor choice):
 
-**[A]** AI assist for triage later; humans own enforcement for MVP.
+- Report taxonomy and queue with actionable SLAs (exact SLA TBD with capacity)
+- Actions: remove content, warn, suspend, ban; audit trail
+- Hash/signature-based known-bad media checks where feasible
+- CSAM / illegal content detection path before public media scale
+- Human escalation; appeals (simple first)
+- Policy docs versioned alongside product
 
----
-
-## 10. Ads / placements (later)
-
-**[B]** Ads sell placements, not private data.
-
-**[A]** Implementation sketch:
-
-- Placement inventory (feed slot, Market banner, etc.)
-- Campaign objects with budget/schedule
-- Targeting limited to **contextual / declared interests / coarse geo** — not resale of private profiles; exact targeting policy needs founder+privacy approval
-- Clear “Sponsored” labeling in clients
+Capabilities for MVP admin: report queue, enforce actions, audit log. AI triage assist may come later.
 
 ---
 
-## 11. Scalability & international readiness
+## 11. Ads / placements (later)
+
+**[B]** **[D]** C2: Sponsored placements + privacy-conscious targeting; never sell private data.
+
+- Placement inventory; clear “Sponsored” labeling
+- Targeting limited to contextual / declared interests / coarse geo — privacy-reviewed before ads launch
+
+---
+
+## 12. Scalability & international readiness
 
 **[B]** Globally scalable architecture; validate Tunisia before expansion.
 
-**[A]** Practices:
+**[A]** Practices: stateless app servers, DB indexing + replicas when needed, CDN for media, horizontal workers, feature flags per country/module, i18n from day one (**[D]** A2: AR + FR primary, EN secondary), pluggable currency/tax for Market, content policy packs per jurisdiction.
 
-- Stateless app servers behind load balancer
-- DB indexing + read replicas when needed
-- CDN for media
-- Horizontal workers for async jobs
-- Feature flags per country/module
-- i18n strings from day one (even if only a subset of locales ship)
-- Currency/tax modules pluggable for Market
-- Content policy packs per jurisdiction
-
-Avoid premature sharding; design keys and tenancy so multi-region can come later.
+Avoid premature sharding; design keys so multi-region can come later.
 
 ---
 
-## 12. Observability & quality
+## 13. Observability & quality
 
 **[A]** Structured logs, metrics, tracing; mobile crash reporting; synthetic checks on auth and feed.  
-**[A]** Automated tests: unit + API contract + critical path e2e before Market money movement.
+**[A]** Automated tests: unit + API contract + critical path e2e before Market money movement.  
+**[D]** E8: Messaging **E2E encryption deferred**; document future requirements (TLS + at-rest first for early Messenger).
 
 ---
 
-## 13. What is explicitly not decided
+## 14. Still deferred / open (tech)
 
-See [founder-approval-list.md](./founder-approval-list.md) for: mobile framework, backend language, cloud vendor, data residency, PSP, E2E messaging, biometric vendor, commission finalization, languages at launch.
+| Item | Status |
+|------|--------|
+| Cloud provider | E4 Deferred |
+| Data residency | E5 Deferred |
+| Messaging E2E | E8 Deferred (requirements to be documented) |
+| Media-safety providers | E10 Deferred (requirements defined; vendor later) |
+| SMS OTP / passkeys | E9 evaluate separately; SMS not default |
+| PSP / AI vendors | F1, F5 Deferred |
 
 ---
 
-## 14. Mapping to repo today
+## 15. Mapping to repo today
 
 | Repo today | Phase 0 implication |
 |------------|---------------------|
-| `src/` placeholder | Remains empty of product features until Phase 1 |
+| `src/` placeholder | Remains empty of product features until Phase 1 (after H1 / H2 gates) |
 | `docs/architecture.md` | Points to this blueprint until implementation architecture lands |
 | Secrets | `.env.example` only; no real secrets |
 
-This document supersedes informal chat architecture notes for planning purposes.
+This document supersedes informal chat architecture notes and earlier Flutter/NestJS recommendations for planning purposes.

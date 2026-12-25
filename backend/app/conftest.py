@@ -10,6 +10,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
+from auth.router import _rate_limit_store
 from database import get_db
 from main import app
 from models import Base
@@ -24,6 +25,7 @@ test_session_factory = async_sessionmaker(
 
 @pytest.fixture(autouse=True)
 async def _reset_db():
+    _rate_limit_store.clear()
     async with test_engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
     yield

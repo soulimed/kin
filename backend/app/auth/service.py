@@ -20,6 +20,13 @@ from errors import ApiError
 from models import EmailVerificationToken, PasswordResetToken, Session, User
 
 
+def _ensure_utc(dt: datetime) -> datetime:
+    """Attach UTC tzinfo to a naive datetime (from SQLite); pass aware ones through."""
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=UTC)
+    return dt
+
+
 async def register_user(
     db: AsyncSession,
     *,
@@ -88,7 +95,7 @@ async def verify_email(db: AsyncSession, *, token: str) -> User:
             message="Invalid or already used verification token",
         )
 
-    if verification.expires_at < datetime.now(UTC):
+    if _ensure_utc(verification.expires_at) < datetime.now(UTC):
         raise ApiError(
             status_code=400,
             code="TOKEN_EXPIRED",
@@ -158,7 +165,7 @@ async def refresh_session(db: AsyncSession, *, refresh_token: str) -> tuple[str,
             message="Invalid or revoked refresh token",
         )
 
-    if session.expires_at < datetime.now(UTC):
+    if _ensure_utc(session.expires_at) < datetime.now(UTC):
         session.is_revoked = True
         await db.flush()
         raise ApiError(
@@ -231,7 +238,7 @@ async def complete_password_reset(
             message="Invalid or already used reset token",
         )
 
-    if reset.expires_at < datetime.now(UTC):
+    if _ensure_utc(reset.expires_at) < datetime.now(UTC):
         raise ApiError(
             status_code=400,
             code="TOKEN_EXPIRED",

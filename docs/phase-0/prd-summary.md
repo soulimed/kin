@@ -1,6 +1,6 @@
 # KIN — PRD summary (Phase 0)
 
-**Status:** Concise product requirements summary aligned to founder decisions (2026-12-25 Africa/Tunis). Not a full engineering backlog.  
+**Status:** Concise product requirements summary aligned to founder decisions (2026-12-25 Africa/Tunis). Not a full engineering backlog. Revision 3 sequencing: Market=Phase 3, Messenger=Phase 4.  
 **Scope focus:** MVP = **Phase 1 Foundation + Phase 2 KIN Social** combined. Detail: [mvp-scope.md](./mvp-scope.md), [product-blueprint.md](./product-blueprint.md), [roadmap.md](./roadmap.md).
 
 ---
@@ -16,12 +16,12 @@ Users in Tunisia juggle fragmented apps with weak privacy control, opaque ads, a
 | Secure accounts | Email verification; optional TOTP; session revoke; invite-gated registration; low takeover rate |
 | Usable Social | Follow (per privacy model), post, feed, react/comment, block, notify |
 | Operator control | Report → queue → action → audit |
-| Honest trust UX | No fraud-elimination or auto-trustworthy claims; attestation ≠ proof of age |
+| Honest trust UX | No fraud-elimination or auto-trustworthy claims; attestation ≠ proof of age; DOB calc ≠ proof of truthfulness |
 | Tunisia-ready UX | AR + FR primary; EN secondary; 18+ controls |
 
 ## 3. Non-goals (MVP)
 
-Market (Phase 4), Messenger product (Phase 3), Studio packs (Phase 5), ads inventory / business accounts (Phase 6), Live (Phase 7), doc/biometric ID vault, web client, SMS OTP as default, E2E messaging, public branding before trademark clearance, referral/public beta registration.
+Market (Phase 3), Messenger product (Phase 4), Studio packs (Phase 5), ads inventory / business accounts (Phase 6), Live (Phase 7), doc/biometric ID vault, web client, SMS OTP as default, E2E messaging, public branding before trademark clearance, referral/public beta registration.
 
 ## 4. Personas (MVP)
 
@@ -42,8 +42,8 @@ Market (Phase 4), Messenger product (Phase 3), Studio packs (Phase 5), ads inven
 
 - Auth: invite gate, register, email verify, login, recovery, logout, sessions, optional TOTP
 - Social: profile, posts, follow graph, feed, reactions, comments, notifications, block
-- Trust: report taxonomy, privacy settings, honest copy strings, staged image safety
-- Admin: role-gated console, report queue, enforce actions, audit log, invites
+- Trust: report taxonomy, privacy settings, honest copy strings, staged image safety (Gate 1)
+- Admin: role-gated console, report queue, enforce actions, audit log, invites; least privilege; no silent admin
 - Platform: Android + iOS via React Native + Expo; FastAPI backend; WebSocket notifications
 
 ## 7. Non-functional requirements (MVP)
@@ -52,7 +52,7 @@ Market (Phase 4), Messenger product (Phase 3), Studio packs (Phase 5), ads inven
 - Rate limits and abuse-resistant defaults for new accounts
 - Basic observability + crash reporting
 - i18n ready for AR/FR/EN (RTL for AR)
-- Media-safety **requirements** + staged gates; providers before wider public media (**[D] E10**)
+- Media-safety **requirements** + staged gates; providers before wider public media (**[D] E10**); residual risk without proactive detection stated
 - Numeric perf targets only if founder approves proposals in mvp-scope
 
 ## 8. Dependencies & risks

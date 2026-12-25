@@ -12,10 +12,10 @@ Questions **still open** after founder decisions (2026-12-25 Africa/Tunis). Reso
 |-----|------------|
 | Follow vs friend for MVP? | **Asymmetric follow**; close friends later (A1) |
 | Languages day one? | **AR + FR primary; EN secondary** (A2) |
-| Minimum age? | **18+** launch; minors after legal/safety review (A3) |
+| Minimum age? | **18+** launch; minors after legal/safety review (A3); **method** of age gate still open (M1–M3) |
 | Positioning vs clones? | Privacy-conscious integrated ecosystem (A5) |
 | MVP cut-line? | Social + accounts/security/admin/moderation (B1) — **final wording under MVP doc review** |
-| Market vs Messenger priority? | Market next after Social; Market over Messenger if forced (B2–B3). Roadmap numbers: Messenger=Phase 3, Market=Phase 4 — see [roadmap.md](./roadmap.md) |
+| Market vs Messenger priority? | Market next after Social; Market over Messenger if forced (B2–B3) — **Approved**. Roadmap: **Market = Phase 3**, **Messenger = Phase 4** — [roadmap.md](./roadmap.md) |
 | Beta shape? | Closed alpha → invite Tunisian beta; count TBD (B4) |
 | Commission? | Configurable 5%; validate vs PSP/sellers (C1) |
 | Ads model? | Placements + privacy-conscious targeting (C2) |
@@ -52,6 +52,7 @@ Questions **still open** after founder decisions (2026-12-25 Africa/Tunis). Reso
 9. Biometrics: on-device only, or server-side templates with a vendor? (after D4)
 10. How long are ID documents retained after check?
 11. Exact badge strings approved (localized AR/FR/EN)?
+11b. Adult onboarding method: attestation, DOB, or both? *(MVP: M1–M3 — 18+ approved; method open)*
 
 ---
 
@@ -92,6 +93,8 @@ Questions **still open** after founder decisions (2026-12-25 Africa/Tunis). Reso
 34. Insurance or reserve for buyer protection payouts?
 35. Trademark clearance status for “KIN” (A4)?
 36. Local/regional PSP shortlist (F1)?
+36b. Deletion retention windows / counsel-reviewed permanent-deletion policy? *(MVP: M12–M14 — no invented periods)*
+36c. Admin dangerous-action matrix before invite beta? *(MVP: M29)*
 
 ---
 
@@ -107,7 +110,6 @@ Questions **still open** after founder decisions (2026-12-25 Africa/Tunis). Reso
 ## Still open — Process
 
 41. **H1:** When does founder accept the full Phase 0 pack? *(MVP cut-line: M22–M23)*
-41b. Confirm roadmap Phase 0–8 numbering (M31) and B3-vs-order under capacity pressure (M32)?
 42. Preferred cadence for founder review of Phase 0 revisions?
 43. Should any Phase 0 docs be shared outside the private repo? (roadmap stays internal — H3)
 

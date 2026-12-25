@@ -1,6 +1,6 @@
 # KIN — Identity strategy (Phase 0)
 
-**Status:** Aligned to founder decisions (2026-12-25 Africa/Tunis). Doc/biometric verification deferred (**[D] D4**). Age controls clarified in MVP Revision 2.  
+**Status:** Aligned to founder decisions (2026-12-25 Africa/Tunis). Doc/biometric verification deferred (**[D] D4**). Age controls clarified in MVP Revision 3.  
 **Related:** [product-blueprint.md](./product-blueprint.md), [security-architecture.md](./security-architecture.md), [privacy-requirements.md](./privacy-requirements.md), [mvp-scope.md](./mvp-scope.md) §2.1
 
 ---
@@ -41,10 +41,11 @@ Exact badge strings (AR/FR/EN) TBD — open question.
 - Optional TOTP
 - Session management and revoke
 - Profile fields exclude any government ID or biometric data
-- **Adult onboarding (18+)** — treat controls separately (**[D] A3**):
-  - **Explicit 18+ attestation** (affirmation) — not proof of age
-  - **DOB + server age calculation** — only if founder chooses to collect DOB; do **not** imply calculation when attestation-only is chosen
+- **Adult onboarding (18+)** — age approved (**[D] A3**); **method open** (M1–M3):
+  - **Explicit 18+ attestation** — rejects self-declared under-18 / refusal only; **cannot prove age**; does **not** reliably block users who falsely attest
+  - **DOB + server age calculation** — only if founder chooses to collect DOB; calculates from the **supplied** date; **not** proof of truthfulness
   - Combination allowed; neither is a legal age-verification method without founder + counsel
+  - **Stronger verification** (docs/biometrics/third-party) = founder + counsel only
 - Invite-gated registration for closed alpha / invite beta (no public self-registration)
 
 Out of MVP: document upload UI, biometric capture, KYC vendors, third-party legal age-verification products, public “verified celebrity” systems that imply trustworthiness.
@@ -78,7 +79,7 @@ Payments identity (KYC) may be **PSP-owned** under licensed checkout (**[D] F2**
 ## 6. User rights (direction)
 
 - Show users what identity data KIN stores (especially vault items when they exist)
-- Deletion/export paths consistent with privacy policy and counsel (**[D] G2**)
+- Deletion/export paths consistent with privacy policy and counsel (**[D] G2**) — member-visible removal when deletion accepted; permanent deletion per counsel-reviewed policy
 - Legal hold exceptions documented
 
 ---
@@ -89,4 +90,5 @@ Payments identity (KYC) may be **PSP-owned** under licensed checkout (**[D] F2**
 - Using “Verified = safe to buy from”
 - Selling verification data to advertisers
 - Requiring biometrics for Social MVP
-- Claiming attestation or DOB gate equals proof of age or completed legal age verification without counsel-approved method
+- Claiming attestation or DOB gate equals proof of age, proof of truthfulness, or completed legal age verification without counsel-approved method
+- Claiming attestation-only reliably blocks actual under-18s who falsely attest

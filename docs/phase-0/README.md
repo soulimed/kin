@@ -1,6 +1,6 @@
 # Phase 0 — Business, product and technical planning pack
 
-**Status:** Founder decision matrix recorded (2026-12-25 Africa/Tunis). **H1** (final pack acceptance) still **deferred**. MVP cut-line **Revision 2** — roadmap Phase 0–8 consistency + privacy/media/age/invite/DoD gaps. See [mvp-scope.md](./mvp-scope.md), [mvp-review-notes.md](./mvp-review-notes.md), [mvp-open-questions.md](./mvp-open-questions.md). Planning only — no application feature implementation until H1 (or an explicit subset) plus **H2** gates.
+**Status:** Founder decision matrix recorded (2026-12-25 Africa/Tunis). **H1** (final pack acceptance) still **deferred**. MVP cut-line **Revision 3** — final consistency pass (B2/B3 numbering aligned Market=P3 / Messenger=P4; age honesty; Gate 1; admin; deletion). See [mvp-scope.md](./mvp-scope.md), [mvp-review-notes.md](./mvp-review-notes.md), [mvp-open-questions.md](./mvp-open-questions.md). Planning only — no application feature implementation until H1 (or an explicit subset) plus **H2** gates.
 
 **Source of truth for product intent:** [founder-brief.md](./founder-brief.md)  
 **Decision record (authoritative):** [founder-approval-list.md](./founder-approval-list.md)
@@ -9,7 +9,7 @@
 
 **Approved stack:** React Native + Expo + TypeScript · Python + FastAPI · PostgreSQL · Redis · React + TypeScript admin · WebSockets · modular monolith.
 
-**Roadmap (internal):** Phase 0 planning · 1 Foundation · 2 KIN Social · 3 Messenger · 4 Market · 5 Studio · 6 Ads/business accounts · 7 Live · 8 Security/compliance/production readiness — [roadmap.md](./roadmap.md).  
+**Roadmap (internal):** Phase 0 planning · 1 Foundation · 2 KIN Social · **3 Market** · **4 Messenger** · 5 Studio · 6 Ads/business accounts · 7 Live · 8 Security/compliance/production readiness — [roadmap.md](./roadmap.md).  
 **MVP delivery:** combined Phase 1 + Phase 2 requirements in [mvp-scope.md](./mvp-scope.md) (does not renumber the roadmap).
 
 **Hard constraints (from brief):**
@@ -64,7 +64,7 @@
 3. Review [business-plan.md](./business-plan.md) and [product-blueprint.md](./product-blueprint.md).
 4. Treat [technical-blueprint.md](./technical-blueprint.md) as the **approved** stack (E4/E5/E8/E10 provider selection still deferred).
 5. Confirm [mvp-scope.md](./mvp-scope.md); read [mvp-review-notes.md](./mvp-review-notes.md); answer [mvp-open-questions.md](./mvp-open-questions.md).
-6. Confirm [roadmap.md](./roadmap.md) Phase 0–8 numbers (and B3 product-priority note).
+6. Confirm [roadmap.md](./roadmap.md) Phase 0–8 numbers (Market=3, Messenger=4 per B2/B3 — already Approved).
 7. Track broader leftovers in [open-questions.md](./open-questions.md).
 8. Accept the pack (**H1**) before Phase 1 code — **not** approved by this revision.
 

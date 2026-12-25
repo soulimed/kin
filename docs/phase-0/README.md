@@ -1,6 +1,6 @@
 # Phase 0 — Business, product and technical planning pack
 
-**Status:** Founder decision matrix recorded (2026-12-25 Africa/Tunis). **H1** (final pack acceptance) still **deferred**. MVP cut-line **Revision 3** — final consistency pass (B2/B3 numbering aligned Market=P3 / Messenger=P4; age honesty; Gate 1; admin; deletion). See [mvp-scope.md](./mvp-scope.md), [mvp-review-notes.md](./mvp-review-notes.md), [mvp-open-questions.md](./mvp-open-questions.md). Planning only — no application feature implementation until H1 (or an explicit subset) plus **H2** gates.
+**Status:** Founder decision matrix recorded (2026-12-25 Africa/Tunis). **H1** (final pack acceptance) still **deferred**. MVP cut-line **Revision 3** — final consistency pass (B2/B3 numbering aligned Market=P3 / Messenger=P4; age honesty; Gate 1; admin; deletion). Business plan & financial model **review pass** (docs/analysis only; near-zero revenue Phases 0–2; three burn scenarios). See [mvp-scope.md](./mvp-scope.md), [mvp-review-notes.md](./mvp-review-notes.md), [mvp-open-questions.md](./mvp-open-questions.md), [business-plan.md](./business-plan.md), [financial-projections.md](./financial-projections.md). Planning only — no application feature implementation until H1 (or an explicit subset) plus **H2** gates.
 
 **Source of truth for product intent:** [founder-brief.md](./founder-brief.md)  
 **Decision record (authoritative):** [founder-approval-list.md](./founder-approval-list.md)
@@ -32,7 +32,7 @@
 |----------|---------|
 | [founder-brief.md](./founder-brief.md) | Faithful record of the founder product brief |
 | [founder-approval-list.md](./founder-approval-list.md) | Decision + rationale matrix (A1–H3) — **authoritative** |
-| [business-plan.md](./business-plan.md) | Vision, market, audiences, monetization, launch, metrics |
+| [business-plan.md](./business-plan.md) | Vision, GTM, audiences, revenue streams, risks, recommendations |
 | [product-blueprint.md](./product-blueprint.md) | Six modules, UX principles, privacy/trust |
 | [technical-blueprint.md](./technical-blueprint.md) | Approved stack & architecture (deferred items marked) |
 | [mvp-scope.md](./mvp-scope.md) | **Authoritative MVP cut-line** (Phase 1+2 combined; testable) |
@@ -47,7 +47,7 @@
 | Document | Purpose |
 |----------|---------|
 | [prd-summary.md](./prd-summary.md) | Concise PRD summary for Social MVP (Phase 1+2) |
-| [financial-projections.md](./financial-projections.md) | Financial **assumptions** (no fake precision) |
+| [financial-projections.md](./financial-projections.md) | Cost structure, three scenarios, runway/break-even **assumptions** (no fake precision) |
 | [db-design-sketch.md](./db-design-sketch.md) | Early PostgreSQL domain sketch |
 | [security-architecture.md](./security-architecture.md) | Security architecture baseline |
 | [identity-strategy.md](./identity-strategy.md) | Identity / verification strategy |
@@ -65,7 +65,8 @@
 4. Treat [technical-blueprint.md](./technical-blueprint.md) as the **approved** stack (E4/E5/E8/E10 provider selection still deferred).
 5. Confirm [mvp-scope.md](./mvp-scope.md); read [mvp-review-notes.md](./mvp-review-notes.md); answer [mvp-open-questions.md](./mvp-open-questions.md).
 6. Confirm [roadmap.md](./roadmap.md) Phase 0–8 numbers (Market=3, Messenger=4 per B2/B3 — already Approved).
-7. Track broader leftovers in [open-questions.md](./open-questions.md).
-8. Accept the pack (**H1**) before Phase 1 code — **not** approved by this revision.
+7. Review [financial-projections.md](./financial-projections.md) for burn scenarios and finance open items (cash envelope, F1, tax).
+8. Track broader leftovers in [open-questions.md](./open-questions.md).
+9. Accept the pack (**H1**) before Phase 1 code — **not** approved by this revision.
 
 Related repo docs: [docs/README.md](../README.md), [docs/architecture.md](../architecture.md).

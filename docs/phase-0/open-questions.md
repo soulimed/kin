@@ -4,6 +4,8 @@ Questions **still open** after founder decisions (2026-12-25 Africa/Tunis). Reso
 
 **MVP founder decisions (cut-line review):** Prefer [mvp-open-questions.md](./mvp-open-questions.md) for items that block **B1 / H1** acceptance of [mvp-scope.md](./mvp-scope.md). Review context: [mvp-review-notes.md](./mvp-review-notes.md).
 
+**Finance / GTM:** See also assumptions registers in [business-plan.md](./business-plan.md) and [financial-projections.md](./financial-projections.md). Do not invent Tunisian market stats or TND prices in answers without research/quotes.
+
 ---
 
 ## Resolved by founder decisions (do not re-litigate)
@@ -19,7 +21,7 @@ Questions **still open** after founder decisions (2026-12-25 Africa/Tunis). Reso
 | Beta shape? | Closed alpha → invite Tunisian beta; count TBD (B4) |
 | Commission? | Configurable 5%; validate vs PSP/sellers (C1) |
 | Ads model? | Placements + privacy-conscious targeting (C2) |
-| Studio vs creator subs? | Studio paid packs first; creator subs later (C3) |
+| Studio vs creator subs? | Studio paid packs first; creator subscriptions later (C3) |
 | Badge wording? | “Identity checked” / levels; never auto-trustworthy (D1) |
 | Fraud copy? | Risk-reduction only (D2) |
 | Public ID fields? | No gov ID/biometrics on profiles (D3) |
@@ -30,6 +32,7 @@ Questions **still open** after founder decisions (2026-12-25 Africa/Tunis). Reso
 | Money role? | Licensed PSP; avoid unauthorized money transmitter (F2) |
 | Counsel / policies / LICENSE / LE? | G1–G4 as approved |
 | Phase 1 gate / roadmap publicity? | H2 / H3 as approved |
+| Near-term revenue expectation? | **Near-zero product revenue through Phase 0–2** — planning baseline in finance docs (not a separate decision ID) |
 
 ---
 
@@ -64,9 +67,14 @@ Questions **still open** after founder decisions (2026-12-25 Africa/Tunis). Reso
 15. Inventory model: single-item C2C, SMB catalogs, or both?
 16. Refunds: KIN-mediated escrow vs seller-direct with dispute escalation?
 17. Ads: which placements first (feed, Market home, profile)?
-18. Premium pack SKUs and prices in TND? (C4 business pricing also deferred)
+18. Premium pack SKUs and prices in TND? (C4 business pricing also deferred) — **do not invent prices; need research/quotes**
 19. Buyer protection window length (F3)?
 20. Listing review SLA hours (F4)?
+20b. Does KIN offer a **general premium membership** (beyond Studio packs), or packs-only until Live? *(finance review — not decided; avoid false revenue line)*
+20c. Founder **cash envelope** / monthly self-fund capacity for runway math? *(finance — required for real runway)*
+20d. Planning **books currency** (TND vs USD) and FX policy? *(finance + accountant)*
+20e. Which **burn scenario** to staff against (lean / mid / build in [financial-projections.md](./financial-projections.md))? *(finance)*
+20f. After seller + PSP validation, keep / raise / lower the **5%** starting take? *(C1 validation outcome)*
 
 ---
 
@@ -95,6 +103,7 @@ Questions **still open** after founder decisions (2026-12-25 Africa/Tunis). Reso
 36. Local/regional PSP shortlist (F1)?
 36b. Deletion retention windows / counsel-reviewed permanent-deletion policy? *(MVP: M12–M14 — no invented periods)*
 36c. Admin dangerous-action matrix before invite beta? *(MVP: M29)*
+36d. Tax/VAT treatment of Market commissions and Studio packs? *(finance + counsel — [RESEARCH])*
 
 ---
 
@@ -104,12 +113,13 @@ Questions **still open** after founder decisions (2026-12-25 Africa/Tunis). Reso
 38. Invite-only growth mechanics detail? *(MVP: M24 — allowlist/codes/admin; no referrals/public registration)*
 39. App Store / Play listing localization and screenshots ownership?
 40. Metrics thresholds that unlock international expansion?
+40b. Any paid UA before Social D7/D30 retention is proven, or invite-only until then? *(finance/GTM recommendation: invite-only first)*
 
 ---
 
 ## Still open — Process
 
-41. **H1:** When does founder accept the full Phase 0 pack? *(MVP cut-line: M22–M23)*
+41. **H1:** When does founder accept the full Phase 0 pack? *(MVP cut-line: M22–M23)* — **still Deferred; docs alone do not approve H1**
 42. Preferred cadence for founder review of Phase 0 revisions?
 43. Should any Phase 0 docs be shared outside the private repo? (roadmap stays internal — H3)
 

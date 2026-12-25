@@ -51,61 +51,52 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 const TOKEN_KEY = 'kin_auth_tokens';
 
-let _memoryTokens: string | null = null;
+/**
+ * Token storage abstraction.
+ * Web: uses localStorage for persistence.
+ * Native: keeps tokens in memory. For persistent native storage,
+ * install expo-secure-store and replace this layer.
+ */
+const _memoryStore = new Map<string, string>();
 
-async function saveTokens(tokens: AuthTokens): Promise<void> {
+function saveTokensSync(tokens: AuthTokens): void {
   const json = JSON.stringify(tokens);
-  _memoryTokens = json;
-  try {
-    if (Platform.OS === 'web') {
+  _memoryStore.set(TOKEN_KEY, json);
+  if (Platform.OS === 'web' && typeof localStorage !== 'undefined') {
+    try {
       localStorage.setItem(TOKEN_KEY, json);
-    } else {
-      try {
-        const SecureStore = require('expo-secure-store');
-        await SecureStore.setItemAsync(TOKEN_KEY, json);
-      } catch {
-        // expo-secure-store not installed — tokens kept in memory only
-      }
+    } catch {
+      // quota exceeded or private browsing
     }
-  } catch {
-    // Storage not available
   }
 }
 
-async function loadTokens(): Promise<AuthTokens | null> {
-  try {
-    let raw: string | null = null;
-    if (Platform.OS === 'web') {
+function loadTokensSync(): AuthTokens | null {
+  let raw: string | null = null;
+  if (Platform.OS === 'web' && typeof localStorage !== 'undefined') {
+    try {
       raw = localStorage.getItem(TOKEN_KEY);
-    } else {
-      try {
-        const SecureStore = require('expo-secure-store');
-        raw = await SecureStore.getItemAsync(TOKEN_KEY);
-      } catch {
-        raw = _memoryTokens;
-      }
+    } catch {
+      raw = null;
     }
-    return raw ? JSON.parse(raw) : null;
+  }
+  if (!raw) raw = _memoryStore.get(TOKEN_KEY) ?? null;
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw);
   } catch {
     return null;
   }
 }
 
-async function clearTokens(): Promise<void> {
-  _memoryTokens = null;
-  try {
-    if (Platform.OS === 'web') {
+function clearTokensSync(): void {
+  _memoryStore.delete(TOKEN_KEY);
+  if (Platform.OS === 'web' && typeof localStorage !== 'undefined') {
+    try {
       localStorage.removeItem(TOKEN_KEY);
-    } else {
-      try {
-        const SecureStore = require('expo-secure-store');
-        await SecureStore.deleteItemAsync(TOKEN_KEY);
-      } catch {
-        // not installed
-      }
+    } catch {
+      // ignore
     }
-  } catch {
-    // ignore
   }
 }
 
@@ -140,23 +131,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   });
 
   const fetchUser = useCallback(async (accessToken: string): Promise<AuthUser | null> => {
-    const res = await apiFetch('/auth/me', {
-      headers: { Authorization: `Bearer ${accessToken}` },
-    });
-    if (!res.ok) return null;
-    return res.json();
+    try {
+      const res = await apiFetch('/auth/me', {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (!res.ok) return null;
+      return res.json();
+    } catch {
+      return null;
+    }
   }, []);
 
   useEffect(() => {
     (async () => {
-      const tokens = await loadTokens();
+      const tokens = loadTokensSync();
       if (tokens) {
         const user = await fetchUser(tokens.access_token);
         if (user) {
           setState({ user, tokens, loading: false, error: null });
           return;
         }
-        await clearTokens();
+        clearTokensSync();
       }
       setState(prev => ({ ...prev, loading: false }));
     })();
@@ -189,7 +184,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!res.ok) throw new Error(extractErrorMessage(body));
 
       const tokens: AuthTokens = body;
-      await saveTokens(tokens);
+      saveTokensSync(tokens);
 
       const user = await fetchUser(tokens.access_token);
       if (!user) throw new Error('Failed to fetch user profile');
@@ -212,7 +207,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // logout failure is not critical
       }
     }
-    await clearTokens();
+    clearTokensSync();
     setState({ user: null, tokens: null, loading: false, error: null });
     router.replace('/');
   }, [state.tokens]);
@@ -226,15 +221,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
       const body = await res.json();
       if (!res.ok) {
-        await clearTokens();
+        clearTokensSync();
         setState({ user: null, tokens: null, loading: false, error: null });
         return;
       }
       const tokens: AuthTokens = body;
-      await saveTokens(tokens);
+      saveTokensSync(tokens);
       setState(prev => ({ ...prev, tokens }));
     } catch {
-      await clearTokens();
+      clearTokensSync();
       setState({ user: null, tokens: null, loading: false, error: null });
     }
   }, [state.tokens]);

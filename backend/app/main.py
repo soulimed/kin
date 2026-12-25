@@ -1,8 +1,4 @@
-"""KIN Backend \u2014 FastAPI application entry point.
-
-Phase 1A foundation: health check, config validation, structured logging.
-No production features, auth, or live database connections.
-"""
+"""KIN Backend — FastAPI application entry point."""
 
 import logging
 from collections.abc import AsyncIterator
@@ -32,8 +28,8 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 def create_app() -> FastAPI:
     _app = FastAPI(
         title="KIN API",
-        description="KIN backend \u2014 Phase 1A foundation (non-production)",
-        version="0.0.1",
+        description="KIN backend — authentication and account foundation",
+        version="0.1.0",
         docs_url="/api/docs" if settings.debug else None,
         redoc_url="/api/redoc" if settings.debug else None,
         lifespan=lifespan,

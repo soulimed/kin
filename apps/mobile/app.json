@@ -23,7 +23,7 @@
       "typedRoutes": true
     },
     "splash": {
-      "image": "./assets/icon.png",
+      "image": "./assets/splash-icon.png",
       "backgroundColor": "#EDF2F7",
       "resizeMode": "contain"
     },

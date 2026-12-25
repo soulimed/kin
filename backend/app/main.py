@@ -1,10 +1,12 @@
-"""KIN Backend — FastAPI application entry point.
+"""KIN Backend \u2014 FastAPI application entry point.
 
 Phase 1A foundation: health check, config validation, structured logging.
 No production features, auth, or live database connections.
 """
 
 import logging
+from contextlib import asynccontextmanager
+from collections.abc import AsyncIterator
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -16,13 +18,25 @@ from errors import register_error_handlers
 logger = logging.getLogger("kin")
 
 
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    logging.basicConfig(
+        level=getattr(logging, settings.log_level.upper(), logging.INFO),
+        format="%(asctime)s | %(levelname)-8s | %(name)s | %(message)s",
+    )
+    logger.info("KIN API starting (env=%s, debug=%s)", settings.env, settings.debug)
+    yield
+    logger.info("KIN API shutting down")
+
+
 def create_app() -> FastAPI:
     _app = FastAPI(
         title="KIN API",
-        description="KIN backend — Phase 1A foundation (non-production)",
+        description="KIN backend \u2014 Phase 1A foundation (non-production)",
         version="0.0.1",
         docs_url="/api/docs" if settings.debug else None,
         redoc_url="/api/redoc" if settings.debug else None,
+        lifespan=lifespan,
     )
 
     _app.add_middleware(
@@ -35,16 +49,6 @@ def create_app() -> FastAPI:
 
     _app.include_router(api_router, prefix="/api/v1")
     register_error_handlers(_app)
-
-    @_app.on_event("startup")
-    async def on_startup() -> None:
-        logging.basicConfig(
-            level=getattr(logging, settings.log_level.upper(), logging.INFO),
-            format="%(asctime)s | %(levelname)-8s | %(name)s | %(message)s",
-        )
-        logger.info(
-            "KIN API starting (env=%s, debug=%s)", settings.env, settings.debug
-        )
 
     return _app
 

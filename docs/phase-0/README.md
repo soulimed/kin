@@ -1,6 +1,6 @@
 # Phase 0 — Business & technical planning pack
 
-**Status:** Founder decision matrix recorded (2026-12-25 Africa/Tunis). **H1** (final pack acceptance) still **deferred**. Planning only — no application feature implementation until H1 (or an explicit subset) plus **H2** gates.
+**Status:** Founder decision matrix recorded (2026-12-25 Africa/Tunis). **H1** (final pack acceptance) still **deferred**. MVP cut-line rewritten for founder review — see [mvp-scope.md](./mvp-scope.md) and [mvp-review-notes.md](./mvp-review-notes.md). Planning only — no application feature implementation until H1 (or an explicit subset) plus **H2** gates.
 
 **Source of truth for product intent:** [founder-brief.md](./founder-brief.md)  
 **Decision record:** [founder-approval-list.md](./founder-approval-list.md)
@@ -32,10 +32,12 @@
 | [business-plan.md](./business-plan.md) | Vision, market, audiences, monetization, launch, metrics |
 | [product-blueprint.md](./product-blueprint.md) | Six modules, UX principles, privacy/trust |
 | [technical-blueprint.md](./technical-blueprint.md) | Approved stack & architecture (deferred items marked) |
-| [mvp-scope.md](./mvp-scope.md) | Progressive delivery; what is in / out of MVP |
+| [mvp-scope.md](./mvp-scope.md) | **Authoritative MVP cut-line** (self-contained; testable) |
+| [mvp-review-notes.md](./mvp-review-notes.md) | MVP review: changes, gaps, risks, recommendations |
+| [mvp-open-questions.md](./mvp-open-questions.md) | Founder decisions still needed for MVP acceptance |
 | [roadmap.md](./roadmap.md) | Phased delivery roadmap (**internal** until founder publishes) |
 | [risks-and-compliance.md](./risks-and-compliance.md) | Privacy, fraud posture, regulatory notes (assumptions) |
-| [open-questions.md](./open-questions.md) | Remaining open questions |
+| [open-questions.md](./open-questions.md) | Remaining open questions (full Phase 0 list) |
 
 ### Baseline sketches (assumptions marked)
 
@@ -58,8 +60,8 @@
 2. Review recorded decisions on [founder-approval-list.md](./founder-approval-list.md).
 3. Review [business-plan.md](./business-plan.md) and [product-blueprint.md](./product-blueprint.md).
 4. Treat [technical-blueprint.md](./technical-blueprint.md) as the **approved** stack (E4/E5/E8/E10 provider selection still deferred).
-5. Confirm [mvp-scope.md](./mvp-scope.md) and [roadmap.md](./roadmap.md).
-6. Track leftovers in [open-questions.md](./open-questions.md).
+5. Confirm [mvp-scope.md](./mvp-scope.md); read [mvp-review-notes.md](./mvp-review-notes.md); answer [mvp-open-questions.md](./mvp-open-questions.md).
+6. Track broader leftovers in [open-questions.md](./open-questions.md).
 7. Accept the pack (**H1**) before Phase 1 code.
 
 Related repo docs: [docs/README.md](../README.md), [docs/architecture.md](../architecture.md).

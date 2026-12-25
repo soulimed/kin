@@ -49,37 +49,30 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Install dependencies
+      - name: Install deps
+        id: install
         run: pip install -r requirements.txt aiosqlite
-      - name: Run all checks
-        shell: bash
+      - name: Show Python info
+        if: always()
         run: |
-          FAIL=0
-          echo '### Python' >> $GITHUB_STEP_SUMMARY
-          python --version >> $GITHUB_STEP_SUMMARY 2>&1
-          echo '' >> $GITHUB_STEP_SUMMARY
-
-          echo '### Pytest' >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          python -m pytest tests/ -v --tb=long > /tmp/pytest.log 2>&1 || FAIL=1
-          cat /tmp/pytest.log >> $GITHUB_STEP_SUMMARY
-          cat /tmp/pytest.log
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          echo '' >> $GITHUB_STEP_SUMMARY
-
-          echo '### Ruff Check' >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          ruff check . > /tmp/ruff-check.log 2>&1 || FAIL=1
-          cat /tmp/ruff-check.log >> $GITHUB_STEP_SUMMARY
-          cat /tmp/ruff-check.log
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          echo '' >> $GITHUB_STEP_SUMMARY
-
-          echo '### Ruff Format' >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          ruff format --check . > /tmp/ruff-format.log 2>&1 || FAIL=1
-          cat /tmp/ruff-format.log >> $GITHUB_STEP_SUMMARY
-          cat /tmp/ruff-format.log
-          echo '```' >> $GITHUB_STEP_SUMMARY
-
-          exit $FAIL
+          python --version
+          pip list | head -30
+      - name: Pytest
+        id: pytest
+        if: steps.install.outcome == 'success'
+        run: python -m pytest tests/ -v --tb=long
+      - name: Ruff check
+        id: ruffcheck
+        if: always() && steps.install.outcome == 'success'
+        run: ruff check .
+      - name: Ruff format
+        id: ruffformat
+        if: always() && steps.install.outcome == 'success'
+        run: ruff format --check .
+      - name: Summary
+        if: always()
+        run: |
+          echo "Install: ${{ steps.install.outcome }}" 
+          echo "Pytest: ${{ steps.pytest.outcome }}"
+          echo "Ruff check: ${{ steps.ruffcheck.outcome }}"
+          echo "Ruff format: ${{ steps.ruffformat.outcome }}"

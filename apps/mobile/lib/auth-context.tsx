@@ -51,16 +51,24 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 const TOKEN_KEY = 'kin_auth_tokens';
 
+let _memoryTokens: string | null = null;
+
 async function saveTokens(tokens: AuthTokens): Promise<void> {
+  const json = JSON.stringify(tokens);
+  _memoryTokens = json;
   try {
     if (Platform.OS === 'web') {
-      localStorage.setItem(TOKEN_KEY, JSON.stringify(tokens));
+      localStorage.setItem(TOKEN_KEY, json);
     } else {
-      const SecureStore = await import('expo-secure-store');
-      await SecureStore.setItemAsync(TOKEN_KEY, JSON.stringify(tokens));
+      try {
+        const SecureStore = require('expo-secure-store');
+        await SecureStore.setItemAsync(TOKEN_KEY, json);
+      } catch {
+        // expo-secure-store not installed — tokens kept in memory only
+      }
     }
   } catch {
-    // Storage not available — tokens won't persist across restarts
+    // Storage not available
   }
 }
 
@@ -70,8 +78,12 @@ async function loadTokens(): Promise<AuthTokens | null> {
     if (Platform.OS === 'web') {
       raw = localStorage.getItem(TOKEN_KEY);
     } else {
-      const SecureStore = await import('expo-secure-store');
-      raw = await SecureStore.getItemAsync(TOKEN_KEY);
+      try {
+        const SecureStore = require('expo-secure-store');
+        raw = await SecureStore.getItemAsync(TOKEN_KEY);
+      } catch {
+        raw = _memoryTokens;
+      }
     }
     return raw ? JSON.parse(raw) : null;
   } catch {
@@ -80,12 +92,17 @@ async function loadTokens(): Promise<AuthTokens | null> {
 }
 
 async function clearTokens(): Promise<void> {
+  _memoryTokens = null;
   try {
     if (Platform.OS === 'web') {
       localStorage.removeItem(TOKEN_KEY);
     } else {
-      const SecureStore = await import('expo-secure-store');
-      await SecureStore.deleteItemAsync(TOKEN_KEY);
+      try {
+        const SecureStore = require('expo-secure-store');
+        await SecureStore.deleteItemAsync(TOKEN_KEY);
+      } catch {
+        // not installed
+      }
     }
   } catch {
     // ignore

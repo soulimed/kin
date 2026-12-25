@@ -1,38 +1,35 @@
 # KIN — MVP scope review notes (Phase 0)
 
 **Review date:** 2026-12-25 (Africa/Tunis)  
+**Revision:** 2 (roadmap consistency + privacy/media/age/invite/DoD gaps)  
 **Branch / PR:** `cursor/phase-0-docs-453c` · PR #1  
-**Scope of work:** Docs-only MVP cut-line review. No app code. No Phase 1 start. No merge.
+**Scope of work:** Docs-only. No app code. No Phase 1 start. No merge. No force-push. **H1 not approved.**
 
 **Authoritative cut-line after this review:** [mvp-scope.md](./mvp-scope.md)  
-**Founder MVP decisions still open:** [mvp-open-questions.md](./mvp-open-questions.md)
+**Founder MVP decisions still open:** [mvp-open-questions.md](./mvp-open-questions.md)  
+**Decision register (unchanged outcomes):** [founder-approval-list.md](./founder-approval-list.md)
 
 ---
 
-## 1. Files inspected
+## 1. Files inspected (Revision 2)
 
 | Path | Role in review |
 |------|----------------|
+| `docs/phase-0/founder-approval-list.md` | Authoritative decisions A1–H3 — outcomes not changed |
 | `docs/phase-0/mvp-scope.md` | Primary rewrite target |
-| `docs/phase-0/founder-approval-list.md` | Approved decisions A1–H3 (not changed) |
-| `docs/phase-0/founder-brief.md` | Source intent |
-| `docs/phase-0/product-blueprint.md` | Module / UX alignment |
-| `docs/phase-0/technical-blueprint.md` | Stack / architecture alignment |
-| `docs/phase-0/business-plan.md` | Objectives / metrics |
-| `docs/phase-0/roadmap.md` | Sequencing |
-| `docs/phase-0/phase-acceptance-criteria.md` | Exit criteria cross-check |
-| `docs/phase-0/prd-summary.md` | Compact PRD cross-check |
-| `docs/phase-0/security-architecture.md` | Security foundations |
-| `docs/phase-0/privacy-requirements.md` | Privacy / deletion |
-| `docs/phase-0/identity-strategy.md` | Age / ID ladder |
-| `docs/phase-0/risks-and-compliance.md` | Risk posture |
-| `docs/phase-0/legal-risk-register.md` | Legal gates |
-| `docs/phase-0/open-questions.md` | Leftovers; link update |
-| `docs/phase-0/README.md` | Pack index; link update |
-| `docs/phase-0/db-design-sketch.md` | Skim — domains only |
-| `docs/phase-0/financial-projections.md` | Skim — no financial invention |
+| `docs/phase-0/mvp-review-notes.md` | This file |
+| `docs/phase-0/mvp-open-questions.md` | Founder MVP questions refresh |
+| `docs/phase-0/roadmap.md` | Renumber to agreed Phase 0–8 |
+| `docs/phase-0/phase-acceptance-criteria.md` | Align exit criteria to new phases |
+| `docs/phase-0/README.md` | Pack index sync |
+| `docs/phase-0/open-questions.md` | Pointers / phase wording |
+| `docs/phase-0/product-blueprint.md` | Module sequencing sync |
+| `docs/phase-0/prd-summary.md` | Phase 1+2 wording |
+| `docs/phase-0/identity-strategy.md` | Age attestation vs DOB clarity |
+| `docs/phase-0/technical-blueprint.md` | Phase label sync (stack unchanged) |
+| `docs/README.md` | Index links for review artifacts |
 
-Approved decisions were **not** modified.
+Also cross-checked: founder-brief, business-plan, security-architecture, privacy-requirements, risks-and-compliance, legal-risk-register (no stack/decision outcome edits).
 
 ---
 
@@ -40,95 +37,85 @@ Approved decisions were **not** modified.
 
 | Decision / constraint | Validation result |
 |-----------------------|-------------------|
-| Privacy-first integrated ecosystem; not a clone (A5) | Pass — restated in MVP objective |
+| Privacy-first integrated ecosystem; not a clone (A5) | Pass |
 | Tunisia; 18+; Android/iOS first; web later | Pass |
 | AR+FR primary; EN secondary (A2) | Pass |
-| Asymmetric follow (A1) | Pass |
-| MVP = Social + accounts/security/admin/moderation (B1) | Pass — expanded into testable requirements without new modules |
-| Market next; Market > Messenger if forced (B2–B3) | Pass — exclusions + sequencing |
-| Stack RN+Expo+TS / FastAPI / Postgres / Redis / React+TS admin / WebSockets / modular monolith | Pass |
-| No Flutter/NestJS as current recs | Pass — called out as not current |
+| Asymmetric follow (A1) | Pass — privacy model A/B/C documented as OPEN without weakening A1 |
+| MVP = Social + accounts/security/admin/moderation (B1) | Pass — mapped to Phase 1+2 combined without renumbering roadmap |
+| Market next; Market > Messenger if forced (B2–B3) | Pass — both preserved; phase numbers keep Messenger=3, Market=4; conflict left for founder |
+| Stack RN+Expo+TS / FastAPI / Postgres / Redis / React+TS admin / WebSockets / modular monolith | Pass — unchanged |
+| No Flutter/NestJS as current recs | Pass |
 | Email verify + optional TOTP; SMS not default (E9) | Pass |
-| Exclusions: Market payments, Messenger, A/V calls, Live, paid ads, Studio marketplace, doc/biometric ID | Pass — explicit exclusion table |
+| Exclusions intact | Pass — phase pointers updated |
 | Never sell DMs/ID/biometrics; no public gov ID/biometrics; ID ≠ trust; no fraud-elimination claims | Pass |
-| Proprietary; counsel + reviewed policies before public beta (G1–G3) | Pass — release gates |
-| H1 still deferred | Pass — documented; no false “pack accepted” claim |
+| Proprietary; counsel + reviewed policies before public beta (G1–G3) | Pass |
+| H1 still deferred | Pass — explicitly not approved by this revision |
 
-**No approved decision was changed.** Objective wording was tightened only where the prior MVP doc was thin or left foundations as unchecked prose.
-
----
-
-## 3. Conflicts, outdated items, duplicates, gaps found
-
-### 3.1 Conflicts / inconsistencies (objective corrections only)
-
-| Issue | Resolution in this review |
-|-------|---------------------------|
-| Prior `mvp-scope.md` mixed a long **Market-next** mini-spec into the MVP doc | Kept short sequencing + exclusions; Market detail stays in roadmap / product blueprint |
-| “Data deletion request path **stub**” underspecified vs privacy doc’s stronger “process must exist” | Clarified: self-serve **or** fulfilled request required before invite beta; export labeled unresolved |
-| E10 “providers before public media scale” vs MVP **image posts** | Split: basic upload safety **in MVP**; full vendor pipeline before **public media scale**; founder must say if invite beta counts as that scale |
-| Open question “groups in MVP?” vs blueprints excluding communities from MVP | MVP doc **excludes** groups; left as founder confirm in mvp-open-questions |
-| Open question on video limits vs MVP text+image only | Confirmed **video out**; limits questions apply to **images** for MVP |
-
-### 3.2 Duplicates (acceptable overlap)
-
-- `prd-summary.md`, `phase-acceptance-criteria.md`, and `mvp-scope.md` overlap by design. **Cut-line authority** is now `mvp-scope.md`; others remain summaries/checklists.
-- Privacy/security details remain in dedicated docs; MVP doc carries **testable** subset only.
-
-### 3.3 Gaps addressed in rewrite
-
-- Self-contained sections: objective/users, geography/age, journeys, functional + NFR IDs, privacy/security, moderation, admin, tech deps, exclusions, risks/assumptions, acceptance, testing, release/ops gates
-- Realistic human-first moderation (no fake ML ops model)
-- Image upload safety controls table
-- Account deletion / retention / legal hold labeled
-- 18+ approach that is operable without inventing Tunisian legal conclusions
-- Measurable DoD checklist
-
-### 3.4 Gaps left open (not invented)
-
-- Exact image size/count limits, feed ranking choice, DOB retention, deletion windows, moderation hours, whether invite beta requires E10 vendors, push/email providers, cloud/residency (E4/E5)
-- Broader Market/Messenger/Live questions remain in `open-questions.md` (out of MVP)
+**No approved decision outcome was changed.**
 
 ---
 
-## 4. Material proposed changes (with why)
+## 3. Revision 2 — material changes
 
 | Change | Why |
 |--------|-----|
-| Rewrite `mvp-scope.md` into a self-contained, testable cut-line | Prior doc was a cut-line sketch; B1/H1 review needs acceptance-grade requirements |
-| Add stable requirement IDs (F-\* / NFR-\*) | Enables Phase 1 backlog without expanding scope |
-| Add journeys J1–J8 | Makes “usable Social” demonstrable |
-| Add image safety controls without selecting a vendor | Images are in MVP; E10 vendors stay deferred |
-| Strengthen deletion language | Privacy requirements already demanded a real path |
-| Add testing + release/ops gates | Needed for realistic alpha→beta without premature complexity |
-| Create `mvp-review-notes.md` | Traceability for founder H1 review |
-| Create `mvp-open-questions.md` | Separate **founder MVP decisions** from the long leftover list |
-| Link both from README + `open-questions.md` | Discoverability |
+| Roadmap → Phase 0–8 titles (Foundation, Social, Messenger, Market, Studio, Ads, Live, Security/compliance/prod readiness) | Founder-agreed structure; remove old “Phase 1 = Social+foundations” numbering collision |
+| MVP doc maps to **combined Phase 1+2** without renumbering | Keeps cut-line useful while roadmap stays authoritative for phase IDs |
+| Document B3 vs Phase 3/4 numbering as open reconciliation note | Preserve both; do not invent reorder |
+| Privacy/follow options A/B/C + behavior matrix | Remove AuthZ/UX ambiguity; recommend A as OPEN |
+| Profile vs post privacy called out | Gap was underspecified |
+| Image safety catalog + gates (alpha / invite beta / wider public) | Credible baseline; no guaranteed-safety claims; F-MOD-07 no user-copy evidence |
+| Recommend images disabled until closed-alpha minimum controls | Residual risk needs founder record |
+| Adult onboarding: separate attestation vs DOB+calculation; fix F-AGE IDs | Stop implying age calculation without DOB; attestation ≠ proof |
+| Invite-only mechanics (allowlist / codes / admin); no referrals/public reg | Implement B4 without inventing viral growth |
+| DoD vs testing reconciled; P0 security definition; proposed perf targets labeled | Avoid full-coverage / invented guarantees |
+| Mod vs super-admin + sensitive report audit; staffed moderation meaning | Gaps recorded without inventing full RBAC |
+| Deletion before invite beta restated | Keep deferred windows deferred but require a working path |
+| Sync acceptance criteria, README, product/PRD/identity/tech pointers | No conflicting duplicates |
 
-**Not proposed:** Changing A1–H3; adding Market/Messenger/calls/Live/ads/Studio/ID vault; picking cloud/PSP/AI vendors; inventing financials.
+**Not changed:** Decision outcomes A1–H3; approved stack; Market/Messenger/Live product exclusions for MVP; E4/E5/E8/E10 deferred status.
+
+---
+
+## 4. Conflicts / duplicates / remaining contradictions
+
+### 4.1 Resolved in Revision 2
+
+| Issue | Resolution |
+|-------|------------|
+| Old roadmap Phase 1 = “Social MVP + foundations” vs new Foundation/Social split | Split; MVP = 1+2 combined requirements |
+| Old Phase 2 Market / Phase 3 Messenger vs new Messenger=3 Market=4 | Adopted new numbers; B2/B3 preserved as product notes |
+| F-AGE implied calculation without DOB | Split F-AGE-01..04 |
+| “Public media scale” vague vs invite beta | Three gates: closed-alpha / invite-beta / wider public media |
+| DoD “all journeys automated” ambiguity | Manual Android+iOS+admin acceptance; limited automated critical path |
+
+### 4.2 Remaining (explicit — for founder)
+
+1. **B3 vs roadmap order:** Phase 3 Messenger before Phase 4 Market numerically, while B3 says Market wins if forced. Documented; needs founder confirmation only if capacity forces the choice.  
+2. **Privacy model A vs B vs C:** Recommended A; not decided.  
+3. **Invite mechanics + count:** Recommended simplest path; not decided.  
+4. **Image disable-until-ready vs shipping images early:** Recommended disable until gate (1); not decided.  
+5. **Whether invite beta requires E10 vendors:** Still OPEN (M10).  
+6. **Numeric perf targets:** Proposed only (M28).
+
+### 4.3 Duplicates (acceptable)
+
+- `prd-summary.md` and `phase-acceptance-criteria.md` summarize; **cut-line authority** remains `mvp-scope.md`.  
+- Approval register remains authoritative for decision outcomes.
 
 ---
 
 ## 5. Risks & recommendations
 
-### Risks
-
-1. **Invite beta without E10 clarity** — image posts without a defined “public media scale” gate can create safety exposure.  
-2. **Moderation capacity** — invite rate must match human queue capacity (B4 count still TBD).  
-3. **Age gate honesty** — attestation-only is weak; overclaiming “verified adult” creates legal/trust risk.  
-4. **Deletion timelines unpublished** — shipping delete UX without policy windows confuses users and counsel.  
-5. **H1 still deferred** — engineering must not start on doc enthusiasm alone (H2).
-
-### Recommendations
-
-1. Founder answers [mvp-open-questions.md](./mvp-open-questions.md) before treating B1 as final.  
-2. Treat **closed alpha** as validation-limited media; decide explicitly whether **invite beta** requires E10 providers.  
-3. Staff a minimal moderator roster (AR/FR) before widening invites.  
-4. Keep Phase 1 backlog strictly mapped to P0 IDs in `mvp-scope.md`.  
-5. After H1, update `phase-acceptance-criteria.md` checkboxes only — avoid forking a second cut-line.
+1. Answer [mvp-open-questions.md](./mvp-open-questions.md) (especially M1–M3, M8/M25–M27, M10, M24, M28) before treating B1 wording as final.  
+2. Do **not** start Phase 1 code until H1 (or explicit subset) + H2.  
+3. Prefer Option A privacy for first gates unless private accounts are non-negotiable.  
+4. Keep images off until closed-alpha minimum controls exist.  
+5. Staff moderation meaning is “named human coverage,” not 24/7 — match invite rate to capacity.  
+6. For suspected CSAM/illegal: escalation to counsel/designated responders only — never user-forwarded copies as evidence.
 
 ---
 
 ## 6. Commit intent
 
-Docs-only updates on `cursor/phase-0-docs-453c` via Github `push_files`. No merge. No force-push. Secret scan on new/changed content before push.
+Docs-only updates on `cursor/phase-0-docs-453c` via Github `push_files`. No merge. No force-push. Secret scan on changed markdown before push. **H1 remains deferred.**

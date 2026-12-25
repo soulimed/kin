@@ -129,8 +129,8 @@ Payments posture: prefer licensed PSP checkout/settlement; avoid unauthorized mo
 
 1. **Geography:** Tunisia
 2. **Clients:** Android + iOS first (React Native + Expo); **web later**
-3. **Product:** Progressive modules — Social + foundations first ([mvp-scope.md](./mvp-scope.md))
-4. **Beta [D B4]:** Closed alpha → invite Tunisian beta; exact count deferred
+3. **Product:** Progressive modules — Foundation + KIN Social first (MVP = Phase 1+2; [mvp-scope.md](./mvp-scope.md); [roadmap.md](./roadmap.md))
+4. **Beta [D B4]:** Closed alpha → invite Tunisian beta; exact count/mechanics deferred (no public registration / no referrals in MVP docs)
 5. **Validation gate before international:** retention, trust/safety incident rates, marketplace unit economics (when Market launches), support load
 6. **Legal [D G1–G2]:** Tunisian counsel before public beta; counsel-reviewed ToS, Privacy, Community Guidelines before beta
 7. **Brand [D A4]:** No public branding push until trademark clearance
@@ -147,7 +147,7 @@ Payments posture: prefer licensed PSP checkout/settlement; avoid unauthorized mo
 | Incumbent network effects | Niche communities + commerce utility; polish UX |
 | Monetization vs privacy conflict | Placement ads only; hard bans on selling sensitive data |
 | Regulatory / data protection gaps | Counsel before beta; residency TBD (**[D] E5**) |
-| Scope creep across six modules | Strict progressive roadmap; MVP discipline; Market before Messenger if forced |
+| Scope creep across six modules | Strict progressive roadmap (Phase 0–8); MVP discipline; Market before Messenger if forced (B3) |
 
 Detail: [risks-and-compliance.md](./risks-and-compliance.md), [legal-risk-register.md](./legal-risk-register.md).
 
@@ -159,7 +159,7 @@ Detail: [risks-and-compliance.md](./risks-and-compliance.md), [legal-risk-regist
 
 - Decision matrix recorded (done 2026-12-25)
 - **H1** full pack acceptance still required
-- Clear MVP cut-line and Phase 1 backlog readiness
+- Clear MVP cut-line and Phase 1 Foundation backlog readiness
 
 ### MVP / early Social (proposed)
 
@@ -186,7 +186,7 @@ Never use “zero fraud” or “verified = trustworthy” as success narratives
 
 ---
 
-## 10. Phase 0 / Phase 1 gates
+## 10. Phase 0 / Phase 1 Foundation gates
 
 - **H1 Deferred:** Final Phase 0 acceptance after full doc review.
 - **H2 Approved:** Phase 1 needs approved MVP, stack, and legal strategy — do not start app implementation until those are clear and H1 (or an explicit subset) authorizes it.

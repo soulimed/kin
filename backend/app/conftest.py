@@ -9,10 +9,10 @@ from collections.abc import AsyncIterator
 
 import pytest
 from httpx import ASGITransport, AsyncClient
+from main import app
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from database import get_db
-from main import app
 from models import Base
 
 TEST_DB_URL = "sqlite+aiosqlite:///test.db"

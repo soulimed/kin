@@ -37,9 +37,7 @@ async def register_user(
             message="An account with this email already exists",
         )
 
-    existing_username = await db.execute(
-        select(User).where(User.username == username)
-    )
+    existing_username = await db.execute(select(User).where(User.username == username))
     if existing_username.scalar_one_or_none() is not None:
         raise ApiError(
             status_code=409,
@@ -105,9 +103,7 @@ async def verify_email(db: AsyncSession, *, token: str) -> User:
     )
     await db.flush()
 
-    user_result = await db.execute(
-        select(User).where(User.id == verification.user_id)
-    )
+    user_result = await db.execute(select(User).where(User.id == verification.user_id))
     return user_result.scalar_one()
 
 
@@ -145,9 +141,7 @@ async def login_user(
     return user, access_token, raw_refresh
 
 
-async def refresh_session(
-    db: AsyncSession, *, refresh_token: str
-) -> tuple[str, str]:
+async def refresh_session(db: AsyncSession, *, refresh_token: str) -> tuple[str, str]:
     token_hash = hash_token(refresh_token)
     result = await db.execute(
         select(Session).where(

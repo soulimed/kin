@@ -4,11 +4,28 @@ KIN’s **planning-stage** technical architecture is documented in:
 
 **→ [phase-0/technical-blueprint.md](./phase-0/technical-blueprint.md)**
 
-That blueprint is a **proposal** (assumptions marked). Stack and vendors require founder approval via [phase-0/founder-approval-list.md](./phase-0/founder-approval-list.md).
+## Approved stack (founder decisions, 2026-12-25 Africa/Tunis)
+
+| Layer | Choice |
+|-------|--------|
+| Mobile | React Native + Expo + TypeScript |
+| Backend | Python + FastAPI |
+| Database | PostgreSQL |
+| Cache / jobs | Redis |
+| Admin | React + TypeScript |
+| Realtime | WebSockets |
+| Architecture | Modular monolith (Phase 1) |
+
+Deferred: cloud provider (E4), data residency (E5), messaging E2E (E8), media-safety **providers** (E10 — requirements defined in Phase 0).
+
+Decision record: [phase-0/founder-approval-list.md](./phase-0/founder-approval-list.md).  
+Sketches: [phase-0/db-design-sketch.md](./phase-0/db-design-sketch.md), [phase-0/security-architecture.md](./phase-0/security-architecture.md).
+
+Earlier drafts mentioning Flutter or NestJS are **historical alternatives only** — not the approved path.
 
 ## Expected sections (implementation detail — later)
 
-Once Phase 1 begins under an approved stack, expand this file (or module-specific docs) with:
+Once Phase 1 begins under the approved stack (after **H1** / **H2** gates), expand this file (or module-specific docs) with:
 
 - System context and primary users
 - Major components and boundaries (as built)

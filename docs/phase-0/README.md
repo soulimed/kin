@@ -1,10 +1,13 @@
 # Phase 0 — Business & technical planning pack
 
-**Status:** Planning only. No application feature implementation until the founder approves this blueprint pack.
+**Status:** Founder decision matrix recorded (2026-12-25 Africa/Tunis). **H1** (final pack acceptance) still **deferred**. Planning only — no application feature implementation until H1 (or an explicit subset) plus **H2** gates.
 
-**Source of truth for product intent:** [founder-brief.md](./founder-brief.md)
+**Source of truth for product intent:** [founder-brief.md](./founder-brief.md)  
+**Decision record:** [founder-approval-list.md](./founder-approval-list.md)
 
 **Market:** Tunisia first; architecture ready for later international expansion.
+
+**Approved stack:** React Native + Expo + TypeScript · Python + FastAPI · PostgreSQL · Redis · React + TypeScript admin · WebSockets · modular monolith.
 
 **Hard constraints (from brief):**
 
@@ -12,7 +15,7 @@
 - Ads sell **placements**, never private user data
 - Never sell DMs, identity documents, or biometrics
 - KIN ID must **not** expose government ID numbers or biometrics on public profiles
-- Market commission ~**5%** is a **proposal** subject to validation
+- Market commission ~**5%** configurable — validate vs PSP/sellers
 - Marketplace listing checks: **AI-assisted + human review**
 - Design the complete ecosystem; **build progressively**
 
@@ -20,29 +23,43 @@
 
 ## Pack contents
 
+### Core planning
+
 | Document | Purpose |
 |----------|---------|
 | [founder-brief.md](./founder-brief.md) | Faithful record of the founder product brief |
-| [business-plan.md](./business-plan.md) | Vision, market, audiences, problem, modules overview, monetization, launch, risks, metrics |
-| [product-blueprint.md](./product-blueprint.md) | Six modules, UX principles, privacy/trust constraints, MVP vs later |
-| [technical-blueprint.md](./technical-blueprint.md) | Proposed stack/architecture (assumptions marked) |
+| [founder-approval-list.md](./founder-approval-list.md) | Decision + rationale matrix (A1–H3) |
+| [business-plan.md](./business-plan.md) | Vision, market, audiences, monetization, launch, metrics |
+| [product-blueprint.md](./product-blueprint.md) | Six modules, UX principles, privacy/trust |
+| [technical-blueprint.md](./technical-blueprint.md) | Approved stack & architecture (deferred items marked) |
 | [mvp-scope.md](./mvp-scope.md) | Progressive delivery; what is in / out of MVP |
-| [roadmap.md](./roadmap.md) | Phased delivery roadmap |
-| [risks-and-compliance.md](./risks-and-compliance.md) | Privacy, fraud posture, Tunisia/regulatory notes (assumptions) |
-| [founder-approval-list.md](./founder-approval-list.md) | Uncertain decisions proposed for founder approval |
+| [roadmap.md](./roadmap.md) | Phased delivery roadmap (**internal** until founder publishes) |
+| [risks-and-compliance.md](./risks-and-compliance.md) | Privacy, fraud posture, regulatory notes (assumptions) |
 | [open-questions.md](./open-questions.md) | Remaining open questions |
+
+### Baseline sketches (assumptions marked)
+
+| Document | Purpose |
+|----------|---------|
+| [prd-summary.md](./prd-summary.md) | Concise PRD summary for Social MVP |
+| [financial-projections.md](./financial-projections.md) | Financial **assumptions** (no fake precision) |
+| [db-design-sketch.md](./db-design-sketch.md) | Early PostgreSQL domain sketch |
+| [security-architecture.md](./security-architecture.md) | Security architecture baseline |
+| [identity-strategy.md](./identity-strategy.md) | Identity / verification strategy |
+| [privacy-requirements.md](./privacy-requirements.md) | Privacy requirements |
+| [legal-risk-register.md](./legal-risk-register.md) | Legal risk register (assumptions) |
+| [phase-acceptance-criteria.md](./phase-acceptance-criteria.md) | Exit criteria per phase |
 
 ---
 
 ## How to use this pack
 
 1. Read the [founder brief](./founder-brief.md).
-2. Review [business-plan.md](./business-plan.md) and [product-blueprint.md](./product-blueprint.md) for product shape.
-3. Review [technical-blueprint.md](./technical-blueprint.md) as a **proposal** (stack choices need approval).
-4. Confirm [mvp-scope.md](./mvp-scope.md) and [roadmap.md](./roadmap.md).
-5. Decide items on [founder-approval-list.md](./founder-approval-list.md).
+2. Review recorded decisions on [founder-approval-list.md](./founder-approval-list.md).
+3. Review [business-plan.md](./business-plan.md) and [product-blueprint.md](./product-blueprint.md).
+4. Treat [technical-blueprint.md](./technical-blueprint.md) as the **approved** stack (E4/E5/E8/E10 provider selection still deferred).
+5. Confirm [mvp-scope.md](./mvp-scope.md) and [roadmap.md](./roadmap.md).
 6. Track leftovers in [open-questions.md](./open-questions.md).
+7. Accept the pack (**H1**) before Phase 1 code.
 
-Phase 1 engineering should not start until founder sign-off on the approval list (or an explicit subset).
-
-Related repo docs: [docs/README.md](../README.md), [docs/architecture.md](../architecture.md) (points here until implementation detail lands).
+Related repo docs: [docs/README.md](../README.md), [docs/architecture.md](../architecture.md).

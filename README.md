@@ -4,7 +4,7 @@ Private source repository for the **KIN** project — a Tunisia-first, people-fi
 
 > **Philosophy:** Built by people. Powered by people. For people.
 
-> **License:** Not chosen yet. The founder may add a `LICENSE` file later. Until then, all rights reserved; do not redistribute outside authorized collaborators.
+> **License:** Proprietary. No open-source license without founder approval. Until a `LICENSE` file says otherwise, all rights reserved; do not redistribute outside authorized collaborators.
 
 ## Repository layout
 
@@ -18,13 +18,27 @@ Private source repository for the **KIN** project — a Tunisia-first, people-fi
 | `CONTRIBUTING.md` | How to contribute and the branch/commit strategy |
 | `SECURITY.md` | How to report vulnerabilities |
 
+## Approved stack (Phase 0 decisions)
+
+| Layer | Choice |
+|-------|--------|
+| Mobile | React Native + Expo + TypeScript |
+| Backend | Python + FastAPI |
+| Database | PostgreSQL |
+| Cache / jobs | Redis |
+| Admin | React + TypeScript |
+| Realtime | WebSockets |
+| Architecture | Modular monolith |
+
+Cloud provider and data residency are **deferred**. See [docs/phase-0/technical-blueprint.md](./docs/phase-0/technical-blueprint.md) and [docs/phase-0/founder-approval-list.md](./docs/phase-0/founder-approval-list.md).
+
 ## Prerequisites
 
 - Git
 - Access to this private repository (`soulimed/kin`)
 - A local copy of secrets via `.env` (never commit it)
 
-Exact language/runtime tooling will be documented once the stack is **founder-approved** (see [docs/phase-0/technical-blueprint.md](./docs/phase-0/technical-blueprint.md) and [docs/phase-0/founder-approval-list.md](./docs/phase-0/founder-approval-list.md)).
+Phase 1 tooling (Node for Expo/admin, Python for FastAPI, Postgres, Redis) will be documented in setup guides when implementation starts — **after** Phase 0 pack acceptance (**H1**) and Phase 1 gates (**H2**).
 
 ## Setup
 
@@ -41,7 +55,7 @@ Exact language/runtime tooling will be documented once the stack is **founder-ap
    cp .env.example .env
    ```
 
-3. Install dependencies and run the app once the stack and `package` / lockfiles land in this repo. Until then, use `scripts/` helpers as they appear.
+3. Install dependencies and run the app once lockfiles and app scaffolds land in this repo. Until then, use `scripts/` helpers as they appear.
 
 4. Read [CONTRIBUTING.md](./CONTRIBUTING.md) before opening a pull request.
 
@@ -64,8 +78,8 @@ Do not commit secrets, `.env` files, keys, certificates, or production data. See
 | Phase | State |
 |-------|--------|
 | Repo scaffolding | Done |
-| **Phase 0 — business & technical planning** | **Docs drafted — awaiting founder approval** |
-| Phase 1 — Social MVP + foundations | Not started (blocked on Phase 0 approval) |
+| **Phase 0 — business & technical planning** | **Decision matrix recorded; H1 (full pack acceptance) deferred** |
+| Phase 1 — Social MVP + foundations | Not started (blocked on H1 / H2) |
 
 Start here for planning: **[docs/phase-0/README.md](./docs/phase-0/README.md)**  
 Founder decisions: **[docs/phase-0/founder-approval-list.md](./docs/phase-0/founder-approval-list.md)**

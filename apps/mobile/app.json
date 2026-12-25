@@ -15,7 +15,9 @@
     "plugins": [
       "expo-router",
       "expo-font",
-      "expo-localization"
+      "expo-localization",
+      "./plugins/withIosSceneDelegate",
+      "./plugins/withAndroidKotlinVersion"
     ],
     "experiments": {
       "typedRoutes": true

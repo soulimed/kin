@@ -1,6 +1,6 @@
 # KIN — Technical blueprint (Phase 0)
 
-**Status:** Aligned to founder decisions (2026-12-25 Africa/Tunis). Cloud provider (E4), data residency (E5), E2E messaging (E8), and media-safety **providers** (E10) remain deferred.  
+**Status:** Aligned to founder decisions (2026-12-25 Africa/Tunis). Cloud provider (E4), data residency (E5), E2E messaging (E8), and media-safety **providers** (E10) remain deferred. Revision 3: roadmap Market=Phase 3, Messenger=Phase 4.  
 **Planning only** — no application implementation in this phase.  
 **Related:** [product-blueprint.md](./product-blueprint.md), [mvp-scope.md](./mvp-scope.md), [founder-approval-list.md](./founder-approval-list.md), [db-design-sketch.md](./db-design-sketch.md), [security-architecture.md](./security-architecture.md)
 
@@ -58,7 +58,7 @@ Earlier Phase 0 drafts proposed **Flutter** (mobile) and **NestJS / TypeScript**
    (later / locked) (Market later) (human + AI assist)
 ```
 
-**[D]** Modular monolith from Phase 1 Foundation: clear module boundaries so Messenger / Market / Studio / Live can extract later if needed. Microservices-from-day-one is not recommended for early phases.
+**[D]** Modular monolith from Phase 1 Foundation: clear module boundaries so Market / Messenger / Studio / Live can extract later if needed. Microservices-from-day-one is not recommended for early phases.
 
 ---
 
@@ -68,7 +68,7 @@ Earlier Phase 0 drafts proposed **Flutter** (mobile) and **NestJS / TypeScript**
 |---------|--------|-------|
 | Mobile | **[D]** React Native + Expo + TypeScript | Android + iOS first **[B]** |
 | Web | **[A]** Later (React/TypeScript family preferred for consistency) | After mobile validation **[B]** |
-| Admin | **[D]** React + TypeScript | Moderation/support for Foundation + Social MVP |
+| Admin | **[D]** React + TypeScript | Moderation/support for Foundation + Social MVP; least privilege; always-audit; no silent admin |
 
 Offline: **[A]** optimistic UI for Social compose; durable draft storage on device; no offline Market checkout in early versions.
 
@@ -116,7 +116,8 @@ Sketch: [db-design-sketch.md](./db-design-sketch.md).
 
 - Define retention per class; dispute evidence kept for a fixed window
 - Soft-delete → hard-delete pipelines with legal hold exceptions
-- Schedules need founder/legal approval
+- Schedules need founder/legal approval — **no invented legal periods** in Phase 0 docs
+- Account deletion stages: see [mvp-scope.md](./mvp-scope.md) §6.2 (member-visible unavailability on accept; permanent deletion per counsel-reviewed policy)
 
 ---
 
@@ -131,8 +132,8 @@ Baseline:
 - Rate limiting, bot heuristics, credential stuffing defenses
 - Secrets in a vault / cloud secret manager — never in git
 - Dependency scanning + basic SAST in CI
-- Least-privilege IAM for admin roles
-- Audit logs for admin actions and access to restricted identity data
+- Least-privilege IAM for admin roles; confirmations for destructive actions; always-audit; no silent admin
+- Audit logs for admin actions and access to restricted identity / sensitive report data
 - Abuse: report → triage → enforce (ban, limit, remove content)
 
 **[A]** Bug bounty later; start with SECURITY.md private reporting (already in repo).
@@ -146,16 +147,17 @@ Baseline:
 Technical direction:
 
 1. **Account identity (MVP):** email verification, password or equivalent, optional TOTP, session management **[D]** E9
-2. **Verification vault (later):** encrypted object store + metadata DB; dual control where feasible **[A]**
-3. **Signals API:** levels/labels (“email verified”, “identity checked”) — never raw document fields to clients **[D]** D1
-4. **Biometrics:** only after legal + privacy + provider eval **[D]** D4
-5. Client copy must avoid “trustworthy” claims **[B]** **[D]** D1–D2
+2. **Adult onboarding:** 18+ approved; attestation and/or DOB method open — attestation ≠ proof; DOB calc from supplied date ≠ truthfulness
+3. **Verification vault (later):** encrypted object store + metadata DB; dual control where feasible **[A]**
+4. **Signals API:** levels/labels (“email verified”, “identity checked”) — never raw document fields to clients **[D]** D1
+5. **Biometrics:** only after legal + privacy + provider eval **[D]** D4
+6. Client copy must avoid “trustworthy” claims **[B]** **[D]** D1–D2
 
 See [identity-strategy.md](./identity-strategy.md).
 
 ---
 
-## 9. Marketplace payments & disputes (post-MVP design)
+## 9. Marketplace payments & disputes (post-MVP design — Phase 3)
 
 **[B]** Market includes payments, delivery tracking, disputes, buyer protection, AI + human listing review; ~5% commission proposal.
 
@@ -190,6 +192,8 @@ Required early for Foundation + Social MVP **[B]**.
 
 **[D]** E10: define **requirements now**; select providers before **wider public media** (see mvp-scope staged gates).
 
+**Gate 1 (closed-alpha minimum)** control list is authoritative in [mvp-scope.md](./mvp-scope.md) §6.4 — including signature+MIME/ext, strict formats, size/dims/count, safe decode/re-encode, reject malformed/truncated/resource exhaustion, EXIF/location strip, private storage+AuthZ, rate limits, monitoring/logging rejects, human report+escalation, tested media-deletion path, image-lib maintenance/resource limits/isolation. Recommend images disabled until Gate 1. Residual risk without proactive detection (E10 deferred) must be stated; re-encode / malware tooling / human report do **not** guarantee illegal-content detection.
+
 Requirements (planning baseline — not a vendor choice):
 
 - Report taxonomy and queue with actionable SLAs (exact SLA TBD with capacity)
@@ -199,11 +203,11 @@ Requirements (planning baseline — not a vendor choice):
 - Human escalation; appeals (simple first)
 - Policy docs versioned alongside product
 
-Capabilities for MVP admin: report queue, enforce actions, audit log. AI triage assist may come later.
+Capabilities for MVP admin: report queue, enforce actions, audit log; prefer ID/username lookup; sensitive report access logged. AI triage assist may come later. Bulk export / impersonation / irreversible delete unavailable or separately approved (dangerous-action matrix).
 
 ---
 
-## 11. Ads / placements (later)
+## 11. Ads / placements (later — Phase 6)
 
 **[B]** **[D]** C2: Sponsored placements + privacy-conscious targeting; never sell private data.
 

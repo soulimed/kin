@@ -1,6 +1,6 @@
 # KIN — Product blueprint (Phase 0)
 
-**Status:** Aligned to founder decisions (2026-12-25 Africa/Tunis). **H1** (full pack acceptance) still deferred.  
+**Status:** Aligned to founder decisions (2026-12-25 Africa/Tunis). **H1** (full pack acceptance) still deferred. MVP Revision 3 sequencing: Market=Phase 3, Messenger=Phase 4.  
 **Source brief:** [founder-brief.md](./founder-brief.md)  
 **Decisions:** [founder-approval-list.md](./founder-approval-list.md)
 
@@ -62,8 +62,8 @@ KIN is one ecosystem with **six modules**. Users should feel a single product id
 
 **Hard constraint:** Message content is **never sold**. Ads must not be justified by reading DM contents for targeting resale.
 
-**MVP:** Out of MVP (roadmap **Phase 3**). Foundation may include notification/account plumbing only.  
-**Sequencing:** Roadmap Phase 3 = Messenger; Phase 4 = Market. **[D] B3:** If forced to choose early Messenger vs Market, **prioritize Market** (product priority — founder confirms any reorder).
+**MVP:** Out of MVP (roadmap **Phase 4**). Foundation may include notification/account plumbing only.  
+**Sequencing:** Roadmap Phase 3 = Market; Phase 4 = Messenger — aligned to **[D] B2 / B3** (Approved; do not reopen).
 
 **Later:** groups, business messaging, Market-order threads. **E2E encryption deferred [D E8]** — document future requirements; TLS + at-rest first.
 
@@ -91,7 +91,7 @@ KIN is one ecosystem with **six modules**. Users should feel a single product id
 - Seller verification may use KIN ID **signals**, not public display of gov ID / biometrics (**[D] D3**)
 - Honest copy: review reduces risk; it does not eliminate fraud (**[D] D2**)
 
-**MVP:** Out of Social MVP (Phase 1+2). Roadmap **Phase 4**. **Next major commerce module** after Social (**[D] B2**); if capacity forces Messenger vs Market, Market wins (**[D] B3**).
+**MVP:** Out of Social MVP (Phase 1+2). Roadmap **Phase 3**. **Next major commerce module** after Social (**[D] B2**); Market before Messenger (**[D] B3**).
 
 ---
 
@@ -106,7 +106,7 @@ KIN is one ecosystem with **six modules**. Users should feel a single product id
 - Verification ≠ trustworthiness; use “Identity checked” / level labels (**[D] D1**)
 - Document/biometric verification **deferred** until legal + privacy + provider eval (**[D] D4**)
 
-**MVP:** Email verification + account security (optional TOTP) — see E9 in [technical-blueprint.md](./technical-blueprint.md).  
+**MVP:** Email verification + account security (optional TOTP) — see E9 in [technical-blueprint.md](./technical-blueprint.md). Adult onboarding: 18+ approved; attestation and/or DOB method open (M1–M3); attestation ≠ proof of age.  
 **Later:** fuller KIN ID vault & selective disclosure. Detail: [identity-strategy.md](./identity-strategy.md).
 
 ---
@@ -155,7 +155,7 @@ Aligned with founder priorities (users/privacy, security/trust, polished UX):
 | No public gov ID / biometrics **[D D3]** | Profile schema excludes these fields |
 | Fraud honesty **[D D2]** | Help/FAQ and Market copy avoid absolute safety claims |
 | Tunisia first | Locale; AR/FR primary, EN secondary **[D A2]**; local payment UX later |
-| 18+ launch **[D A3]** | Age gate; no minors until legal/safety review |
+| 18+ launch **[D A3]** | Age gate; no minors until legal/safety review; attestation ≠ proof of age |
 
 See [privacy-requirements.md](./privacy-requirements.md).
 
@@ -169,10 +169,10 @@ MVP = **Phase 1 Foundation + Phase 2 KIN Social** combined ([mvp-scope.md](./mvp
 |------|-----------------|---------------|
 | Foundation | Auth, DB, app structure, design system | Continues as platform |
 | Social | Usable core (post, profile, **follow**, feed, report/block) | Rich discovery, communities, close friends, promotions |
-| Accounts / security | Invite-gated signup/login, email verification, recovery, sessions, **optional TOTP**; 18+ controls (attestation and/or DOB per founder) | SMS OTP / passkeys if approved; advanced device trust |
+| Accounts / security | Invite-gated signup/login, email verification, recovery, sessions, **optional TOTP**; 18+ controls (attestation and/or DOB per founder — method open) | SMS OTP / passkeys if approved; advanced device trust; stronger age assurance only with founder + counsel |
 | Admin / moderation | Admin console foundations, report queue, enforce actions; staged image-safety gates | E10 providers before wider public media; ML triage |
-| Messenger | — | Phase 3 — 1:1 then richer messaging; E2E requirements documented when ready |
-| Market | — | Phase 4 — Listings, AI+human review, PSP checkout, disputes, ~5% take |
+| Market | — | Phase 3 — Listings, AI+human review, PSP checkout, disputes, ~5% take |
+| Messenger | — | Phase 4 — 1:1 then richer messaging; E2E requirements documented when ready |
 | Studio | — / thin hooks | Phase 5 — Paid packs first; creator subs later |
 | Ads / business accounts | — | Phase 6 — Placement inventory + business accounts (pricing TBD) |
 | Live | — | Phase 7 — Streaming + monetization |

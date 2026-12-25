@@ -26,8 +26,8 @@ Decisions recorded from founder review. Phase 1 engineering waits for **H1** (fu
 | ID | Topic | Proposal (pre-decision) | Decision | Rationale |
 |----|-------|-------------------------|----------|-----------|
 | B1 | MVP = Social + accounts/security/admin/moderation | Approve [mvp-scope.md](./mvp-scope.md) | **Approved** | Social + accounts/security/admin/moderation MVP, subject to final MVP doc review |
-| B2 | Market next after MVP | Approve sequencing in [roadmap.md](./roadmap.md) | **Approved** | Marketplace follows Social MVP (roadmap: Market = Phase 4; see B3 if forced vs Messenger) |
-| B3 | Early Messenger vs Market | Prefer **Market** first | **Approved** | If choosing Messenger vs Market, prioritize Market (product priority; roadmap numbers keep Messenger=Phase 3, Market=Phase 4 — founder confirms reorder if B3 invoked) |
+| B2 | Market next after MVP | Approve sequencing in [roadmap.md](./roadmap.md) | **Approved** | Marketplace follows Social MVP (roadmap: **Market = Phase 3**) |
+| B3 | Early Messenger vs Market | Prefer **Market** first | **Approved** | If choosing Messenger vs Market, prioritize Market; roadmap aligns: **Market = Phase 3**, **Messenger = Phase 4** |
 | B4 | Beta size / invite-only | Closed alpha → invite Tunisian beta | **Approved** | Closed alpha → invite Tunisian beta; exact count deferred |
 
 ---
@@ -85,7 +85,7 @@ Historical alternatives (Flutter, NestJS, etc.) may appear only as **labeled his
 
 ---
 
-## F. Market / payments (pre–Phase 4 Market; early awareness)
+## F. Market / payments (pre–Phase 3 Market; early awareness)
 
 | ID | Topic | Proposal (pre-decision) | Decision | Rationale |
 |----|-------|-------------------------|----------|-----------|

@@ -44,11 +44,11 @@ KIN is one ecosystem with **six modules**. Users should feel a single product id
 
 **Privacy / trust:**
 
-- Granular audience controls (who can see posts)
+- Audience / profile visibility per founder-chosen model (Public-only vs public+private follow requests vs other — OPEN in [mvp-open-questions.md](./mvp-open-questions.md) M8)
 - Clear reporting path into moderation
-- No dark-pattern “forced public” defaults without consent (*assumption:* private-by-choice defaults for sensitive fields)
+- No dark-pattern “forced public” defaults without consent where private options exist
 
-**MVP:** Usable Social is the **primary** MVP surface ([mvp-scope.md](./mvp-scope.md)) — **[D] B1**.
+**MVP:** Usable Social is the **primary** MVP surface with Foundation (**Phase 1+2**) — [mvp-scope.md](./mvp-scope.md) — **[D] B1**.
 
 **Later:** advanced discovery, communities/groups depth, promoted content (labeled), richer media formats, close friends.
 
@@ -62,8 +62,8 @@ KIN is one ecosystem with **six modules**. Users should feel a single product id
 
 **Hard constraint:** Message content is **never sold**. Ads must not be justified by reading DM contents for targeting resale.
 
-**MVP:** Out of MVP core; foundation may include notification/account plumbing only.  
-**Sequencing [D B3]:** If forced to choose early Messenger vs Market, **prioritize Market**.
+**MVP:** Out of MVP (roadmap **Phase 3**). Foundation may include notification/account plumbing only.  
+**Sequencing:** Roadmap Phase 3 = Messenger; Phase 4 = Market. **[D] B3:** If forced to choose early Messenger vs Market, **prioritize Market** (product priority — founder confirms any reorder).
 
 **Later:** groups, business messaging, Market-order threads. **E2E encryption deferred [D E8]** — document future requirements; TLS + at-rest first.
 
@@ -91,7 +91,7 @@ KIN is one ecosystem with **six modules**. Users should feel a single product id
 - Seller verification may use KIN ID **signals**, not public display of gov ID / biometrics (**[D] D3**)
 - Honest copy: review reduces risk; it does not eliminate fraud (**[D] D2**)
 
-**MVP:** Out of first usable Social MVP; **next major module** after foundations (**[D] B2**).
+**MVP:** Out of Social MVP (Phase 1+2). Roadmap **Phase 4**. **Next major commerce module** after Social (**[D] B2**); if capacity forces Messenger vs Market, Market wins (**[D] B3**).
 
 ---
 
@@ -117,7 +117,7 @@ KIN is one ecosystem with **six modules**. Users should feel a single product id
 
 **Monetization [D C3]:** Studio **paid packs first**; creator subscriptions later (with Live maturity).
 
-**MVP:** Minimal theming hooks only if cheap; full Studio later (Phase 4).
+**MVP:** Minimal theming hooks only if cheap; full Studio later (roadmap **Phase 5**).
 
 ---
 
@@ -125,7 +125,7 @@ KIN is one ecosystem with **six modules**. Users should feel a single product id
 
 **Job:** Live streaming for creators and communities; monetization later.
 
-**MVP:** Out of scope.  
+**MVP:** Out of scope (roadmap **Phase 7**).  
 **Later:** gifts/subscriptions, shopping-from-live, stronger moderation tooling.
 
 ---
@@ -163,17 +163,21 @@ See [privacy-requirements.md](./privacy-requirements.md).
 
 ## 5. MVP vs later (product view)
 
-| Area | MVP | Later |
-|------|-----|-------|
+MVP = **Phase 1 Foundation + Phase 2 KIN Social** combined ([mvp-scope.md](./mvp-scope.md)). Roadmap numbers: [roadmap.md](./roadmap.md).
+
+| Area | MVP (Phase 1+2) | Later (phase) |
+|------|-----------------|---------------|
+| Foundation | Auth, DB, app structure, design system | Continues as platform |
 | Social | Usable core (post, profile, **follow**, feed, report/block) | Rich discovery, communities, close friends, promotions |
-| Accounts / security | Signup/login, email verification, recovery, sessions, **optional TOTP** | SMS OTP / passkeys if approved; advanced device trust |
-| Admin / moderation | Admin console foundations, report queue, enforce actions; media-safety **requirements** defined | Provider selection before public media scale; ML triage |
-| Market | — | Listings, AI+human review, PSP checkout, disputes, ~5% take |
-| Messenger | — | 1:1 then richer messaging; E2E requirements documented when ready |
-| Studio | — / thin hooks | Paid packs first; creator subs later |
-| Ads | — | Placement inventory + business accounts (pricing TBD) |
-| Live | — | Streaming + monetization |
+| Accounts / security | Invite-gated signup/login, email verification, recovery, sessions, **optional TOTP**; 18+ controls (attestation and/or DOB per founder) | SMS OTP / passkeys if approved; advanced device trust |
+| Admin / moderation | Admin console foundations, report queue, enforce actions; staged image-safety gates | E10 providers before wider public media; ML triage |
+| Messenger | — | Phase 3 — 1:1 then richer messaging; E2E requirements documented when ready |
+| Market | — | Phase 4 — Listings, AI+human review, PSP checkout, disputes, ~5% take |
+| Studio | — / thin hooks | Phase 5 — Paid packs first; creator subs later |
+| Ads / business accounts | — | Phase 6 — Placement inventory + business accounts (pricing TBD) |
+| Live | — | Phase 7 — Streaming + monetization |
+| Security / compliance / prod readiness | Baselines from Phase 1 | Phase 8 hardening gate |
 | KIN ID (docs/biometrics) | Email foundations only | Full verification after D4 unlock |
-| Web | — | After mobile validation |
+| Web | — | After mobile validation (often with Phase 8 readiness) |
 
 Engineering cut-line: [mvp-scope.md](./mvp-scope.md). Phasing: [roadmap.md](./roadmap.md). PRD summary: [prd-summary.md](./prd-summary.md).

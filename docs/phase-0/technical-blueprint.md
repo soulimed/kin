@@ -28,7 +28,7 @@ Legend: **[D]** = founder decision · **[A]** = assumption / still open · **[B]
 | Cache / jobs | **Redis** | E2 |
 | Admin | **React + TypeScript** | E6 |
 | Realtime | **WebSockets** | E7 |
-| Architecture | **Modular monolith** (Phase 1) | E3 |
+| Architecture | **Modular monolith** (from Phase 1 Foundation) | E3 |
 
 ### Historical alternatives (not current recommendations)
 
@@ -58,7 +58,7 @@ Earlier Phase 0 drafts proposed **Flutter** (mobile) and **NestJS / TypeScript**
    (later / locked) (Market later) (human + AI assist)
 ```
 
-**[D]** Modular monolith for Phase 1: clear module boundaries so Market / Messenger / Live can extract later if needed. Microservices-from-day-one is not recommended for Phase 1.
+**[D]** Modular monolith from Phase 1 Foundation: clear module boundaries so Messenger / Market / Studio / Live can extract later if needed. Microservices-from-day-one is not recommended for early phases.
 
 ---
 
@@ -68,7 +68,7 @@ Earlier Phase 0 drafts proposed **Flutter** (mobile) and **NestJS / TypeScript**
 |---------|--------|-------|
 | Mobile | **[D]** React Native + Expo + TypeScript | Android + iOS first **[B]** |
 | Web | **[A]** Later (React/TypeScript family preferred for consistency) | After mobile validation **[B]** |
-| Admin | **[D]** React + TypeScript | Moderation/support for Social MVP foundations |
+| Admin | **[D]** React + TypeScript | Moderation/support for Foundation + Social MVP |
 
 Offline: **[A]** optimistic UI for Social compose; durable draft storage on device; no offline Market checkout in early versions.
 
@@ -186,16 +186,16 @@ AI assists; humans decide edge cases. AI providers deferred (F5). Review SLA def
 
 ## 10. Moderation & media safety
 
-Required early for Social MVP foundations **[B]**.
+Required early for Foundation + Social MVP **[B]**.
 
-**[D]** E10: define **requirements now**; select providers before public media launch.
+**[D]** E10: define **requirements now**; select providers before **wider public media** (see mvp-scope staged gates).
 
 Requirements (planning baseline — not a vendor choice):
 
 - Report taxonomy and queue with actionable SLAs (exact SLA TBD with capacity)
 - Actions: remove content, warn, suspend, ban; audit trail
 - Hash/signature-based known-bad media checks where feasible
-- CSAM / illegal content detection path before public media scale
+- CSAM / illegal content detection path before wider public media; never ask users to forward suspected illegal media copies as evidence
 - Human escalation; appeals (simple first)
 - Policy docs versioned alongside product
 
@@ -247,7 +247,7 @@ Avoid premature sharding; design keys so multi-region can come later.
 
 | Repo today | Phase 0 implication |
 |------------|---------------------|
-| `src/` placeholder | Remains empty of product features until Phase 1 (after H1 / H2 gates) |
+| `src/` placeholder | Remains empty of product features until Phase 1 Foundation (after H1 / H2 gates) |
 | `docs/architecture.md` | Points to this blueprint until implementation architecture lands |
 | Secrets | `.env.example` only; no real secrets |
 

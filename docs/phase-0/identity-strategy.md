@@ -1,7 +1,7 @@
 # KIN — Identity strategy (Phase 0)
 
-**Status:** Aligned to founder decisions (2026-12-25 Africa/Tunis). Doc/biometric verification deferred (**[D] D4**).  
-**Related:** [product-blueprint.md](./product-blueprint.md), [security-architecture.md](./security-architecture.md), [privacy-requirements.md](./privacy-requirements.md)
+**Status:** Aligned to founder decisions (2026-12-25 Africa/Tunis). Doc/biometric verification deferred (**[D] D4**). Age controls clarified in MVP Revision 2.  
+**Related:** [product-blueprint.md](./product-blueprint.md), [security-architecture.md](./security-architecture.md), [privacy-requirements.md](./privacy-requirements.md), [mvp-scope.md](./mvp-scope.md) §2.1
 
 ---
 
@@ -35,15 +35,21 @@ Exact badge strings (AR/FR/EN) TBD — open question.
 
 ---
 
-## 3. MVP identity (Phase 1)
+## 3. MVP identity (Foundation + Social)
 
 - Email + password + email verification
 - Optional TOTP
 - Session management and revoke
 - Profile fields exclude any government ID or biometric data
-- Age attestation: **18+** (**[D] A3**)
+- **Adult onboarding (18+)** — treat controls separately (**[D] A3**):
+  - **Explicit 18+ attestation** (affirmation) — not proof of age
+  - **DOB + server age calculation** — only if founder chooses to collect DOB; do **not** imply calculation when attestation-only is chosen
+  - Combination allowed; neither is a legal age-verification method without founder + counsel
+- Invite-gated registration for closed alpha / invite beta (no public self-registration)
 
-Out of MVP: document upload UI, biometric capture, KYC vendors, public “verified celebrity” systems that imply trustworthiness.
+Out of MVP: document upload UI, biometric capture, KYC vendors, third-party legal age-verification products, public “verified celebrity” systems that imply trustworthiness.
+
+Open choices: [mvp-open-questions.md](./mvp-open-questions.md) M1–M3.
 
 ---
 
@@ -83,3 +89,4 @@ Payments identity (KYC) may be **PSP-owned** under licensed checkout (**[D] F2**
 - Using “Verified = safe to buy from”
 - Selling verification data to advertisers
 - Requiring biometrics for Social MVP
+- Claiming attestation or DOB gate equals proof of age or completed legal age verification without counsel-approved method

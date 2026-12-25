@@ -83,7 +83,7 @@ Assume clients are hostile; enforce AuthZ on every API read/write. Admin is a se
 - Preserve evidence under legal hold policy (counsel)
 - Abuse reporting private channel (SECURITY.md today; LE process **[D] G4**)
 
-## 9. Payments (Phase 2+)
+## 9. Payments (Phase 3+ / Market)
 
 - Hosted/checkout or tokenization via licensed PSP
 - Store PSP references, not PANs

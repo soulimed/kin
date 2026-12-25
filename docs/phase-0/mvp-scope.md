@@ -31,7 +31,7 @@ Agreed roadmap ([roadmap.md](./roadmap.md)) — aligned to **[D] B2** / **[D] B3
 
 **MVP = combined Phase 1 + Phase 2 delivery requirements** (Foundation + KIN Social). Requirements below are written for that combined outcome. They do **not** collapse Phase 1 and Phase 2 into one roadmap number.
 
-**B2 / B3 resolution (Revision 3):** **[D] B2** (Market after Social MVP) and **[D] B3** (Market over Messenger if forced) are **Approved** product-priority decisions — do **not** reopen them as founder questions. Messenger=Phase 3 / Market=Phase 4 was **not** an explicit founder numbering decision; it was leftover roadmap labeling that conflicted with B2/B3. Roadmap phase numbers now match delivery priority: **Market = Phase 3**, **Messenger = Phase 4**. No separate “forced reorder” confirmation is required for ordinary sequencing.
+**B2 / B3 resolution (Revision 3):** The **previous** roadmap labels were **Messenger = Phase 3** and **Market = Phase 4**. Those labels were **not** independently approved founder decisions — they were leftover roadmap numbering that conflicted with product priority. **[D] B2** (Market after Social MVP) and **[D] B3** (Market over Messenger if forced) were **already Approved**. Revision 3 correctly aligns the roadmap to **Market = Phase 3** and **Messenger = Phase 4**. **Do not reopen B2/B3.** No separate “forced reorder” confirmation is required for ordinary sequencing.
 
 ---
 

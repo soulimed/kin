@@ -36,7 +36,7 @@ MVP cut-line (combined **Phase 1 + Phase 2** delivery): [mvp-scope.md](./mvp-sco
 | **[D] B3** | If forced to choose early Messenger vs Market, **prioritize Market** — **Approved** |
 | **Roadmap (this file)** | Phase **3** = KIN Market; Phase **4** = KIN Messenger |
 
-**Resolution:** Messenger=Phase 3 / Market=Phase 4 was **not** an explicit founder numbering decision; it was leftover labeling that conflicted with B2/B3. Phase numbers now **match** Approved product priority. Do **not** reopen B2/B3 as founder questions. No separate “forced reorder” confirmation is required for ordinary sequencing.
+**Resolution:** The **previous** roadmap labels were **Messenger = Phase 3** and **Market = Phase 4**. Those labels were **not** independently approved founder decisions — leftover numbering that conflicted with B2/B3. **[D] B2** and **[D] B3** were **already Approved**. Revision 3 correctly aligns phase numbers to **Market = Phase 3** and **Messenger = Phase 4**. **Do not reopen B2/B3.** No separate “forced reorder” confirmation is required for ordinary sequencing.
 
 ---
 

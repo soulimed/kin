@@ -1,7 +1,7 @@
 # KIN — Financial projections (Phase 0 assumptions)
 
 **Status:** **Assumptions only.** No audited forecasts. Numbers below are **illustrative ranges / placeholders** for planning discussion — **not** commitments. Do not invent fake precision.  
-**Decisions affecting monetization:** C1–C4, F1–F5. Recorded 2026-12-25 (Africa/Tunis).
+**Decisions affecting monetization:** C1–C4, F1–F5. Recorded 2026-12-25 (Africa/Tunis). Revision 3 roadmap: Market=Phase 3, Messenger=Phase 4, Studio=Phase 5, Ads=Phase 6, Live=Phase 7.
 
 ---
 
@@ -17,15 +17,15 @@ Give founders and future finance/counsel a transparent frame for:
 
 | Stream | Earliest phase | Status |
 |--------|----------------|--------|
-| Market commission (~5% configurable) | Phase 2 | **[D] C1** — validate vs PSP fees, research, sellers |
-| Studio paid packs | Phase 4 | **[D] C3** — packs before creator subscriptions |
-| Creator subscriptions | Phase 5 (with Live maturity) | **[D] C3** |
-| Sponsored placements | Phase 4 | **[D] C2** |
-| Business accounts | Phase 4+ | Pricing **deferred** **[D] C4** |
-| Promoted products/content | Phase 2–4 experiments | Assumption |
-| Live monetization | Phase 5 | Assumption |
+| Market commission (~5% configurable) | Phase 3 | **[D] C1** — validate vs PSP fees, research, sellers |
+| Studio paid packs | Phase 5 | **[D] C3** — packs before creator subscriptions |
+| Creator subscriptions | Phase 7 (with Live maturity) | **[D] C3** |
+| Sponsored placements | Phase 6 | **[D] C2** |
+| Business accounts | Phase 6+ | Pricing **deferred** **[D] C4** |
+| Promoted products/content | Phase 3–6 experiments | Assumption |
+| Live monetization | Phase 7 | Assumption |
 
-**Phase 0–1:** Expect **near-zero product revenue**. Budget is R&D, infra, counsel, moderation staffing for beta.
+**Phase 0–2 (planning through Social MVP):** Expect **near-zero product revenue**. Budget is R&D, infra, counsel, moderation staffing for beta.
 
 ## 3. Unit economics sketch (Market — assumptions)
 

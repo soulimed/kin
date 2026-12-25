@@ -56,7 +56,8 @@ Also cross-checked: founder-brief, security-architecture, privacy-requirements, 
 | Fact | Detail |
 |------|--------|
 | **What B2/B3 Approved** | Market follows Social MVP; if forced to choose Messenger vs Market, prioritize Market |
-| **Was Messenger=3 / Market=4 an explicit founder numbering decision?** | **No.** No decision ID locks that numbering. Rev2 rationale text *mentioned* Messenger=3 / Market=4 as then-current roadmap labels, which conflicted with B2/B3 product priority |
+| **Previous roadmap labels** | **Messenger = Phase 3**, **Market = Phase 4** — leftover labeling, **not** independently approved founder decisions |
+| **Was Messenger=3 / Market=4 an explicit founder numbering decision?** | **No.** No decision ID locks that numbering. Rev2 rationale text *mentioned* those labels as then-current roadmap numbers, which conflicted with B2/B3 product priority |
 | **Revision 3 action** | Align roadmap delivery order to: P1 Foundation → P2 Social → **P3 Market** → **P4 Messenger** → P5 Studio → P6 Ads/business → P7 Live → P8 Security/compliance/prod readiness |
 | **Numbering vs priority** | Phase numbers now **match** B2/B3 delivery priority. No need to distinguish a conflicting “priority override” for ordinary sequencing |
 | **Do not reopen** | B2/B3 are Approved — removed M31/M32-style questions that asked founder to re-confirm B3 or re-approve numbering |
@@ -68,6 +69,7 @@ Also cross-checked: founder-brief, security-architecture, privacy-requirements, 
 | Change | Why |
 |--------|-----|
 | Roadmap Market=P3, Messenger=P4 everywhere | Align numbers with Approved B2/B3; remove false “conflict” |
+| §0 previous-label wording + financial phase unlock map + security payments heading | State previous Messenger=3/Market=4 labels were not independently approved; B2/B3 already Approved and must not reopen; revenue unlock phases match Rev3 |
 | Remove M31/M32 (and open-questions 41b) re-approval of B3 / numbering | B2/B3 already Approved |
 | Adult onboarding honesty | Attestation rejects self-declared under-18 only; DOB calc from supplied date ≠ truthfulness; no test claim attestation-only reliably blocks actual under-18s; stronger verification = founder+counsel |
 | Image Gate 1 full control list | Signature+MIME/ext; strict formats; size/dims/count; safe decode/re-encode; reject malformed/truncated/resource exhaustion; EXIF strip; private storage+AuthZ; rate limits; monitoring/logging rejects; human report+escalation; tested media-deletion; image-lib maintenance/limits/isolation; residual risk without E10 explicit |

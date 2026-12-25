@@ -1,30 +1,34 @@
 """Tests for health endpoint."""
 
 import pytest
-from fastapi.testclient import TestClient
+from httpx import ASGITransport, AsyncClient
 
 from main import app
 
+pytestmark = pytest.mark.asyncio
+
 
 @pytest.fixture
-def client():
-    return TestClient(app)
+async def health_client():
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as ac:
+        yield ac
 
 
-def test_health_returns_200(client):
-    response = client.get("/api/v1/health")
+async def test_health_returns_200(health_client: AsyncClient):
+    response = await health_client.get("/api/v1/health")
     assert response.status_code == 200
 
 
-def test_health_body_shape(client):
-    data = client.get("/api/v1/health").json()
+async def test_health_body_shape(health_client: AsyncClient):
+    data = (await health_client.get("/api/v1/health")).json()
     assert data["status"] == "healthy"
     assert data["service"] == "kin-api"
-    assert data["version"] == "0.0.1"
+    assert data["version"] == "0.1.0"
     assert data["production"] is False
 
 
-def test_health_includes_phase(client):
-    data = client.get("/api/v1/health").json()
+async def test_health_includes_phase(health_client: AsyncClient):
+    data = (await health_client.get("/api/v1/health")).json()
     assert "phase" in data
-    assert "1A" in data["phase"]
+    assert "1B.1" in data["phase"]

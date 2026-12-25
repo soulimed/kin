@@ -31,12 +31,13 @@ def event_loop():
 
 
 @pytest.fixture(autouse=True)
-async def setup_db():
+async def _reset_db():
     async with test_engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
     yield
     async with test_engine.begin() as conn:
         await conn.run_sync(Base.metadata.drop_all)
+    await test_engine.dispose()
 
 
 async def override_get_db() -> AsyncIterator[AsyncSession]:

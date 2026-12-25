@@ -1,6 +1,6 @@
 # KIN — Phased roadmap (Phase 0)
 
-**Status:** Roadmap numbering revised **2026-12-25 (Africa/Tunis)** for Phase 0 pack consistency. Dates intentionally omitted — sequencing and exit criteria matter more than calendar estimates.  
+**Status:** Roadmap numbering revised **2026-12-25 (Africa/Tunis)** — **Revision 3** aligns phase numbers with **[D] B2 / B3**. Dates intentionally omitted — sequencing and exit criteria matter more than calendar estimates.  
 **Disclosure [D H3]:** Keep this roadmap **internal** until the founder publishes a public narrative.  
 **Constraints:** Tunisia first; Android + iOS first (RN + Expo); web later; progressive modules; privacy-first monetization.  
 **Authority:** Product/stack decisions remain on [founder-approval-list.md](./founder-approval-list.md). This file owns **phase numbers and titles**.
@@ -17,8 +17,8 @@ MVP cut-line (combined **Phase 1 + Phase 2** delivery): [mvp-scope.md](./mvp-sco
 | **0** | Business, product and technical planning |
 | **1** | Foundation — auth, database, app structure, design system |
 | **2** | KIN Social |
-| **3** | KIN Messenger |
-| **4** | KIN Market |
+| **3** | KIN Market |
+| **4** | KIN Messenger |
 | **5** | KIN Studio |
 | **6** | Advertising and business accounts |
 | **7** | KIN Live |
@@ -28,15 +28,15 @@ MVP cut-line (combined **Phase 1 + Phase 2** delivery): [mvp-scope.md](./mvp-sco
 
 ---
 
-## Product priority vs roadmap numbers (B2 / B3)
+## B2 / B3 vs phase numbers (Revision 3)
 
 | Source | Statement |
 |--------|-----------|
-| **Roadmap (this file)** | Phase **3** = KIN Messenger; Phase **4** = KIN Market |
-| **[D] B2** | Marketplace follows Social MVP (Market is the next major *commerce* module after Social) |
-| **[D] B3** | If forced to choose between early Messenger vs Market, **prioritize Market** (product priority) |
+| **[D] B2** | Marketplace follows Social MVP — **Approved** |
+| **[D] B3** | If forced to choose early Messenger vs Market, **prioritize Market** — **Approved** |
+| **Roadmap (this file)** | Phase **3** = KIN Market; Phase **4** = KIN Messenger |
 
-**How to read both without inventing a resolution:** The agreed **phase numbers** keep Messenger as Phase 3 and Market as Phase 4. **[D] B3** remains a **product-priority** rule if capacity forces a choice (e.g. only one of those modules can be staffed). Founder should explicitly confirm delivery order if B3 ever requires shipping Market before Messenger despite the phase numbers. Until then, document both; do not silently reorder phases.
+**Resolution:** Messenger=Phase 3 / Market=Phase 4 was **not** an explicit founder numbering decision; it was leftover labeling that conflicted with B2/B3. Phase numbers now **match** Approved product priority. Do **not** reopen B2/B3 as founder questions. No separate “forced reorder” confirmation is required for ordinary sequencing.
 
 ---
 
@@ -79,18 +79,7 @@ MVP cut-line (combined **Phase 1 + Phase 2** delivery): [mvp-scope.md](./mvp-sco
 
 ---
 
-## Phase 3 — KIN Messenger
-
-**Product:** Private 1:1 messaging; block/report; notifications; optional Market-order threads later.  
-**Hard rule:** Never sell message content.  
-**E2E [D E8]:** Deferred; document future requirements; TLS + at-rest first.  
-**Exit criteria (proposed):** Reliable delivery at beta scale; moderation for abuse in chats.
-
-**Priority note:** See B3 reconciliation above — do not assume Messenger ships before Market if founder invokes B3 under capacity pressure.
-
----
-
-## Phase 4 — KIN Market
+## Phase 3 — KIN Market
 
 **Product:** Listings, AI-assisted + human review, licensed PSP payments (**[D] F2**), delivery tracking (simple), disputes, buyer protection (window after **[D] F3**), configurable ~5% commission (**[D] C1**).  
 **ID:** Seller/business verification signals as needed — **no** public gov ID/biometrics (**[D] D3**); docs/biometrics only after **[D] D4**.  
@@ -100,6 +89,17 @@ MVP cut-line (combined **Phase 1 + Phase 2** delivery): [mvp-scope.md](./mvp-sco
 - Real paid transactions in Tunisia with monitored dispute rate
 - Unit economics reviewed (take rate vs PSP fees)
 - Seller and buyer support playbooks live
+
+**Sequencing:** Next major module after Social MVP per **[D] B2**; Market before Messenger per **[D] B3**.
+
+---
+
+## Phase 4 — KIN Messenger
+
+**Product:** Private 1:1 messaging; block/report; notifications; optional Market-order threads later.  
+**Hard rule:** Never sell message content.  
+**E2E [D E8]:** Deferred; document future requirements; TLS + at-rest first.  
+**Exit criteria (proposed):** Reliable delivery at beta scale; moderation for abuse in chats.
 
 ---
 
@@ -156,20 +156,20 @@ MVP cut-line (combined **Phase 1 + Phase 2** delivery): [mvp-scope.md](./mvp-sco
 ```text
 Phase 0 ──► Phase 1 (Foundation) ──► Phase 2 (KIN Social)   [MVP = 1+2]
                                             │
+                                            ▼
+                                    Phase 3 (KIN Market)     [D] B2 / B3
+                                            │
                     ┌───────────────────────┼───────────────────────┐
                     ▼                       ▼                       ▼
-            Phase 3 (Messenger)     Phase 4 (Market)         Phase 5 (Studio)
-                    │                       │                       │
-                    │                       └──► strengthens ID vault needs (after D4)
-                    │
-                    └──► may follow Market first if founder invokes B3 under capacity pressure
-                                            │
-                                            ▼
-                                    Phase 6 (Ads + business accounts)
-                                            │
-                                            ▼
-                                    Phase 7 (KIN Live)
-                                            │
-                                            ▼
-                                    Phase 8 (Security, compliance, production readiness)
+            Phase 4 (Messenger)     Phase 5 (Studio)         (ID vault after D4)
+                    │                       │
+                    └───────────┬───────────┘
+                                ▼
+                        Phase 6 (Ads + business accounts)
+                                │
+                                ▼
+                        Phase 7 (KIN Live)
+                                │
+                                ▼
+                        Phase 8 (Security, compliance, production readiness)
 ```

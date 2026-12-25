@@ -1,6 +1,6 @@
 # KIN — MVP scope (Phase 0)
 
-**Status:** Self-contained MVP cut-line for founder review (**[D] B1** — Approved subject to final MVP doc review as part of **H1**). **Revision 2** — 2026-12-25 (Africa/Tunis).  
+**Status:** Self-contained MVP cut-line for founder review (**[D] B1** — Approved subject to final MVP doc review as part of **H1**). **Revision 3** — 2026-12-25 (Africa/Tunis).  
 **Decisions recorded:** 2026-12-25 (Africa/Tunis) — [founder-approval-list.md](./founder-approval-list.md)  
 **Source brief:** [founder-brief.md](./founder-brief.md)  
 **Principle:** Design the complete ecosystem; **build progressively**. Do not start Phase 1 engineering until **H1** (or an explicit subset) plus **H2** gates.
@@ -13,17 +13,17 @@ This document is the **authoritative MVP cut-line**. Related blueprints remain c
 
 ---
 
-## 0. Roadmap mapping (do not renumber)
+## 0. Roadmap mapping
 
-Agreed roadmap ([roadmap.md](./roadmap.md)):
+Agreed roadmap ([roadmap.md](./roadmap.md)) — aligned to **[D] B2** / **[D] B3**:
 
 | Phase | Title |
 |-------|--------|
 | 0 | Business, product and technical planning |
 | 1 | Foundation — auth, database, app structure, design system |
 | 2 | KIN Social |
-| 3 | KIN Messenger |
-| 4 | KIN Market |
+| 3 | KIN Market |
+| 4 | KIN Messenger |
 | 5 | KIN Studio |
 | 6 | Advertising and business accounts |
 | 7 | KIN Live |
@@ -31,7 +31,7 @@ Agreed roadmap ([roadmap.md](./roadmap.md)):
 
 **MVP = combined Phase 1 + Phase 2 delivery requirements** (Foundation + KIN Social). Requirements below are written for that combined outcome. They do **not** collapse Phase 1 and Phase 2 into one roadmap number.
 
-**Product priority vs phase numbers:** Roadmap keeps Messenger as Phase 3 and Market as Phase 4. **[D] B2** (Market next after Social MVP) and **[D] B3** (Market over Messenger **if forced**) remain product-priority notes. If capacity forces a choice, founder confirms delivery order explicitly — this doc does not invent a conflict resolution beyond recording both.
+**B2 / B3 resolution (Revision 3):** **[D] B2** (Market after Social MVP) and **[D] B3** (Market over Messenger if forced) are **Approved** product-priority decisions — do **not** reopen them as founder questions. Messenger=Phase 3 / Market=Phase 4 was **not** an explicit founder numbering decision; it was leftover roadmap labeling that conflicted with B2/B3. Roadmap phase numbers now match delivery priority: **Market = Phase 3**, **Messenger = Phase 4**. No separate “forced reorder” confirmation is required for ordinary sequencing.
 
 ---
 
@@ -78,22 +78,24 @@ Out of MVP personas as first-class product roles: sellers, buyers (Market), crea
 
 **Goal:** Reduce under-age signup risk with honest, operable controls. Exact legal duties for age assurance in Tunisia are **unresolved** pending counsel (**[D] G1**). This section does **not** invent a legal standard or choose a legal age-verification method without **founder + counsel**.
 
+**Approved:** **18+** launch age (**[D] A3**). **Method open** — keep M1–M3.
+
 Treat these as **separate controls** (may combine):
 
 | Control | What it is | What it is not |
 |---------|------------|----------------|
-| **Explicit 18+ attestation** | User affirms “I am 18 or older” (checkbox / confirm step) before account activation | Proof of age; government ID check |
-| **Date of birth + calculation** | Collect DOB; compute age server-side; reject if age < 18 | Proof of age; biometric/doc verification |
+| **Explicit 18+ attestation** | User affirms “I am 18 or older” (checkbox / confirm step) before account activation. Rejects **self-declared under-18** only (user who refuse to attest, or who select under-18 where that UI exists) | Proof of age; cannot prove the user is actually 18+; does **not** reliably block users who falsely attest |
+| **Date of birth + calculation** | Collect DOB; compute age server-side from the **supplied** date; reject if calculated age < 18 | Proof of truthfulness of the supplied DOB; biometric/doc verification |
 
 **Privacy / enforcement tradeoffs (for founder):**
 
 | Approach | Simplicity / UX | Privacy | Enforcement strength |
 |----------|-----------------|---------|----------------------|
-| Attestation only | Highest simplicity | Least age data stored | Weak — easy to lie; still useful as policy + report hook |
-| DOB + calculation | Slightly more friction; needs clear copy | Stores DOB or derived flag — retention decision required | Stronger than attestation alone; still not proof |
+| Attestation only | Highest simplicity | Least age data stored | Weak — easy to lie; useful as policy + report hook; **does not reliably block actual under-18s** |
+| DOB + calculation | Slightly more friction; needs clear copy | Stores DOB or derived flag — retention decision required | Stronger than attestation alone against *inconsistent* self-entry; still not proof of truthfulness |
 | Both | Common pattern | Same as DOB path if DOB stored | Attestation + calculated gate; still not proof |
 
-**Attestation ≠ proof of age.** Doc/biometric age estimation and third-party age-verification vendors are **out of MVP** (aligned with **[D] D4** deferred). Do not market any MVP gate as “guaranteed age-proof.” No legal age-verification method is selected here without founder + counsel.
+**Attestation ≠ proof of age. DOB calculation ≠ proof of truthfulness.** Doc/biometric age estimation and third-party age-verification vendors are **out of MVP** (aligned with **[D] D4** deferred). **Stronger verification** (docs, biometrics, third-party age assurance) requires **founder + counsel** — do not invent a method here. Do not market any MVP gate as “guaranteed age-proof.”
 
 **Unresolved (OPEN):** M1–M3 in [mvp-open-questions.md](./mvp-open-questions.md) — which controls ship; DOB retention vs derived flag; whether attestation-only is acceptable through invite Tunisian beta.
 
@@ -160,7 +162,7 @@ User blocks another account → reports content or account with reason → recei
 Moderator sees report in queue → opens context → takes action (hide/remove/warn/suspend/ban) → action is audited → reporter may get a non-detailed “action taken / reviewed” notification (exact copy TBD).
 
 **J8 — Account control / deletion**  
-User reviews sessions and revokes one → requests account deletion (or completes self-serve delete if shipped) → account becomes inaccessible to others per deletion policy (see §6).
+User reviews sessions and revokes one → requests account deletion (or completes self-serve delete if shipped) → account becomes member-unavailable per deletion stages (§6.2).
 
 ### 3.3 Privacy / follow model — options (OPEN founder decision)
 
@@ -226,10 +228,10 @@ IDs are stable for backlog mapping. Priority: **P0** = MVP must; **P1** = strong
 
 | ID | Requirement | Pri |
 |----|-------------|-----|
-| F-AGE-01 | Registration/activation cannot complete without **explicit 18+ attestation** when attestation is in the chosen control set | P0 |
-| F-AGE-02 | **If** DOB is collected: server calculates age; age < 18 is rejected with clear copy; no activated under-18 account (one consistent rule) | P0 |
+| F-AGE-01 | When attestation is in the chosen control set: registration/activation cannot complete without **explicit 18+ attestation**; refusing attestation (or self-declaring under-18 where that UI exists) blocks activation | P0 |
+| F-AGE-02 | **If** DOB is collected: server calculates age from the **supplied** date; calculated age < 18 is rejected with clear copy; no activated account for that supplied under-18 date (one consistent rule) | P0 |
 | F-AGE-03 | Age calculation is **not** implied or required when founder chooses attestation-only (no DOB) | P0 |
-| F-AGE-04 | Product copy does **not** claim attestation or DOB gate equals proof of age or legal age verification | P0 |
+| F-AGE-04 | Product copy does **not** claim attestation or DOB gate equals proof of age, proof of truthfulness, or legal age verification; acceptance tests must **not** assert that attestation-only reliably blocks actual under-18s who falsely attest | P0 |
 | F-ONB-01 | User can choose UI language among AR / FR / EN (fallback if string missing) | P0 |
 | F-ONB-02 | First-run prompts cover profile basics without requiring Market/Messenger | P0 |
 
@@ -248,7 +250,7 @@ IDs are stable for backlog mapping. Priority: **P0** = MVP must; **P1** = strong
 
 | ID | Requirement | Pri |
 |----|-------------|-----|
-| F-POST-01 | User can create a post with text, image(s), or both — **images only when §6.4 minimum controls for the current gate are operational** (or founder accepts risk — M11/M27) | P0 |
+| F-POST-01 | User can create a post with text, image(s), or both — **images only when §6.4 Gate 1 controls are operational** (or founder accepts risk — M11/M27) | P0 |
 | F-POST-02 | User can view posts they are authorized to see | P0 |
 | F-POST-03 | Author can delete own post; deletion removes it from feed/profile for others | P0 |
 | F-POST-04 | Home feed shows posts from accounts the user follows (plus own), respecting blocks/privacy | P0 |
@@ -299,10 +301,12 @@ IDs are stable for backlog mapping. Priority: **P0** = MVP must; **P1** = strong
 |----|-------------|-----|
 | F-ADM-01 | Admin app is **React + TypeScript**, separate from member mobile UX | P0 |
 | F-ADM-02 | At least two roles: **moderator** and **super-admin** with boundaries in §8 | P0 |
-| F-ADM-03 | Moderator can search/lookup user by ID/email/username and see report history needed for triage | P0 |
+| F-ADM-03 | Moderator can search/lookup user primarily by **ID / username**; email search only when justified for support/abuse; see report history needed for triage | P0 |
 | F-ADM-04 | Super-admin can grant/revoke moderator role; manage invite allowlist/codes | P0 |
-| F-ADM-05 | Admin auth is separate high-privilege surface; all admin actions audited | P0 |
+| F-ADM-05 | Admin auth is separate high-privilege surface; **all** admin actions audited; **no silent admin** | P0 |
 | F-ADM-06 | No admin UI for Market, Messenger, Live, ads, or ID vault in MVP | P0 |
+| F-ADM-07 | Destructive / high-impact actions require an explicit confirmation step; each such action is bounded and named (no vague unrestricted emergency override) | P0 |
+| F-ADM-08 | Bulk export, impersonation, and irreversible hard-delete of accounts are **unavailable** in default MVP admin — or available only via a **separately founder-approved** process listed in the dangerous-action matrix (M29) | P0 |
 
 ---
 
@@ -337,18 +341,30 @@ Avoid premature complexity: no microservices split, no multi-region active-activ
 
 ### 6.2 Account deletion & data handling
 
-| Topic | MVP requirement | Notes |
-|-------|-----------------|-------|
-| Deletion request | User can request or execute deletion from settings (**F-PRIV-03**) | Prefer self-serve soft-delete → hard-delete job if feasible |
-| Effect | Profile and posts no longer visible to other users after deletion completes | Timelines **unresolved** — label in policy |
-| Soft → hard delete | Soft-delete immediately; hard-delete after a retention window | Window needs founder/legal approval |
-| Legal hold | Deletion may be delayed for active abuse/legal holds | Process with counsel (**[D] G4** related) |
-| Backups | Hard-delete from primary store; backups expire on backup cycle | Document honestly in Privacy Policy |
-| Media objects | Orphaned images removed from object storage after post/account delete | Best-effort with retry job |
-| Admin audit logs | Retain audit logs per policy even if user deleted | Minimized fields; counsel on retention |
-| Export | Full data export **not** required for MVP unless counsel requires it for beta | **Unresolved** |
+Deletion is a **staged** process. Do **not** invent legal retention periods in this pack — windows stay open (M12–M14) until counsel-reviewed policy exists.
 
-**Before invite Tunisian beta, deletion must work** as one reliable path (self-serve **or** ops-fulfilled). Exact retention windows may still be labeled “proposed” if counsel has not finalized numbers — but the **user-visible removal** of profile/posts after deletion completes is required.
+| Stage | What happens | Notes |
+|-------|--------------|-------|
+| **1. Request** | User requests deletion (self-serve) or submits a deletion request ops can fulfill (**F-PRIV-03**) | One reliable path before invite beta |
+| **2. Member-visible unavailability** | When deletion is **accepted**, profile, posts, and member-facing identity become unavailable to other members **immediately** (or as soon as the accept step completes) | Acceptance criterion — not delayed for backup/legal windows |
+| **3. Session / token revoke** | All sessions and refresh tokens for the account are revoked | Part of accept/complete path |
+| **4. Primary DB delete / anonymize** | Account row and social graph content deleted or anonymized in the primary store per counsel-reviewed policy | Timing/window **OPEN** — no invented legal days |
+| **5. Media delete** | Associated media objects removed from object storage (tested path; retry job) | Best-effort with monitoring |
+| **6. Backup expiry** | Deleted data ages out of backups on the backup cycle | Document honestly in Privacy Policy |
+| **7. Justified audit retention** | Minimized admin audit fields may be retained where justified (abuse/legal) under counsel-reviewed policy | Not a blank check to keep full profiles |
+
+| Topic | MVP requirement |
+|-------|-----------------|
+| Legal hold | Deletion may be delayed for active abuse/legal holds — process with counsel (**[D] G4** related) |
+| Export | Full data export **not** required for MVP unless counsel requires it for beta — **Unresolved** (M14) |
+| Soft → hard windows | Soft-delete / hard-delete **windows remain OPEN** (M13); do not invent day counts |
+
+**Acceptance (honest):**
+
+- **Immediate member-visible removal** when deletion is accepted.
+- **Permanent deletion / anonymization** of primary data and media proceeds per **counsel-reviewed policy** (not invented periods in this doc).
+
+**Before invite Tunisian beta, deletion must work** as one reliable path (self-serve **or** ops-fulfilled), including the member-visible unavailability stage.
 
 ### 6.3 Security foundations (MVP)
 
@@ -361,35 +377,39 @@ Avoid premature complexity: no microservices split, no multi-region active-activ
 ### 6.4 Image upload safety controls (credible baseline)
 
 Image posts are **in** MVP product intent, so safety controls are staged. **Media-safety vendors remain deferred** (**[D] E10** — requirements now; providers before **wider public media**).  
-**Validation ≠ guaranteed safety.** Controls reduce risk; they do not claim zero illegal or harmful media.
+**Validation ≠ guaranteed safety.** Controls reduce risk; they do **not** claim that re-encode, malware scanning (when added), or human reports detect all illegal content.
 
 #### 6.4.1 Control catalog
 
 | Control | Intent |
 |---------|--------|
-| File signature (magic bytes) | Verify content matches an allowed image type — do not trust client MIME alone |
-| MIME / extension allowlist | Accept only approved types (e.g. JPEG/PNG/WebP — exact set in Phase 1); reject mismatched extension/MIME/signature |
+| File signature (magic bytes) + MIME / extension | Verify content matches an allowed image type — do not trust client MIME alone; reject mismatched signature/MIME/extension |
+| Strict formats | Accept only an approved allowlist (e.g. JPEG/PNG/WebP — exact set in Phase 1); reject everything else |
+| Size / dimensions / count | Hard caps per file, per post, and per user/IP rate |
 | Safe decode / re-encode | Decode with a maintained image library; re-encode to a safe raster form where practical; reject failed/malformed decodes |
-| Max size / dimensions / count | Hard caps per file, per post, and per user/IP rate |
+| Reject malformed / truncated / resource-exhaustion | Fail closed on truncate, decompress bombs, and resource-exhaustion anomalies within practical limits |
 | EXIF / location strip | Strip geolocation and unnecessary metadata on ingest |
-| Storage isolation / ACL | Private bucket/prefix; no public listing; read via authorized URLs; separate from app secrets |
+| Private storage + AuthZ | Private bucket/prefix; no public listing; read via authorized URLs only; separate from app secrets |
 | Rate limits | Per-user and per-IP upload limits; burst controls |
-| Malformed reject | Fail closed on truncate/bomb/decompress anomalies within practical limits |
-| Malware / content-safety | Requirements documented; provider/hash pipelines per gate below (**[D] E10**) |
-| Report illegal content | In-app report taxonomy + human queue; CSAM/illegal suspicion escalates per **F-MOD-07** |
-| Restricted access / escalation / evidence | Limit who can view reported media; audit access; preserve **platform-held** evidence under counsel process — **never** instruct users to download/forward/re-upload suspected CSAM/illegal copies as evidence |
+| Monitoring / logging rejects | Log and monitor upload rejections and abuse patterns |
+| Human report + escalation | In-app report taxonomy + human queue; CSAM/illegal suspicion escalates per **F-MOD-07** |
+| Tested media-deletion path | Post/account deletion removes media objects; path is tested before images ship |
+| Image-lib maintenance / resource limits / isolation | Keep image libraries patched; process/decode resource limits; isolate processing from secrets and primary request threads where practical |
+| Malware / content-safety vendors | **[D] E10** deferred — requirements documented; providers before wider public media |
+
+**Honest residual risk (no proactive detection without E10):** Without selected content-safety / CSAM providers, KIN does **not** claim proactive detection of illegal imagery. Re-encode does **not** guarantee malware or illegal-content detection. Human reports do **not** guarantee detection. Residual risk must be accepted (or images kept disabled) until Gate 1 (and later gates) match the founder’s risk bar.
 
 #### 6.4.2 Gates (distinguish carefully)
 
 | Gate | Minimum expectation |
 |------|---------------------|
-| **(1) Closed-alpha minimum** | Signature + MIME/extension checks; size/dim/count caps; EXIF/location strip; storage ACL; rate limits; malformed reject; human report path; **F-MOD-07** escalation path documented; images **disabled** until these are operational **unless** founder explicitly accepts residual risk (M27) |
-| **(2) Before invite Tunisian beta** | All of (1) + monitoring of upload rejects/abuse; moderator coverage plan; deletion path for media; counsel-aware illegal-content escalation drill/tabletop; decide whether known-bad hash list or vendor is required (M10) |
+| **(1) Closed-alpha minimum (Gate 1)** | **All of:** signature + MIME/ext; strict formats; size/dims/count; safe decode/re-encode; reject malformed/truncated/resource exhaustion; EXIF/location strip; private storage + AuthZ; rate limits; monitoring/logging rejects; human report + escalation (**F-MOD-07**); tested media-deletion path; image-lib maintenance / resource limits / isolation. Images **disabled** until Gate 1 is operational **unless** founder explicitly accepts residual risk (M27). **No** guarantee that re-encode, malware tooling, or human report detects illegal content. E10 vendors still deferred; residual risk without proactive detection is explicit. |
+| **(2) Before invite Tunisian beta** | All of Gate 1 + moderator coverage plan; counsel-aware illegal-content escalation drill/tabletop; decide whether known-bad hash list or vendor is required for this gate (M10) |
 | **(3) Before wider public media** | **[D] E10** providers selected/operated for CSAM/content-safety at public scale; documented runbooks; no claim of guaranteed detection |
 
-**Recommendation (OPEN):** Keep **image upload disabled** until gate (1) controls are operational in the environment that serves alpha. Founder records acceptance if images ship earlier.
+**Recommendation (OPEN):** Keep **image upload disabled** until Gate 1 controls are operational in the environment that serves alpha. Founder records acceptance if images ship earlier.
 
-**Unresolved:** Exact numeric limits (M9); whether invite beta requires E10 vendors (M10); image-disable policy (M27).
+**Unresolved:** Exact numeric limits (M9); whether invite beta requires E10 vendors (M10); acceptance of residual risk without vendor for alpha/beta (M11); image-disable policy (M27).
 
 ---
 
@@ -409,15 +429,23 @@ Image posts are **in** MVP product intent, so safety controls are staged. **Medi
 
 ## 8. Admin & permissions summary
 
+**Principles:** Least privilege; **no silent admin**; every admin action audited; prefer **ID / username** search over email (justify email/PII access for support or abuse). Do **not** use vague unrestricted “break-glass” language — each high-impact action must be **named and bounded**.
+
 | Role | Can | Cannot |
 |------|-----|--------|
 | Member | Social + self settings + report | See others’ reports; ban users; access raw escalation evidence stores |
-| Moderator | Queue, enforce content/account actions, view **minimum needed** report context | Change admin roles; manage invites/allowlist (unless granted); access secrets/infra; export bulk PII without audit |
-| Super-admin | Roles; invites/allowlist/codes; break-glass user actions; configure dangerous switches | Bypass audit logging; silently access restricted identity vault (N/A in MVP — still no bypass pattern) |
+| Moderator | Queue triage; enforce content/account actions listed for the role; view **minimum needed** report context (access logged); lookup by ID/username (email only when justified) | Grant/revoke roles; manage invites/allowlist (unless explicitly granted); access secrets/infra; bulk export; impersonate; irreversible hard-delete |
+| Super-admin | Grant/revoke moderator; manage invites/allowlist/codes; other **named** high-impact actions only if listed in the dangerous-action matrix with confirmation + audit | Bypass audit logging; silent access; unbound emergency override; default bulk export / impersonation / irreversible delete |
 
-**Boundary note (gap recorded):** Exact list of “dangerous actions” (e.g. hard-delete user, impersonation, bulk export) stays **deferred** to a short founder-approved admin matrix before invite beta — do not invent full RBAC beyond the two roles above.
+**Confirmations:** Destructive and high-impact actions require an explicit confirm step.
 
-No production shared “god mode” without audit.
+**Always-audit actions:** Role changes, invite management, enforce actions, sensitive report access, any matrix-listed dangerous action.
+
+**Sensitive report access:** Logged whenever a moderator/super-admin opens report media or restricted context (**F-MOD-08**).
+
+**Unavailable by default (or separately approved process only):** Bulk PII export; user impersonation; irreversible hard-delete of accounts — must appear on the founder-scoped dangerous-action matrix (M29) before invite beta if needed; otherwise remain unavailable.
+
+**Dangerous-action matrix:** Short founder-approved list before invite beta (**OPEN** M29) — scoped pre-beta decision; do not invent full RBAC beyond the two roles above.
 
 ---
 
@@ -445,8 +473,8 @@ Repo `src/` stays free of product features until Phase 1 start gates clear. **St
 
 | Excluded | Notes |
 |----------|-------|
-| Full **Market** (listings, payments, commission, disputes, delivery) | Roadmap **Phase 4**; next major commerce module after Social (**[D] B2**); Market > Messenger if forced (**[D] B3**) |
-| Full **Messenger** / DMs product | Roadmap **Phase 3** |
+| Full **Market** (listings, payments, commission, disputes, delivery) | Roadmap **Phase 3**; next after Social MVP (**[D] B2**); Market > Messenger if forced (**[D] B3** — already Approved) |
+| Full **Messenger** / DMs product | Roadmap **Phase 4** |
 | A/V **calls** | Out |
 | **Studio** paid marketplace depth | Roadmap **Phase 5**; packs first when Studio ships (**[D] C3**) |
 | Paid **ads** / business accounts product | Roadmap **Phase 6** (**[D] C2**, **[D] C4**) |
@@ -461,7 +489,7 @@ Repo `src/` stays free of product features until Phase 1 start gates clear. **St
 | International launch | After Tunisia validation |
 | Selling private data / DM contents for ads | Forever forbidden |
 
-**Sequencing reminder:** After Social MVP (Phase 1+2), roadmap numbers put Messenger at Phase 3 and Market at Phase 4. **If resources force a choice, Market wins (B3)** — founder confirms any reorder explicitly.
+**Sequencing:** After Social MVP (Phase 1+2), **Market = Phase 3**, **Messenger = Phase 4**, matching **[D] B2** / **[D] B3**. Do not reopen B2/B3 as open questions.
 
 ---
 
@@ -473,11 +501,11 @@ MVP (Phase 1+2 combined) is **done** when all of the following are true:
 
 1. **J1–J8** pass on **Android** and **iOS** against the FastAPI backend (staging or equivalent); **J7** also demonstrated on **admin web**.
 2. **P0** functional IDs in §4 and **P0** NFRs in §5 are demonstrated (checklist and/or automated tests) — **not** a claim of full coverage of every edge case.
-3. Adult onboarding controls per founder choice (§2.1) block under-18 activation in test cases; no false “proof of age” claims in copy.
-4. Image path matches §6.4 for the current gate (including disabled-until-ready if that policy holds).
+3. Adult onboarding controls per founder choice (§2.1): attestation rejects self-declared under-18 / refusal where applicable; DOB path rejects calculated age < 18 from the **supplied** date when DOB is collected; copy and tests do **not** claim attestation-only reliably blocks actual under-18s who falsely attest; no false “proof of age” claims.
+4. Image path matches §6.4 for the current gate (including disabled-until-Gate-1 if that policy holds).
 5. Report → queue → enforce → audit works for at least one content report and one account report; **F-MOD-07** path documented.
-6. Moderator vs super-admin boundaries verified (moderator cannot grant roles / manage invites unless explicitly granted).
-7. Account deletion or fulfilled deletion request removes member-visible profile/posts within the published policy window.
+6. Moderator vs super-admin boundaries verified (moderator cannot grant roles / manage invites unless explicitly granted); sensitive report access logged.
+7. Account deletion: when deletion is accepted, **member-visible** profile/posts are unavailable immediately; permanent delete/anonymize follows counsel-reviewed policy (windows may still be OPEN).
 8. **Closed alpha → invite Tunisian beta** path exists (**[D] B4**; mechanics per §2.2).
 9. No open **P0 security issues** (definition §11.3); secrets hygiene held.
 10. Counsel path: ToS / Privacy / Guidelines ready for the beta gate founder chooses (**[D] G2**); LE process designed (**[D] G4**).
@@ -488,11 +516,12 @@ MVP (Phase 1+2 combined) is **done** when all of the following are true:
 
 | Layer | MVP expectation | Surfaces |
 |-------|-----------------|----------|
-| Unit | Auth helpers, AuthZ rules, age calculation **when DOB exists**, upload validation | Backend |
+| Unit | Auth helpers, AuthZ rules, age calculation **when DOB exists** (from supplied date), upload validation | Backend |
 | API | Contract tests for auth, invite gate, follow/privacy, post, report, admin enforce, block AuthZ | Backend |
-| Integration | Email verification (mail catcher); upload → storage → feed when images enabled | Backend + storage |
+| Integration | Email verification (mail catcher); upload → storage → feed when images enabled; media deletion path | Backend + storage |
 | Critical-path automated E2E | Prefer J1, J4, J6 on **one** mobile platform in CI when feasible; admin J7 smoke automated if practical | Android **or** iOS + admin web |
 | Manual acceptance | Full **J1–J8** on **Android and iOS**; **J7** on admin web before invite beta | Android, iOS, admin web |
+| Age-control tests | Attestation refusal / self-declared under-18 blocked when attestation ships; DOB under-18 supplied date rejected when DOB ships; **do not** test “attestation-only stops liars” as a pass criterion | Backend + mobile |
 | Security smoke (minimum) | Rate-limit behavior; banned user blocked; block AuthZ on API; admin audit written; upload reject for bad type | API + admin |
 | i18n smoke (minimum) | **AR RTL** + **FR** + **EN** for register / post / report | Mobile |
 | Regression | Checklist before each invite-beta build | All |
@@ -525,8 +554,8 @@ Record acceptance or revision in [mvp-open-questions.md](./mvp-open-questions.md
 | Gate | Requirement |
 |------|-------------|
 | Start Phase 1 code | **H1** (or explicit subset) + **H2**: approved MVP (B1), stack, legal strategy path (G1–G2, G4) |
-| Closed alpha | Invite/allowlist only; 18+ controls; SECURITY reporting path; gate (1) image controls or images disabled; basic moderation staffed |
-| Invite Tunisian beta | G2 policies linked in-app; moderation SLA plan; crash/auth monitoring; no open P0 vulns; deletion path works; trademark caution (**[D] A4**) for public marketing; gate (2) image controls |
+| Closed alpha | Invite/allowlist only; 18+ controls; SECURITY reporting path; Gate 1 image controls or images disabled; basic moderation staffed |
+| Invite Tunisian beta | G2 policies linked in-app; moderation SLA plan; crash/auth monitoring; no open P0 vulns; deletion path works (member-visible removal on accept); trademark caution (**[D] A4**) for public marketing; gate (2) image controls |
 | Wider public media | Gate (3) — media-safety **providers** per **[D] E10** |
 
 ### 12.2 Ops readiness checklist
@@ -547,11 +576,11 @@ Record acceptance or revision in [mvp-open-questions.md](./mvp-open-questions.md
 
 | Risk | Impact | Direction |
 |------|--------|-----------|
-| Under-age users bypass attestation/DOB | Legal/safety | Honest controls + report path; counsel on duties; no false “guaranteed” claims |
-| Image abuse / illegal media | Safety/legal | Staged §6.4 gates; F-MOD-07; E10 before wider public media |
+| Under-age users falsely attest / fake DOB | Legal/safety | Honest controls + report path; counsel on duties; no false “reliably blocks under-18s” claims for attestation-only |
+| Image abuse / illegal media without proactive detection | Safety/legal | Gate 1 residual risk explicit; F-MOD-07; E10 before wider public media |
 | Privacy model underspecified | AuthZ bugs / UX confusion | Founder chooses A/B/C (§3.3) |
 | Weak moderation staffing | Trust damage | Match invite rate to capacity (**[D] B4**) |
-| Scope creep (Messenger/Market/video) | Delay | Exclusions + roadmap numbers; B3 note if forced |
+| Scope creep (Messenger/Market/video) | Delay | Exclusions + Market=P3 / Messenger=P4 per B2/B3 |
 | Auth takeover / spam accounts | Abuse | Email verify, invite gate, rate limits, optional TOTP |
 | Policy gaps before beta | Compliance | **[D] G1–G2** hard gate for widening invites |
 
@@ -566,11 +595,11 @@ Record acceptance or revision in [mvp-open-questions.md](./mvp-open-questions.md
 
 | Gap | Status |
 |-----|--------|
-| Full admin “dangerous actions” matrix | Deferred — short founder list before invite beta |
-| Exact deletion/retention numeric windows | Deferred — counsel + founder; user-visible removal still required |
+| Full admin dangerous-action matrix | Scoped pre-beta founder decision (M29) — short list |
+| Exact deletion/retention numeric windows | Deferred — counsel + founder; member-visible removal on accept still required |
 | Data export before beta | Deferred unless counsel requires |
 | E10 vendor selection | Deferred until wider public media (or earlier if M10 says invite beta counts) |
-| Legal age-verification method | Deferred — founder + counsel only |
+| Legal age-verification / stronger proof method | Deferred — founder + counsel only |
 | Referral growth system | Deferred / out of beta |
 | Market/Messenger/Live/ads/Studio depth | Deferred to roadmap phases 3–7 |
 | Web + international production pack | Largely Phase 8 readiness |
@@ -587,8 +616,8 @@ See [mvp-open-questions.md](./mvp-open-questions.md). Broader pack leftovers: [o
 Phase 0  Business, product and technical planning     ← now
 Phase 1  Foundation (auth, DB, app structure, design system)
 Phase 2  KIN Social                                     ← MVP = Phase 1 + 2
-Phase 3  KIN Messenger
-Phase 4  KIN Market
+Phase 3  KIN Market                                     ← [D] B2 / B3
+Phase 4  KIN Messenger
 Phase 5  KIN Studio
 Phase 6  Advertising and business accounts
 Phase 7  KIN Live

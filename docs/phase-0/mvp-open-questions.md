@@ -8,7 +8,7 @@
 **H1 is not approved by documentation alone.**
 
 **Review notes:** [mvp-review-notes.md](./mvp-review-notes.md)  
-**Roadmap numbers:** [roadmap.md](./roadmap.md) (Phase 1 Foundation + Phase 2 Social = MVP delivery)
+**Roadmap numbers:** [roadmap.md](./roadmap.md) (Phase 1 Foundation + Phase 2 Social = MVP delivery; **Market = Phase 3**, **Messenger = Phase 4** per **[D] B2 / B3**)
 
 ---
 
@@ -16,9 +16,9 @@
 
 | ID | Question | Why it blocks / shapes MVP | Notes |
 |----|----------|----------------------------|-------|
-| M1 | Ship **explicit 18+ attestation**, **DOB + calculation**, or **both**? | Implements F-AGE-01..03; attestation ≠ proof of age | No legal age-verification method without founder + counsel |
+| M1 | Ship **explicit 18+ attestation**, **DOB + calculation**, or **both**? | Implements F-AGE-01..03; 18+ age approved (A3); **method open** | Attestation rejects self-declared under-18 only — cannot prove age. DOB calc uses supplied date — not proof of truthfulness. Stronger verification = founder + counsel |
 | M2 | If DOB is collected, store DOB long-term or only an `is_adult` / age-band flag? | Retention & breach impact | Label in Privacy Policy |
-| M3 | Is attestation-only acceptable through **invite Tunisian beta**, or is stronger assurance required before that gate? | Release gate honesty | Doc/biometric age checks stay out (D4) unless founder changes D4 |
+| M3 | Is attestation-only acceptable through **invite Tunisian beta**, or is stronger assurance required before that gate? | Release gate honesty | Attestation-only does **not** reliably block actual under-18s who falsely attest. Doc/biometric age checks stay out (D4) unless founder changes D4 |
 
 ---
 
@@ -41,9 +41,9 @@
 | ID | Question | Why it blocks / shapes MVP | Notes |
 |----|----------|----------------------------|-------|
 | M9 | Exact **image** limits: max files per post, max MB, max dimensions? | Upload validation | Video remains out of MVP |
-| M10 | Does **invite Tunisian beta** require **[D] E10** vendors, or only before **wider public media**? | Safety vs speed | Closed-alpha minimum ≠ public-scale scanning |
-| M11 | Until a vendor exists, is **type/signature/size + re-encode/strip + human reports** accepted for alpha (and beta if M10 = no)? | Explicit risk acceptance | Validation ≠ guaranteed safety |
-| M27 | Keep **images disabled** until closed-alpha minimum controls (§6.4.2 gate 1) are operational? | F-POST-01 | Docs **recommend yes** (OPEN) |
+| M10 | Does **invite Tunisian beta** require **[D] E10** vendors, or only before **wider public media**? | Safety vs speed | Closed-alpha Gate 1 ≠ public-scale scanning; residual risk without proactive detection is explicit |
+| M11 | Until a vendor exists, is **Gate 1 control set + human reports** accepted for alpha (and beta if M10 = no)? | Explicit risk acceptance | No guarantee re-encode / malware tooling / human report detects illegal content |
+| M27 | Keep **images disabled** until Gate 1 (§6.4.2) controls are operational? | F-POST-01 | Docs **recommend yes** (OPEN) |
 
 ---
 
@@ -51,8 +51,8 @@
 
 | ID | Question | Why it blocks / shapes MVP | Notes |
 |----|----------|----------------------------|-------|
-| M12 | Account deletion: **self-serve complete** in MVP, or **request + ops fulfill** enough for invite beta? | F-PRIV-03 | One path must work before invite beta |
-| M13 | Soft-delete → hard-delete **window** (days) for posts/media/profile? | Policy + jobs | Needs founder/legal; user-visible removal still required |
+| M12 | Account deletion: **self-serve complete** in MVP, or **request + ops fulfill** enough for invite beta? | F-PRIV-03 | One path must work before invite beta; member-visible removal on accept is required |
+| M13 | Soft-delete → hard-delete / anonymize / backup-expiry **windows**? | Policy + jobs | **No invented legal periods** in docs; counsel-reviewed policy; windows stay OPEN |
 | M14 | Is **data export** required before invite beta? | Privacy rights | Default in mvp-scope: not required unless counsel says so |
 
 ---
@@ -65,7 +65,7 @@
 | M16 | Target report **triage SLA** for invite beta (e.g. same business day for P0 categories)? | Ops + acceptance | Not Market listing SLA (F4) |
 | M17 | Exact **report taxonomy** labels approved (AR/FR/EN)? | Product copy | Include under-age + illegal/CSAM concern |
 | M18 | Ship **appeals (P1)** in first MVP release or immediately after alpha? | Scope | mvp-scope marks P1 |
-| M29 | Approve short **moderator vs super-admin** dangerous-actions list (invites, hard-delete, bulk export, etc.)? | F-ADM boundaries | Keep deferred list short |
+| M29 | Approve short **moderator vs super-admin dangerous-action matrix** (named bounded actions; confirmations; what stays unavailable — bulk export, impersonation, irreversible delete)? | F-ADM boundaries | Scoped **pre-beta** decision; no vague break-glass |
 
 ---
 
@@ -89,12 +89,10 @@
 
 ---
 
-## H. Roadmap / pack acceptance
+## H. Pack acceptance
 
 | ID | Question | Why it blocks / shapes MVP | Notes |
 |----|----------|----------------------------|-------|
-| M31 | Confirm **roadmap Phase 0–8** titles/numbers in [roadmap.md](./roadmap.md), including Messenger=3 and Market=4? | Pack consistency | MVP remains Phase 1+2 combined delivery |
-| M32 | If capacity forces Messenger vs Market, confirm **B3** (Market first) even if that ships Market before Phase 3 Messenger? | Delivery order under pressure | Do not invent resolution in docs |
 | M22 | **H1:** Accept this MVP cut-line ([mvp-scope.md](./mvp-scope.md)) as the Phase 0 baseline? | Unlocks Phase 1 under H2 | May accept with listed revisions |
 | M23 | Any **explicit subset** authorization if full H1 waits? | H2 partial unblock | State what is in/out of the subset |
 
@@ -102,6 +100,8 @@
 
 ## Already decided (do not re-open here)
 
-Asymmetric follow; AR+FR+EN; 18+ launch age; Social+foundations MVP intent; Market next after Social / Market over Messenger if forced (**product priority**); email verify + optional TOTP; SMS not default; stack choices; no doc/biometric ID in MVP; no Market/Messenger/Live/ads/Studio marketplace in MVP product; counsel + policies before public beta; proprietary LICENSE; closed alpha → invite Tunisian beta (count TBD).
+Asymmetric follow; AR+FR+EN; **18+ launch age** (method still open — M1–M3); Social+foundations MVP intent; **Market next after Social** and **Market over Messenger if forced** (**[D] B2 / B3** — Approved; roadmap **Market = Phase 3**, **Messenger = Phase 4**); email verify + optional TOTP; SMS not default; stack choices; no doc/biometric ID in MVP; no Market/Messenger/Live/ads/Studio marketplace in MVP product; counsel + policies before public beta; proprietary LICENSE; closed alpha → invite Tunisian beta (count TBD).
+
+**Removed in Revision 3:** former M31/M32 (roadmap numbering / B3 re-confirmation) — B2/B3 are Approved; do not re-ask.
 
 When questions above are answered, update [mvp-scope.md](./mvp-scope.md) only where the answer changes a labeled unresolved item — do not expand exclusions into new modules without a new founder decision. **Do not mark H1 Approved in the register without an explicit founder acceptance.**

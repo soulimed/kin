@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  pull-requests: write
+  contents: read
+
 jobs:
   frontend:
     name: Frontend (TypeScript + Lint)
@@ -49,7 +53,44 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -r requirements.txt aiosqlite
-      - run: python -m pytest tests/ -v
-      - run: ruff check .
-      - run: ruff format --check .
+      - name: Install deps
+        run: pip install -r requirements.txt aiosqlite
+      - name: Run checks and capture
+        run: |
+          echo '=== RUFF CHECK ===' > /tmp/debug.txt
+          ruff check . >> /tmp/debug.txt 2>&1
+          echo "RUFF_CHECK_EXIT=$?" >> /tmp/debug.txt
+          echo '' >> /tmp/debug.txt
+          echo '=== RUFF FORMAT ===' >> /tmp/debug.txt
+          ruff format --check . >> /tmp/debug.txt 2>&1
+          echo "RUFF_FORMAT_EXIT=$?" >> /tmp/debug.txt
+          echo '' >> /tmp/debug.txt
+          echo '=== PYTEST ===' >> /tmp/debug.txt
+          python -m pytest tests/ -v --tb=short >> /tmp/debug.txt 2>&1
+          echo "PYTEST_EXIT=$?" >> /tmp/debug.txt
+        continue-on-error: true
+      - name: Post debug comment
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let body = 'CI Debug (commit ' + context.sha.slice(0, 8) + '):\n\n```\n';
+            try {
+              body += fs.readFileSync('/tmp/debug.txt', 'utf8');
+            } catch (e) {
+              body += 'No debug output: ' + e.message;
+            }
+            body += '\n```';
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: body
+            });
+      - name: Run tests
+        run: python -m pytest tests/ -v
+      - name: Ruff check
+        run: ruff check .
+      - name: Ruff format
+        run: ruff format --check .

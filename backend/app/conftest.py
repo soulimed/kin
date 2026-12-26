@@ -9,15 +9,21 @@ from collections.abc import AsyncIterator
 import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.pool import StaticPool
 
 from auth.router import _rate_limit_store
 from database import get_db
 from main import app
 from models import Base
 
-TEST_DB_URL = "sqlite+aiosqlite:///test.db"
+TEST_DB_URL = "sqlite+aiosqlite://"
 
-test_engine = create_async_engine(TEST_DB_URL, echo=False)
+test_engine = create_async_engine(
+    TEST_DB_URL,
+    echo=False,
+    connect_args={"check_same_thread": False},
+    poolclass=StaticPool,
+)
 test_session_factory = async_sessionmaker(
     test_engine, class_=AsyncSession, expire_on_commit=False
 )
@@ -31,7 +37,6 @@ async def _reset_db():
     yield
     async with test_engine.begin() as conn:
         await conn.run_sync(Base.metadata.drop_all)
-    await test_engine.dispose()
 
 
 async def override_get_db() -> AsyncIterator[AsyncSession]:

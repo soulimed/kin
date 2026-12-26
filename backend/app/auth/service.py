@@ -149,13 +149,25 @@ async def login_user(
 
 
 async def refresh_session(db: AsyncSession, *, refresh_token: str) -> tuple[str, str]:
+    """Rotate a refresh token atomically.
+
+    Uses SELECT ... WITH FOR UPDATE on PostgreSQL to prevent concurrent
+    requests from creating multiple sessions from the same token.  On
+    SQLite (tests), locking is implicit due to its serialised writes.
+    """
     token_hash = hash_token(refresh_token)
-    result = await db.execute(
-        select(Session).where(
-            Session.refresh_token_hash == token_hash,
-            Session.is_revoked.is_(False),
-        )
+
+    stmt = select(Session).where(
+        Session.refresh_token_hash == token_hash,
+        Session.is_revoked.is_(False),
     )
+
+    # PostgreSQL: row-level lock prevents a concurrent refresh from
+    # reading is_revoked=False while this transaction is in progress.
+    # SQLite: with_for_update() is ignored (single-writer), which is safe.
+    stmt = stmt.with_for_update()
+
+    result = await db.execute(stmt)
     session = result.scalar_one_or_none()
 
     if session is None:

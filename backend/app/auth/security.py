@@ -26,6 +26,8 @@ def create_access_token(user_id: uuid.UUID, session_id: uuid.UUID) -> str:
         "sid": str(session_id),
         "exp": expire,
         "type": "access",
+        "iss": settings.jwt_issuer,
+        "aud": settings.jwt_audience,
     }
     return jwt.encode(
         payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm
@@ -39,7 +41,12 @@ def create_refresh_token() -> str:
 def decode_access_token(token: str) -> dict | None:
     try:
         payload = jwt.decode(
-            token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm]
+            token,
+            settings.jwt_secret_key,
+            algorithms=[settings.jwt_algorithm],
+            audience=settings.jwt_audience,
+            issuer=settings.jwt_issuer,
+            options={"require_iss": True, "require_aud": True},
         )
         if payload.get("type") != "access":
             return None

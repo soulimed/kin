@@ -17,7 +17,7 @@ jobs:
           node-version: '20'
           cache: 'npm'
       - run: npm ci
-      - run: npx tsc --noEmit -p tsconfig.json || true
+      - run: npx tsc --noEmit -p apps/mobile/tsconfig.json
       - run: npx expo export --platform web
         working-directory: apps/mobile
         env:

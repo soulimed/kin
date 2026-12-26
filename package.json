@@ -1,0 +1,30 @@
+{
+  "name": "kin",
+  "version": "0.0.0",
+  "private": true,
+  "description": "KIN \u2014 Tunisia-first digital ecosystem",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "mobile": "npm run start --workspace=apps/mobile",
+    "mobile:web": "npm run web --workspace=apps/mobile",
+    "admin": "npm run dev --workspace=apps/admin",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint . --ext .ts,.tsx",
+    "format": "prettier --write \"**/*.{ts,tsx,json,md}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,json,md}\"",
+    "backend:dev": "cd backend/app && uvicorn main:app --reload --host 0.0.0.0 --port 8000",
+    "backend:test": "cd backend/app && python -m pytest tests/ -v",
+    "backend:lint": "cd backend/app && ruff check . && ruff format --check .",
+    "test:all": "npm run typecheck && npm run lint && npm run backend:test && npm run backend:lint"
+  },
+  "dependencies": {
+    "expo-asset": "~11.0.5",
+    "query-string": "^9.1.1"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

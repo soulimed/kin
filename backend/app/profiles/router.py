@@ -4,6 +4,8 @@ All profile endpoints are owner-only until privacy decisions M8/M25/M26 are
 resolved.  There is no cross-user profile lookup endpoint.  This guarantees
 that profile data is not exposed to other users, regardless of the privacy
 model that is chosen later.
+
+Username is read from User (single source of truth), never from Profile.
 """
 
 from collections import OrderedDict
@@ -72,12 +74,12 @@ def _client_ip(request: Request) -> str:
     return client_host
 
 
-def _profile_to_response(profile: Profile) -> ProfileResponse:
+def _profile_to_response(user: User, profile: Profile) -> ProfileResponse:
     return ProfileResponse(
         id=profile.id,
         user_id=profile.user_id,
-        display_name=profile.display_name,
-        username=profile.username,
+        display_name=user.display_name,
+        username=user.username,
         bio=profile.bio,
         avatar_url=profile.avatar_url,
         profile_completed_at=profile.profile_completed_at,
@@ -93,7 +95,7 @@ async def get_my_profile(
     db: AsyncSession = Depends(get_db),
 ) -> ProfileResponse:
     profile = await ensure_profile(db, user=current_user)
-    return _profile_to_response(profile)
+    return _profile_to_response(current_user, profile)
 
 
 @router.patch("/me", response_model=ProfileResponse)
@@ -115,9 +117,13 @@ async def update_my_profile(
         kwargs["bio"] = body.bio
     elif "bio" in (body.model_fields_set or set()):
         kwargs["bio"] = None
+    if body.avatar_url is not None:
+        kwargs["avatar_url"] = body.avatar_url
+    elif "avatar_url" in (body.model_fields_set or set()):
+        kwargs["avatar_url"] = None
 
-    profile = await update_profile(db, profile=profile, **kwargs)
-    return _profile_to_response(profile)
+    profile = await update_profile(db, user=current_user, profile=profile, **kwargs)
+    return _profile_to_response(current_user, profile)
 
 
 @router.post("/me/complete", response_model=ProfileResponse, status_code=201)
@@ -135,7 +141,7 @@ async def complete_my_profile(
         username=body.username,
         bio=body.bio,
     )
-    return _profile_to_response(profile)
+    return _profile_to_response(current_user, profile)
 
 
 @router.get(

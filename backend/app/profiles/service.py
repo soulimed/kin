@@ -1,4 +1,9 @@
-"""Profile business logic — creation, updates, username management."""
+"""Profile business logic — creation, updates, username management.
+
+Username is stored on User (the single source of truth) and read from
+there in every profile response.  Profile holds only supplementary
+owner-editable data: bio, avatar_url, completion state.
+"""
 
 import logging
 import uuid
@@ -25,18 +30,14 @@ async def ensure_profile(db: AsyncSession, *, user: User) -> Profile:
     """Return or lazily create a profile for the given user.
 
     Existing users who registered before the profiles table was added get
-    a profile seeded from their User record on first access.
+    a profile seeded on first access.  New registrations create the
+    profile transactionally in auth.service.register_user.
     """
     profile = await get_profile_by_user_id(db, user_id=user.id)
     if profile is not None:
         return profile
 
-    profile = Profile(
-        user_id=user.id,
-        display_name=user.display_name,
-        username=user.username,
-        username_normalized=normalize_username(user.username),
-    )
+    profile = Profile(user_id=user.id)
     db.add(profile)
     await db.flush()
     logger.info("Auto-created profile for user %s", user.id)
@@ -46,54 +47,71 @@ async def ensure_profile(db: AsyncSession, *, user: User) -> Profile:
 async def is_username_available(
     db: AsyncSession, *, username: str, exclude_user_id: uuid.UUID | None = None
 ) -> bool:
+    """Check against User.username_normalized (the single source of truth)."""
     normalized = normalize_username(username)
-    stmt = select(func.count()).where(Profile.username_normalized == normalized)
+    stmt = select(func.count()).where(User.username_normalized == normalized)
     if exclude_user_id is not None:
-        stmt = stmt.where(Profile.user_id != exclude_user_id)
+        stmt = stmt.where(User.id != exclude_user_id)
     result = await db.execute(stmt)
     return result.scalar_one() == 0
+
+
+async def update_username(db: AsyncSession, *, user: User, new_username: str) -> None:
+    """Update User.username — the single source of truth."""
+    normalized = normalize_username(new_username)
+    if normalized == user.username_normalized:
+        return
+
+    if not await is_username_available(
+        db, username=new_username, exclude_user_id=user.id
+    ):
+        raise ApiError(
+            status_code=409,
+            code="USERNAME_TAKEN",
+            message="This username is already taken",
+        )
+
+    user.username = normalized
+    user.username_normalized = normalized
+    await db.flush()
+    logger.info("Username updated for user %s", user.id)
 
 
 async def update_profile(
     db: AsyncSession,
     *,
+    user: User,
     profile: Profile,
     display_name: str | None = None,
     username: str | None = None,
     bio: str | None = ...,  # type: ignore[assignment]
+    avatar_url: str | None = ...,  # type: ignore[assignment]
 ) -> Profile:
     changed = False
 
-    if display_name is not None and display_name != profile.display_name:
-        profile.display_name = display_name
+    if display_name is not None and display_name != user.display_name:
+        user.display_name = display_name
         changed = True
 
-    if username is not None and username != profile.username:
-        normalized = normalize_username(username)
-        if not await is_username_available(
-            db, username=username, exclude_user_id=profile.user_id
-        ):
-            raise ApiError(
-                status_code=409,
-                code="USERNAME_TAKEN",
-                message="This username is already taken",
-            )
-        profile.username = username
-        profile.username_normalized = normalized
+    if username is not None:
+        await update_username(db, user=user, new_username=username)
         changed = True
 
     if bio is not ... and bio != profile.bio:
         profile.bio = bio
         changed = True
 
+    if avatar_url is not ... and avatar_url != profile.avatar_url:
+        profile.avatar_url = avatar_url
+        changed = True
+
     if changed:
         profile.edit_count += 1
         profile.updated_at = datetime.now(UTC)
         logger.info(
-            "Profile %s updated (edit #%d, fields: %s)",
+            "Profile %s updated (edit #%d)",
             profile.id,
             profile.edit_count,
-            "display_name, username, bio",
         )
 
     await db.flush()
@@ -117,20 +135,10 @@ async def complete_profile(
             message="Profile has already been completed",
         )
 
-    normalized = normalize_username(username)
-    if not await is_username_available(
-        db, username=username, exclude_user_id=profile.user_id
-    ):
-        raise ApiError(
-            status_code=409,
-            code="USERNAME_TAKEN",
-            message="This username is already taken",
-        )
+    user.display_name = display_name
+    await update_username(db, user=user, new_username=username)
 
     now = datetime.now(UTC)
-    profile.display_name = display_name
-    profile.username = username
-    profile.username_normalized = normalized
     profile.bio = bio
     profile.profile_completed_at = now
     profile.updated_at = now

@@ -8,12 +8,14 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    Index,
     Integer,
     String,
     Text,
     UniqueConstraint,
     Uuid,
     func,
+    text,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -159,6 +161,16 @@ class FollowRequest(Base):
         CheckConstraint(
             "status IN ('pending', 'accepted', 'denied', 'withdrawn', 'cancelled_by_block')",
             name="ck_follow_requests_status",
+        ),
+        # At most one pending request per (requester, target). Cancel/deny then
+        # re-request is allowed because non-pending rows are excluded.
+        Index(
+            "uq_follow_requests_pending_pair",
+            "requester_id",
+            "target_id",
+            unique=True,
+            sqlite_where=text("status = 'pending'"),
+            postgresql_where=text("status = 'pending'"),
         ),
     )
 
@@ -356,4 +368,104 @@ class Block(Base):
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
+    )
+
+
+# Identity verification statuses. Only "approved" (non-expired) counts as verified.
+# missing / pending / rejected / expired / unavailable ≠ verified.
+IDENTITY_VERIFICATION_STATUSES = (
+    "missing",
+    "pending",
+    "approved",
+    "rejected",
+    "expired",
+    "unavailable",
+)
+
+
+class IdentityVerification(Base):
+    """Persisted identity-verification state for a user.
+
+    Backend is the source of truth. UI timers/animations never grant approval.
+    Without an approved provider configured, status resolves to unavailable.
+    """
+
+    __tablename__ = "identity_verifications"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('pending', 'approved', 'rejected', 'expired')",
+            name="ck_identity_verifications_status",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        unique=True,
+        nullable=False,
+        index=True,
+    )
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending")
+    provider: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    provider_reference: Mapped[str | None] = mapped_column(String(256), nullable=True)
+    expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+
+PAYMENT_ORDER_STATUSES = (
+    "draft",
+    "pending_payment",
+    "paid",
+    "escrow_held",
+    "cancelled",
+    "failed",
+)
+
+
+class PaymentOrder(Base):
+    """Escrow/payment orders. paid/escrow_held require provider confirmation."""
+
+    __tablename__ = "payment_orders"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('draft', 'pending_payment', 'paid', 'escrow_held', 'cancelled', 'failed')",
+            name="ck_payment_orders_status",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    buyer_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    seller_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    amount_cents: Mapped[int] = mapped_column(Integer, nullable=False)
+    currency: Mapped[str] = mapped_column(String(3), nullable=False, default="USD")
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="draft")
+    provider: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    provider_payment_id: Mapped[str | None] = mapped_column(String(256), nullable=True)
+    provider_confirmed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    item_title: Mapped[str] = mapped_column(String(200), nullable=False, default="")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )

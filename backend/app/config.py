@@ -24,6 +24,12 @@ class Settings(BaseSettings):
     email_verification_expire_hours: int = 24
     password_reset_expire_hours: int = 1
 
+    # Provider gates — fail closed until a real provider is configured.
+    identity_verification_provider_enabled: bool = False
+    biometric_provider_enabled: bool = False
+    identity_verification_required_for_posts: bool = True
+    payment_provider_enabled: bool = False
+
     model_config = {"env_prefix": "BACKEND_", "env_file": ".env", "extra": "ignore"}
 
     @property

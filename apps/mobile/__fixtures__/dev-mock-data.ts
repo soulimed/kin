@@ -1,3 +1,5 @@
+
+/** DEV/TEST FIXTURES ONLY — not imported by production screens. */
 import type { User, Post, NotificationItem } from '@kin/shared';
 
 export const MOCK_CURRENT_USER: User = {

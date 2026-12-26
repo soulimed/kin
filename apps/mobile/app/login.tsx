@@ -27,7 +27,7 @@ export default function LoginScreen() {
     if (!validate()) return;
     try {
       await login(email.trim(), password);
-      router.replace('/(tabs)');
+      router.replace('/(tabs)' as any);
     } catch {
       // error is set in context
     }

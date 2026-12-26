@@ -763,12 +763,12 @@ async def test_existing_user_without_profile_gets_backfill(client: AsyncClient):
     """
     from sqlalchemy import delete
 
-    from conftest import test_session_factory
+    from conftest import session_factory
     from models import Profile
 
     token = await _register_and_login(client, VALID_USER)
 
-    async with test_session_factory() as sess:
+    async with session_factory() as sess:
         await sess.execute(delete(Profile))
         await sess.commit()
 

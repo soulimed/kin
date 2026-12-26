@@ -1,73 +1,93 @@
-import React from 'react';
-import { View, FlatList, StyleSheet } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import {
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  RefreshControl,
+  ScrollView,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { KinText, KinAvatar, colors, spacing } from '@kin/design-system';
-import { MOCK_NOTIFICATIONS } from '../../lib/mock-data';
-import { EmptyState } from '../../components/EmptyState';
-import { t } from '../../lib/i18n';
-import type { NotificationItem } from '@kin/shared';
+import { useRouter, useFocusEffect } from 'expo-router';
+import { KinText, colors } from '@kin/design-system';
 
+/**
+ * Notifications: no hardcoded entries or unread counts.
+ * Until a notifications API exists, this screen is honestly empty.
+ * Unread badge on home is driven by messaging unread only.
+ */
 export default function NotificationsScreen() {
+  const router = useRouter();
+  const [refreshing, setRefreshing] = useState(false);
+  const [items] = useState<never[]>([]);
+
+  const refresh = useCallback(async () => {
+    setRefreshing(true);
+    // No notifications API yet — keep empty.
+    await new Promise((r) => setTimeout(r, 200));
+    setRefreshing(false);
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      refresh();
+    }, [refresh]),
+  );
+
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
-        <KinText variant="displaySmall" color={colors.neutral[900]}>
-          {t('notifications')}
-        </KinText>
+        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+          <KinText variant="bodyLarge">←</KinText>
+        </TouchableOpacity>
+        <KinText variant="headingSmall" color={colors.kin.navy}>Notifications</KinText>
+        <View style={{ width: 64 }} />
       </View>
-      {MOCK_NOTIFICATIONS.length === 0 ? (
-        <EmptyState icon="\ud83d\udd14" title={t('no_notifications')} />
-      ) : (
-        <FlatList
-          data={MOCK_NOTIFICATIONS}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => <NotifRow item={item} />}
-          contentContainerStyle={styles.list}
-        />
-      )}
-    </SafeAreaView>
-  );
-}
 
-function NotifRow({ item }: { item: NotificationItem }) {
-  return (
-    <View style={[styles.row, !item.read && styles.unread]}>
-      <KinAvatar name={item.actorName} size="sm" />
-      <View style={styles.rowContent}>
-        <KinText variant="labelMedium" color={colors.neutral[800]}>
-          {item.actorName}
-        </KinText>
-        <KinText variant="bodySmall" color={colors.neutral[500]}>
-          {item.message}
-        </KinText>
-      </View>
-      {!item.read && <View style={styles.dot} />}
-    </View>
+      <ScrollView
+        contentContainerStyle={styles.listContent}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.kin.teal} />
+        }
+      >
+        {items.length === 0 && (
+          <View style={styles.empty}>
+            <KinText variant="headingSmall" color={colors.kin.navy} style={{ marginBottom: 8 }}>
+              No notifications
+            </KinText>
+            <KinText variant="bodyMedium" color={colors.neutral[500]} style={{ textAlign: 'center', lineHeight: 20 }}>
+              Notifications will appear here when a notifications API is available.
+              Nothing is fabricated.
+            </KinText>
+          </View>
+        )}
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#FFFFFF' },
   header: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.neutral[100],
-  },
-  list: { paddingBottom: spacing['3xl'] },
-  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    gap: spacing.md,
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.neutral[200],
   },
-  unread: { backgroundColor: colors.primary[50] },
-  rowContent: { flex: 1 },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.primary[500],
+  backBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colors.neutral[100],
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  listContent: { paddingBottom: 100, flexGrow: 1 },
+  empty: {
+    paddingHorizontal: 32,
+    paddingTop: 80,
+    alignItems: 'center',
   },
 });

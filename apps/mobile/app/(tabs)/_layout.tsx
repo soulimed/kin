@@ -1,22 +1,29 @@
 import React from 'react';
+import { View, StyleSheet, Platform, Text } from 'react-native';
 import { Tabs } from 'expo-router';
 import { colors } from '@kin/design-system';
 import { t } from '../../lib/i18n';
+
+const KIN_NAVY = colors.kin.navy;
 
 export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.primary[500],
+        tabBarActiveTintColor: KIN_NAVY,
         tabBarInactiveTintColor: colors.neutral[400],
         tabBarStyle: {
-          borderTopColor: colors.neutral[100],
+          borderTopColor: colors.neutral[200],
+          borderTopWidth: StyleSheet.hairlineWidth,
           backgroundColor: '#FFFFFF',
+          height: Platform.OS === 'web' ? 64 : 80,
+          paddingBottom: Platform.OS === 'web' ? 8 : 24,
+          paddingTop: 8,
         },
         tabBarLabelStyle: {
-          fontSize: 11,
-          fontWeight: '500',
+          fontSize: 10,
+          fontWeight: '600',
         },
       }}
     >
@@ -24,35 +31,90 @@ export default function TabsLayout() {
         name="home"
         options={{
           title: t('home'),
-          tabBarIcon: ({ color }) => <TabIcon emoji="\ud83c\udfe0" color={color} />,
+          tabBarIcon: ({ focused }) => (
+            <TabIcon emoji="🏠" focused={focused} />
+          ),
         }}
       />
       <Tabs.Screen
-        name="notifications"
+        name="live"
         options={{
-          title: t('notifications'),
-          tabBarIcon: ({ color }) => <TabIcon emoji="\ud83d\udd14" color={color} />,
+          title: t('live') || 'Live',
+          tabBarIcon: ({ focused }) => (
+            <TabIcon emoji="📺" focused={focused} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="create"
+        options={{
+          title: '',
+          tabBarIcon: () => (
+            <View style={styles.createButton}>
+              <View style={styles.createGradient}>
+                <Text style={styles.createText}>+</Text>
+              </View>
+            </View>
+          ),
+          tabBarLabel: () => null,
+        }}
+      />
+      <Tabs.Screen
+        name="market"
+        options={{
+          title: t('market') || 'Market',
+          tabBarIcon: ({ focused }) => (
+            <TabIcon emoji="🛍️" focused={focused} />
+          ),
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
           title: t('profile'),
-          tabBarIcon: ({ color }) => <TabIcon emoji="\ud83d\udc64" color={color} />,
+          tabBarIcon: ({ focused }) => (
+            <TabIcon emoji="👤" focused={focused} />
+          ),
         }}
       />
-      <Tabs.Screen
-        name="settings"
-        options={{
-          title: t('settings'),
-          tabBarIcon: ({ color }) => <TabIcon emoji="\u2699\ufe0f" color={color} />,
-        }}
-      />
+      {/* Hidden tabs — accessible via router.push */}
+      <Tabs.Screen name="notifications" options={{ href: null }} />
+      <Tabs.Screen name="settings" options={{ href: null }} />
+      <Tabs.Screen name="search" options={{ href: null }} />
     </Tabs>
   );
 }
 
-import { Text } from 'react-native';
-function TabIcon({ emoji, color }: { emoji: string; color: string }) {
-  return <Text style={{ fontSize: 20, color }}>{emoji}</Text>;
+function TabIcon({ emoji, focused }: { emoji: string; focused: boolean }) {
+  return (
+    <Text style={{ fontSize: 20, opacity: focused ? 1 : 0.6 }}>
+      {emoji}
+    </Text>
+  );
 }
+
+const styles = StyleSheet.create({
+  createButton: {
+    position: 'absolute',
+    top: -20,
+    width: 52,
+    height: 52,
+    borderRadius: 16,
+    borderWidth: 4,
+    borderColor: '#FFFFFF',
+    overflow: 'hidden',
+  },
+  createGradient: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.kin.purple,
+    borderRadius: 12,
+  },
+  createText: {
+    fontSize: 28,
+    fontWeight: '300',
+    color: '#FFFFFF',
+    lineHeight: 32,
+  },
+});

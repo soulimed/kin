@@ -129,7 +129,7 @@ export default function MessagesScreen() {
         style={styles.threadRow}
         onPress={() =>
           router.push({
-            pathname: '/chat',
+            pathname: '/chat' as any,
             params: { conversationId: item.id, name: displayName },
           })
         }

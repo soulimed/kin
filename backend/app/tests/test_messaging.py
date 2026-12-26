@@ -458,8 +458,8 @@ async def test_unread_count_per_user(client: AsyncClient):
 @pytest.mark.asyncio
 async def test_send_message_denied_after_block(client: AsyncClient):
     """Existing DM must refuse sends once a block is in place."""
-    t1, u1 = await _register_and_login(client, "msgblock1@t.com", "msgblock1")
-    t2, u2 = await _register_and_login(client, "msgblock2@t.com", "msgblock2")
+    t1, _u1 = await _register_and_login(client, "msgblock1@t.com", "msgblock1")
+    _t2, u2 = await _register_and_login(client, "msgblock2@t.com", "msgblock2")
 
     create = await client.post(
         f"{BASE}/messaging/conversations",

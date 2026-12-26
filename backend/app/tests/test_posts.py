@@ -3,6 +3,8 @@
 import pytest
 from httpx import AsyncClient
 
+from conftest import approve_user_for_posts
+
 BASE = "/api/v1"
 
 
@@ -11,6 +13,8 @@ async def _register_and_login(
     email: str = "poster@test.com",
     username: str = "poster",
     display_name: str = "Test Poster",
+    *,
+    verified: bool = True,
 ) -> tuple[str, dict]:
     reg = await client.post(
         f"{BASE}/auth/register",
@@ -23,6 +27,9 @@ async def _register_and_login(
         },
     )
     assert reg.status_code == 201
+    user = reg.json()
+    if verified:
+        await approve_user_for_posts(user["id"])
 
     login = await client.post(
         f"{BASE}/auth/login",
@@ -30,7 +37,7 @@ async def _register_and_login(
     )
     assert login.status_code == 200
     data = login.json()
-    return data["access_token"], reg.json()
+    return data["access_token"], user
 
 
 def _auth(token: str) -> dict:
@@ -347,7 +354,7 @@ async def test_feed_shows_followed_users(client: AsyncClient):
 @pytest.mark.asyncio
 async def test_private_post_hidden_from_non_followers(client: AsyncClient):
     """M26 tight coupling: private-author posts are not readable by strangers."""
-    t_author, u_author = await _register_and_login(
+    t_author, _u_author = await _register_and_login(
         client, "priv_author@t.com", "privauthor", "Priv Author"
     )
     t_stranger, _ = await _register_and_login(
@@ -444,11 +451,15 @@ async def test_blocked_user_cannot_read_post(client: AsyncClient):
     )
     post_id = create.json()["id"]
 
-    assert (await client.get(f"{BASE}/posts/{post_id}", headers=_auth(t2))).status_code == 200
+    assert (
+        await client.get(f"{BASE}/posts/{post_id}", headers=_auth(t2))
+    ).status_code == 200
 
     await client.post(
         f"{BASE}/relationships/users/{u2['id']}/block",
         headers=_auth(t1),
     )
 
-    assert (await client.get(f"{BASE}/posts/{post_id}", headers=_auth(t2))).status_code == 404
+    assert (
+        await client.get(f"{BASE}/posts/{post_id}", headers=_auth(t2))
+    ).status_code == 404

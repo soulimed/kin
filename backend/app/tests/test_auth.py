@@ -129,10 +129,10 @@ async def test_login_deactivated_account(client: AsyncClient):
 
     from sqlalchemy import update
 
-    from conftest import test_session_factory
+    from conftest import session_factory
     from models import User as UserModel
 
-    async with test_session_factory() as session:
+    async with session_factory() as session:
         await session.execute(
             update(UserModel)
             .where(UserModel.email == VALID_USER["email"])
@@ -309,9 +309,9 @@ async def test_expired_refresh_token_rejected(client: AsyncClient):
 
     from sqlalchemy import update as sa_update
 
-    from conftest import test_session_factory
+    from conftest import session_factory
 
-    async with test_session_factory() as session:
+    async with session_factory() as session:
         await session.execute(
             sa_update(Session).values(expires_at=datetime.now(UTC) - timedelta(days=1))
         )

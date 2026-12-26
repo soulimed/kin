@@ -23,6 +23,9 @@ class User(Base):
     username: Mapped[str] = mapped_column(
         String(30), unique=True, nullable=False, index=True
     )
+    username_normalized: Mapped[str] = mapped_column(
+        String(30), unique=True, nullable=False, index=True
+    )
     is_email_verified: Mapped[bool] = mapped_column(Boolean, default=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     is_adult_attested: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -97,13 +100,6 @@ class Profile(Base):
         unique=True,
         nullable=False,
         index=True,
-    )
-    display_name: Mapped[str] = mapped_column(String(100), nullable=False)
-    username: Mapped[str] = mapped_column(
-        String(30), unique=True, nullable=False, index=True
-    )
-    username_normalized: Mapped[str] = mapped_column(
-        String(30), unique=True, nullable=False, index=True
     )
     bio: Mapped[str | None] = mapped_column(String(300), nullable=True)
     avatar_url: Mapped[str | None] = mapped_column(String(512), nullable=True)

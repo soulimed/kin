@@ -3,6 +3,7 @@
 import re
 import uuid
 from datetime import datetime
+from urllib.parse import urlparse
 
 from pydantic import BaseModel, field_validator
 
@@ -31,6 +32,9 @@ RESERVED_USERNAMES = frozenset(
     }
 )
 
+ALLOWED_AVATAR_SCHEMES = frozenset({"https"})
+MAX_AVATAR_URL_LEN = 512
+
 
 def normalize_username(raw: str) -> str:
     return raw.strip().lower().replace(" ", "_")
@@ -48,6 +52,28 @@ def validate_username_value(v: str) -> str:
         )
     if v in RESERVED_USERNAMES:
         raise ValueError("This username is reserved")
+    return v
+
+
+def validate_avatar_url_value(v: str | None) -> str | None:
+    """Validate avatar_url as metadata only.
+
+    Only HTTPS URLs are accepted.  The backend never fetches this URL;
+    it is stored as a reference for the frontend.  When a controlled
+    media-storage layer is added, this field will hold its key instead.
+    """
+    if v is None:
+        return v
+    v = v.strip()
+    if not v:
+        return None
+    if len(v) > MAX_AVATAR_URL_LEN:
+        raise ValueError(f"Avatar URL must be at most {MAX_AVATAR_URL_LEN} characters")
+    parsed = urlparse(v)
+    if parsed.scheme not in ALLOWED_AVATAR_SCHEMES:
+        raise ValueError("Avatar URL must use HTTPS")
+    if not parsed.netloc:
+        raise ValueError("Avatar URL must include a valid host")
     return v
 
 
@@ -70,6 +96,7 @@ class ProfileUpdateRequest(BaseModel):
     display_name: str | None = None
     username: str | None = None
     bio: str | None = None
+    avatar_url: str | None = None
 
     @field_validator("display_name")
     @classmethod
@@ -99,6 +126,11 @@ class ProfileUpdateRequest(BaseModel):
         if len(v) > 300:
             raise ValueError("Bio must be at most 300 characters")
         return v
+
+    @field_validator("avatar_url")
+    @classmethod
+    def validate_avatar_url(cls, v: str | None) -> str | None:
+        return validate_avatar_url_value(v)
 
 
 class UsernameCheckResponse(BaseModel):

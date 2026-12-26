@@ -17,7 +17,8 @@
       "expo-font",
       "expo-localization",
       "./plugins/withIosSceneDelegate",
-      "./plugins/withAndroidKotlinVersion"
+      "./plugins/withAndroidKotlinVersion",
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true

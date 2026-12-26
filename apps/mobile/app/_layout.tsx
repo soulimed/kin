@@ -6,6 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NonProductionBanner } from '@kin/design-system';
 import { ThemeProvider } from '../lib/theme-context';
 import { AuthProvider } from '../lib/auth-context';
+import { ProfileProvider } from '../lib/profile-context';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 
 export default function RootLayout() {
@@ -13,20 +14,22 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ThemeProvider>
         <AuthProvider>
-          <ErrorBoundary>
-            <View style={styles.container}>
-              <NonProductionBanner />
-              <View style={styles.content}>
-                <Stack
-                  screenOptions={{
-                    headerShown: false,
-                    contentStyle: { backgroundColor: '#FFFFFF' },
-                  }}
-                />
+          <ProfileProvider>
+            <ErrorBoundary>
+              <View style={styles.container}>
+                <NonProductionBanner />
+                <View style={styles.content}>
+                  <Stack
+                    screenOptions={{
+                      headerShown: false,
+                      contentStyle: { backgroundColor: '#FFFFFF' },
+                    }}
+                  />
+                </View>
               </View>
-            </View>
-            <StatusBar style="auto" />
-          </ErrorBoundary>
+              <StatusBar style="auto" />
+            </ErrorBoundary>
+          </ProfileProvider>
         </AuthProvider>
       </ThemeProvider>
     </SafeAreaProvider>

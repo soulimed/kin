@@ -17,7 +17,7 @@ from auth.security import (
 )
 from config import settings
 from errors import ApiError
-from models import EmailVerificationToken, PasswordResetToken, Session, User
+from models import EmailVerificationToken, PasswordResetToken, Profile, Session, User
 
 
 def _ensure_utc(dt: datetime) -> datetime:
@@ -44,7 +44,10 @@ async def register_user(
             message="An account with this email already exists",
         )
 
-    existing_username = await db.execute(select(User).where(User.username == username))
+    username_norm = username.strip().lower()
+    existing_username = await db.execute(
+        select(User).where(User.username_normalized == username_norm)
+    )
     if existing_username.scalar_one_or_none() is not None:
         raise ApiError(
             status_code=409,
@@ -56,10 +59,15 @@ async def register_user(
         email=email,
         password_hash=hash_password(password),
         display_name=display_name,
-        username=username,
+        username=username_norm,
+        username_normalized=username_norm,
         is_adult_attested=is_adult_attested,
     )
     db.add(user)
+    await db.flush()
+
+    profile = Profile(user_id=user.id)
+    db.add(profile)
     await db.flush()
 
     raw_token = generate_verification_token()

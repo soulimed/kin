@@ -28,7 +28,6 @@ async def get_post(db: AsyncSession, post_id: uuid.UUID) -> Post | None:
     return result.scalar_one_or_none()
 
 
-
 async def can_viewer_access_post(
     db: AsyncSession, *, viewer_id: uuid.UUID, post: Post
 ) -> bool:

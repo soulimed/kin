@@ -5,6 +5,7 @@ import uuid
 from datetime import UTC, datetime
 
 from sqlalchemy import and_, delete, func, or_, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from errors import ApiError
@@ -68,7 +69,15 @@ async def follow_user(db: AsyncSession, *, actor: User, target: User) -> str:
             requester_id=actor.id, target_id=target.id, status="pending"
         )
         db.add(req)
-        await db.flush()
+        try:
+            await db.flush()
+        except IntegrityError as exc:
+            # Concurrent duplicate pending request — partial unique index.
+            raise ApiError(
+                status_code=409,
+                code="REQUEST_PENDING",
+                message="You already have a pending follow request",
+            ) from exc
         logger.info("Follow request created: %s -> %s", actor.id, target.id)
         return "requested"
 

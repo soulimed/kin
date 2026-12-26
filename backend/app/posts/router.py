@@ -22,6 +22,7 @@ from posts.schemas import (
     PostListResponse,
     PostResponse,
 )
+from verification import service as verification_service
 
 router = APIRouter(prefix="/posts", tags=["posts"])
 
@@ -43,7 +44,6 @@ def _post_to_response(post, is_liked: bool = False) -> PostResponse:
     )
 
 
-
 async def _require_post_access(db, viewer_id, post_id):
     post = await service.get_post(db, post_id)
     if not post:
@@ -59,6 +59,8 @@ async def create_post(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> PostResponse:
+    # Backend enforces verification independently of any client UI/timer.
+    await verification_service.require_verified_for_post(db, user.id)
     post = await service.create_post(db, user.id, body.content, body.image_url)
     await db.commit()
     return PostResponse(

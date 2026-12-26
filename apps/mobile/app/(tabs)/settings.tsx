@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, ScrollView, StyleSheet, Switch, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
 import { KinText, KinButton, colors, spacing } from '@kin/design-system';
 import { useTheme } from '../../lib/theme-context';
 import { t, setLocale, getLocale } from '../../lib/i18n';
@@ -70,6 +71,27 @@ export default function SettingsScreen() {
               )}
             </TouchableOpacity>
           ))}
+        </View>
+
+        <View style={styles.section}>
+          <TouchableOpacity
+            style={styles.row}
+            onPress={() => router.push('/privacy-settings')}
+          >
+            <KinText variant="bodyMedium" color={colors.neutral[800]}>
+              {t('privacy')}
+            </KinText>
+            <KinText variant="bodyMedium" color={colors.neutral[400]}>{'>'}</KinText>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.row}
+            onPress={() => router.push('/blocked-users')}
+          >
+            <KinText variant="bodyMedium" color={colors.neutral[800]}>
+              {t('blocked_users')}
+            </KinText>
+            <KinText variant="bodyMedium" color={colors.neutral[400]}>{'>'}</KinText>
+          </TouchableOpacity>
         </View>
 
         <View style={styles.section}>

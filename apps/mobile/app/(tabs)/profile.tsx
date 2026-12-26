@@ -1,12 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   View,
   ScrollView,
   StyleSheet,
+  TouchableOpacity,
   useWindowDimensions,
   ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
 import {
   KinText,
   KinAvatar,
@@ -18,25 +20,49 @@ import {
 import { t } from '../../lib/i18n';
 import { useAuth } from '../../lib/auth-context';
 import { useProfile } from '../../lib/profile-context';
+import { useRelationships } from '../../lib/relationships-context';
 
 export default function ProfileScreen() {
   const { width } = useWindowDimensions();
   const isWide = width > 600;
-  const { tokens } = useAuth();
+  const { user, tokens } = useAuth();
   const { profile, loading, error, fetchProfile, updateProfile, clearError } =
     useProfile();
+  const { getPrivacySettings, getUserProfile } = useRelationships();
 
   const [editing, setEditing] = useState(false);
   const [displayName, setDisplayName] = useState('');
   const [bio, setBio] = useState('');
   const [localErrors, setLocalErrors] = useState<Record<string, string>>({});
   const [successMsg, setSuccessMsg] = useState('');
+  const [isPrivate, setIsPrivate] = useState(true);
+  const [followerCount, setFollowerCount] = useState(0);
+  const [followingCount, setFollowingCount] = useState(0);
 
   useEffect(() => {
     if (tokens?.access_token) {
       fetchProfile();
     }
   }, [tokens?.access_token, fetchProfile]);
+
+  const loadSocialData = useCallback(async () => {
+    if (!user?.id || !tokens?.access_token) return;
+    try {
+      const [privacy, pub] = await Promise.all([
+        getPrivacySettings(),
+        getUserProfile(user.id),
+      ]);
+      setIsPrivate(privacy.is_private);
+      setFollowerCount(pub.follower_count);
+      setFollowingCount(pub.following_count);
+    } catch {
+      // non-critical
+    }
+  }, [user?.id, tokens?.access_token, getPrivacySettings, getUserProfile]);
+
+  useEffect(() => {
+    loadSocialData();
+  }, [loadSocialData]);
 
   useEffect(() => {
     if (profile) {
@@ -143,9 +169,18 @@ export default function ProfileScreen() {
               >
                 {profile?.display_name ?? ''}
               </KinText>
-              <KinText variant="bodyMedium" color={colors.neutral[500]}>
-                @{profile?.username ?? ''}
-              </KinText>
+              <View style={styles.usernameRow}>
+                <KinText variant="bodyMedium" color={colors.neutral[500]}>
+                  @{profile?.username ?? ''}
+                </KinText>
+                {isPrivate && (
+                  <View style={styles.privateBadge}>
+                    <KinText variant="caption" color={colors.neutral[600]}>
+                      {t('private_account')}
+                    </KinText>
+                  </View>
+                )}
+              </View>
               {profile?.bio ? (
                 <KinText
                   variant="bodyMedium"
@@ -157,12 +192,83 @@ export default function ProfileScreen() {
               ) : null}
             </View>
 
-            <KinButton
-              title={t('edit_profile')}
-              variant="outline"
-              style={styles.editBtn}
-              onPress={startEditing}
-            />
+            <View style={styles.statsRow}>
+              <TouchableOpacity
+                style={styles.stat}
+                onPress={() =>
+                  user &&
+                  router.push({
+                    pathname: '/followers',
+                    params: { userId: user.id },
+                  })
+                }
+              >
+                <KinText variant="headingLarge" color={colors.neutral[900]}>
+                  {String(followerCount)}
+                </KinText>
+                <KinText variant="caption" color={colors.neutral[500]}>
+                  {t('followers')}
+                </KinText>
+              </TouchableOpacity>
+              <View style={styles.statDivider} />
+              <TouchableOpacity
+                style={styles.stat}
+                onPress={() =>
+                  user &&
+                  router.push({
+                    pathname: '/following-list',
+                    params: { userId: user.id },
+                  })
+                }
+              >
+                <KinText variant="headingLarge" color={colors.neutral[900]}>
+                  {String(followingCount)}
+                </KinText>
+                <KinText variant="caption" color={colors.neutral[500]}>
+                  {t('following')}
+                </KinText>
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.buttonRow}>
+              <KinButton
+                title={t('edit_profile')}
+                variant="outline"
+                style={styles.rowBtn}
+                onPress={startEditing}
+              />
+              <KinButton
+                title={t('privacy')}
+                variant="outline"
+                style={styles.rowBtn}
+                onPress={() => router.push('/privacy-settings')}
+              />
+            </View>
+
+            <View style={styles.linksSection}>
+              <TouchableOpacity
+                style={styles.linkRow}
+                onPress={() => router.push('/follow-requests')}
+              >
+                <KinText variant="bodyMedium" color={colors.neutral[800]}>
+                  {t('follow_requests')}
+                </KinText>
+                <KinText variant="bodyMedium" color={colors.neutral[400]}>
+                  {'>'}
+                </KinText>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.linkRow}
+                onPress={() => router.push('/blocked-users')}
+              >
+                <KinText variant="bodyMedium" color={colors.neutral[800]}>
+                  {t('blocked_users')}
+                </KinText>
+                <KinText variant="bodyMedium" color={colors.neutral[400]}>
+                  {'>'}
+                </KinText>
+              </TouchableOpacity>
+            </View>
           </>
         ) : (
           <View style={styles.form}>
@@ -192,7 +298,7 @@ export default function ProfileScreen() {
               numberOfLines={3}
             />
 
-            <View style={styles.buttonRow}>
+            <View style={styles.editButtons}>
               <KinButton
                 title={t('cancel')}
                 variant="outline"
@@ -238,16 +344,56 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     marginBottom: spacing.lg,
   },
-  profileHeader: { alignItems: 'center', marginBottom: spacing['2xl'] },
+  profileHeader: { alignItems: 'center', marginBottom: spacing.xl },
   nameText: { marginTop: spacing.lg },
+  usernameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginTop: spacing.xs,
+  },
+  privateBadge: {
+    backgroundColor: colors.neutral[100],
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+    borderRadius: 4,
+  },
   bio: { marginTop: spacing.sm, textAlign: 'center' },
-  editBtn: { alignSelf: 'center', minWidth: 200 },
+  statsRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: spacing.lg,
+    paddingVertical: spacing.md,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: colors.neutral[100],
+  },
+  stat: { alignItems: 'center', flex: 1 },
+  statDivider: { width: 1, height: 32, backgroundColor: colors.neutral[200] },
+  buttonRow: {
+    flexDirection: 'row',
+    gap: spacing.md,
+    marginBottom: spacing.lg,
+  },
+  rowBtn: { flex: 1 },
+  linksSection: {
+    borderTopWidth: 1,
+    borderTopColor: colors.neutral[100],
+  },
+  linkRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: spacing.lg,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.neutral[50],
+  },
   form: { marginTop: spacing.lg },
   formTitle: { marginBottom: spacing.xl },
-  buttonRow: {
+  editButtons: {
     flexDirection: 'row',
     gap: spacing.md,
     marginTop: spacing.lg,
   },
-  rowBtn: { flex: 1 },
 });

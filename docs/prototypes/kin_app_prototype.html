@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kin — Interactive App Prototype (Full)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <!-- Inter + Plus Jakarta Sans Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            heading: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            kin: {
+              teal: '#00C2CB',
+              blue: '#3A7BD5',
+              purple: '#7B2CBF',
+              magenta: '#D63384',
+              coral: '#FF7A59',
+              navy: '#1A1A2E',
+              surface: '#F8F9FC',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --kin-grad: linear-gradient(135deg, #00C2CB 0%, #3A7BD5 28%, #7B2CBF 58%, #D63384 82%, #FF7A59 100%);
+      --kin-grad-soft: linear-gradient(135deg, rgba(0,194,203,0.12) 0%, rgba(123,44,191,0.12) 55%, rgba(255,122,89,0.12) 100%);
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: radial-gradient(circle at 15% 15%, rgba(0,194,203,0.14), transparent 40%),
+                  radial-gradient(circle at 85% 20%, rgba(123,44,191,0.14), transparent 42%),
+                  radial-gradient(circle at 50% 90%, rgba(255,122,89,0.12), transparent 45%),
+                  #EEF1F7;
+      color: #1A1A2E;
+    }
+
+    .kin-gradient-bg {
+      background: var(--kin-grad);
+    }
+
+    .kin-gradient-text {
+      background: var(--kin-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .kin-ring {
+      background: var(--kin-grad);
+      padding: 2.5px;
+      border-radius: 9999px;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Floating hearts animation for Kin Live */
+    @keyframes floatHeart {
+      0% { transform: translateY(0) scale(0.75) rotate(0deg); opacity: 1; }
+      50% { transform: translateY(-95px) scale(1.2) rotate(-10deg); opacity: 0.9; }
+      100% { transform: translateY(-195px) scale(0.85) rotate(12deg); opacity: 0; }
+    }
+    .floating-heart {
+      position: absolute;
+      bottom: 84px;
+      right: 26px;
+      pointer-events: none;
+      animation: floatHeart 1.8s ease-out forwards;
+    }
+
+    /* Face scanner sweep animation */
+    @keyframes scanSweep {
+      0% { top: 10%; opacity: 0.25; }
+      50% { top: 82%; opacity: 1; }
+      100% { top: 10%; opacity: 0.25; }
+    }
+    .scan-line {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #00C2CB, #7B2CBF, #FF7A59, transparent);
+      box-shadow: 0 0 14px rgba(0, 194, 203, 0.9);
+      animation: scanSweep 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.65; }
+    }
+    .live-dot {
+      animation: pulseDot 1.4s infinite;
+    }
+
+    /* Guarantee hidden overlays never block clicks */
+    .hidden {
+      display: none !important;
+      pointer-events: none !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center py-4 px-3 sm:px-6">
+
+  <!-- Desktop Layout Wrapper -->
+  <div class="w-full max-w-6xl flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6 lg:gap-10">
+
+    <!-- Desktop Side Switcher Panel -->
+    <aside class="w-full max-w-md lg:w-80 lg:sticky lg:top-6 bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-3xl p-5 shadow-xl shadow-slate-900/5">
+      <!-- Brand Header -->
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-11 h-11 rounded-2xl bg-[#F8F9FC] border border-slate-100 flex items-center justify-center shadow-sm">
+          <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Kin logo mark">
+            <defs>
+              <linearGradient id="kinMarkGradSide" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#00C2CB" />
+                <stop offset="30%" stop-color="#3A7BD5" />
+                <stop offset="60%" stop-color="#7B2CBF" />
+                <stop offset="82%" stop-color="#D63384" />
+                <stop offset="100%" stop-color="#FF7A59" />
+              </linearGradient>
+            </defs>
+            <circle cx="23" cy="14" r="5.5" fill="url(#kinMarkGradSide)" />
+            <path d="M12 16C15.5 22 20 24.5 23.5 24.5C27 24.5 31 21 34.5 16.5" stroke="url(#kinMarkGradSide)" stroke-width="5.2" stroke-linecap="round" />
+            <path d="M23.5 24.5L18.5 52" stroke="url(#kinMarkGradSide)" stroke-width="5.5" stroke-linecap="round" />
+            <path d="M14 34C24 27 42 21 48 27C54 33 38 41 26 36.5" stroke="url(#kinMarkGradSide)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M27.5 36.5C33.5 46 42.5 52.5 51.5 49" stroke="url(#kinMarkGradSide)" stroke-width="5.2" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight text-kin-navy leading-none">kin</h1>
+          <p class="text-[11px] font-medium text-slate-500 mt-1">Interactive Prototype</p>
+        </div>
+      </div>
+
+      <p class="text-xs font-semibold kin-gradient-text tracking-wide mb-4">
+        From people to people • Built by people • A place that makes everyone closer
+      </p>
+
+      <!-- Quick Screen Switcher -->
+      <div class="space-y-1.5" id="desktop-nav">
+        <button type="button" data-target="auth" class="side-nav-btn w-full flex items-center gap-3 p-2.5 rounded-2xl text-left transition-all bg-slate-50 hover:bg-slate-100 text-kin-navy border border-slate-200/60">
+          <span class="w-8 h-8 rounded-xl bg-indigo-100 flex items-center justify-center text-sm">🔐</span>
+          <div>
+            <div class="text-xs font-bold">Sign In / Auth</div>
+            <div class="text-[10px] text-slate-500">Landing, FaceID & KYC entry</div>
+          </div>
+        </button>
+
+        <button type="button" data-target="feed" class="side-nav-btn w-full flex items-center gap-3 p-2.5 rounded-2xl text-left transition-all bg-kin-navy text-white shadow-md">
+          <span class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center text-sm">🏠</span>
+          <div>
+            <div class="text-xs font-bold">Home Feed</div>
+            <div class="text-[10px] opacity-80">Stories, FB groups & IG media</div>
+          </div>
+        </button>
+
+        <button type="button" data-target="search" class="side-nav-btn w-full flex items-center gap-3 p-2.5 rounded-2xl text-left transition-all bg-slate-50 hover:bg-slate-100 text-kin-navy border border-slate-200/60">
+          <span class="w-8 h-8 rounded-xl bg-cyan-100 flex items-center justify-center text-sm">🔍</span>
+          <div>
+            <div class="text-xs font-bold">Global Search</div>
+            <div class="text-[10px] text-slate-500">People, posts, live & market</div>
+          </div>
+        </button>
+
+        <button type="button" data-target="live" class="side-nav-btn w-full flex items-center gap-3 p-2.5 rounded-2xl text-left transition-all bg-slate-50 hover:bg-slate-100 text-kin-navy border border-slate-200/60">
+          <span class="w-8 h-8 rounded-xl bg-rose-100 flex items-center justify-center text-sm">📺</span>
+          <div>
+            <div class="text-xs font-bold">Kin Live</div>
+            <div class="text-[10px] text-slate-500">Vertical live stream & real chat</div>
+          </div>
+        </button>
+
+        <button type="button" data-target="market" class="side-nav-btn w-full flex items-center gap-3 p-2.5 rounded-2xl text-left transition-all bg-slate-50 hover:bg-slate-100 text-kin-navy border border-slate-200/60">
+          <span class="w-8 h-8 rounded-xl bg-emerald-100 flex items-center justify-center text-sm">🛡️</span>
+          <div>
+            <div class="text-xs font-bold">Marketplace Escrow</div>
+            <div class="text-[10px] text-slate-500">Kin middleman buyer protection</div>
+          </div>
+        </button>
+
+        <button type="button" data-target="messages" class="side-nav-btn w-full flex items-center gap-3 p-2.5 rounded-2xl text-left transition-all bg-slate-50 hover:bg-slate-100 text-kin-navy border border-slate-200/60">
+          <span class="w-8 h-8 rounded-xl bg-pink-100 flex items-center justify-center text-sm">💬</span>
+          <div>
+            <div class="text-xs font-bold">Direct Messages</div>
+            <div class="text-[10px] text-slate-500">Inbox, live chat & escrow threads</div>
+          </div>
+        </button>
+
+        <button type="button" data-target="create" class="side-nav-btn w-full flex items-center gap-3 p-2.5 rounded-2xl text-left transition-all bg-slate-50 hover:bg-slate-100 text-kin-navy border border-slate-200/60">
+          <span class="w-8 h-8 rounded-xl bg-purple-100 flex items-center justify-center text-sm">📸</span>
+          <div>
+            <div class="text-xs font-bold">Create & Selfie Gate</div>
+            <div class="text-[10px] text-slate-500">Mandatory face-match to publish</div>
+          </div>
+        </button>
+
+        <button type="button" data-target="profile" class="side-nav-btn w-full flex items-center gap-3 p-2.5 rounded-2xl text-left transition-all bg-slate-50 hover:bg-slate-100 text-kin-navy border border-slate-200/60">
+          <span class="w-8 h-8 rounded-xl bg-amber-100 flex items-center justify-center text-sm">👤</span>
+          <div>
+            <div class="text-xs font-bold">User Profile</div>
+            <div class="text-[10px] text-slate-500">Verified badge, grid & settings</div>
+          </div>
+        </button>
+
+        <button type="button" data-target="kyc" class="side-nav-btn w-full flex items-center gap-3 p-2.5 rounded-2xl text-left transition-all bg-slate-50 hover:bg-slate-100 text-kin-navy border border-slate-200/60">
+          <span class="w-8 h-8 rounded-xl bg-sky-100 flex items-center justify-center text-sm">🪪</span>
+          <div>
+            <div class="text-xs font-bold">KYC / Onboarding</div>
+            <div class="text-[10px] text-slate-500">Adult (18+) & Minor (&lt;18) parent ID</div>
+          </div>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Sleek Mobile Phone Frame -->
+    <div class="w-full max-w-[390px] mx-auto bg-kin-navy rounded-[44px] p-2.5 shadow-2xl shadow-slate-900/30 border border-slate-700/60">
+      <div class="relative w-full h-[760px] bg-kin-surface rounded-[36px] overflow-hidden flex flex-col">
+
+        <!-- Phone Status Bar -->
+        <div class="h-7 px-6 bg-white flex items-center justify-between text-[11px] font-bold text-kin-navy shrink-0 select-none">
+          <span>9:41</span>
+          <div class="w-20 h-4 bg-kin-navy rounded-full"></div>
+          <div class="flex items-center gap-1 text-[10px]">
+            <span>5G</span>
+            <span>▮▮▮</span>
+          </div>
+        </div>
+
+        <!-- Global App Header (Hidden on full-bleed Live, Auth, and Search screens) -->
+        <header id="app-header" class="px-3.5 py-2.5 bg-white/95 backdrop-blur-md border-b border-slate-200/70 flex items-center justify-between gap-2 shrink-0 z-20">
+          <button type="button" onclick="switchScreen('feed')" class="flex items-center gap-1.5 shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="kinMarkGradHeader" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#00C2CB" />
+                  <stop offset="30%" stop-color="#3A7BD5" />
+                  <stop offset="60%" stop-color="#7B2CBF" />
+                  <stop offset="82%" stop-color="#D63384" />
+                  <stop offset="100%" stop-color="#FF7A59" />
+                </linearGradient>
+              </defs>
+              <circle cx="23" cy="14" r="5.5" fill="url(#kinMarkGradHeader)" />
+              <path d="M12 16C15.5 22 20 24.5 23.5 24.5C27 24.5 31 21 34.5 16.5" stroke="url(#kinMarkGradHeader)" stroke-width="5.2" stroke-linecap="round" />
+              <path d="M23.5 24.5L18.5 52" stroke="url(#kinMarkGradHeader)" stroke-width="5.5" stroke-linecap="round" />
+              <path d="M14 34C24 27 42 21 48 27C54 33 38 41 26 36.5" stroke="url(#kinMarkGradHeader)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M27.5 36.5C33.5 46 42.5 52.5 51.5 49" stroke="url(#kinMarkGradHeader)" stroke-width="5.2" stroke-linecap="round" />
+            </svg>
+            <span class="text-lg font-extrabold tracking-tight text-kin-navy">kin</span>
+          </button>
+
+          <!-- Global Search Bar Trigger -->
+          <button type="button" onclick="switchScreen('search')" class="flex-1 flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200/70 transition rounded-full px-3 py-1.5 text-left min-w-0">
+            <span class="text-[11px] text-slate-400">🔍</span>
+            <span class="text-[11px] text-slate-400 truncate">Search people, live, items...</span>
+          </button>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="openNotifications()" title="Notifications" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center relative transition">
+              <span class="text-sm">🔔</span>
+              <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-kin-magenta"></span>
+            </button>
+            <button type="button" onclick="switchScreen('messages')" title="Messages" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center relative transition">
+              <span class="text-sm">✈️</span>
+              <span id="header-unread-badge" class="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-kin-purple text-white text-[9px] font-bold flex items-center justify-center border border-white">2</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- SCREENS WRAPPER -->
+        <main class="relative flex-1 overflow-hidden">
+
+          <!-- ========================================================= -->
+          <!-- SCREEN 0: SIGN IN / SIGN UP (AUTH LANDING PAGE)           -->
+          <!-- ========================================================= -->
+          <section id="screen-auth" class="app-screen hidden h-full overflow-y-auto no-scrollbar bg-white flex flex-col justify-between p-6">
+            <div class="pt-4 text-center">
+              <div class="w-20 h-20 mx-auto rounded-3xl bg-kin-surface border border-slate-100 shadow-lg flex items-center justify-center mb-3">
+                <svg class="w-14 h-14" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="kinMarkGradAuth" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#00C2CB" />
+                      <stop offset="30%" stop-color="#3A7BD5" />
+                      <stop offset="60%" stop-color="#7B2CBF" />
+                      <stop offset="82%" stop-color="#D63384" />
+                      <stop offset="100%" stop-color="#FF7A59" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="23" cy="14" r="5.5" fill="url(#kinMarkGradAuth)" />
+                  <path d="M12 16C15.5 22 20 24.5 23.5 24.5C27 24.5 31 21 34.5 16.5" stroke="url(#kinMarkGradAuth)" stroke-width="5.2" stroke-linecap="round" />
+                  <path d="M23.5 24.5L18.5 52" stroke="url(#kinMarkGradAuth)" stroke-width="5.5" stroke-linecap="round" />
+                  <path d="M14 34C24 27 42 21 48 27C54 33 38 41 26 36.5" stroke="url(#kinMarkGradAuth)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M27.5 36.5C33.5 46 42.5 52.5 51.5 49" stroke="url(#kinMarkGradAuth)" stroke-width="5.2" stroke-linecap="round" />
+                </svg>
+              </div>
+              <h1 class="text-3xl font-extrabold tracking-tight text-kin-navy">kin</h1>
+              <p class="text-[11px] font-semibold kin-gradient-text mt-1">
+                From people to people • Built by people
+              </p>
+              <p class="text-xs text-slate-500 mt-1">A place that makes everyone closer.</p>
+            </div>
+
+            <form onsubmit="handleSignIn(event)" class="space-y-3 my-4">
+              <div>
+                <label class="text-[11px] font-semibold text-slate-600 block mb-1">Email or Phone</label>
+                <input type="text" value="amine@kin.app" required class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-kin-navy focus:outline-none focus:ring-2 focus:ring-kin-teal/50" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-[11px] font-semibold text-slate-600">Password</label>
+                  <button type="button" onclick="showToast('Password reset link sent to your verified email')" class="text-[10px] font-semibold text-kin-purple hover:underline">Forgot Password?</button>
+                </div>
+                <input type="password" value="••••••••••" required class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-kin-navy focus:outline-none focus:ring-2 focus:ring-kin-teal/50" />
+              </div>
+
+              <button type="submit" class="w-full py-3 rounded-2xl kin-gradient-bg text-white text-xs font-bold shadow-lg shadow-purple-500/25 active:scale-[0.98] transition">
+                Verified Sign In
+              </button>
+
+              <button type="button" onclick="handleFaceIdLogin()" class="w-full py-2.5 rounded-2xl bg-kin-navy/5 hover:bg-kin-navy/10 text-kin-navy text-xs font-bold flex items-center justify-center gap-2 transition">
+                <span>🪪</span> Quick Login with FaceID
+              </button>
+            </form>
+
+            <div class="space-y-3 pb-2">
+              <div class="flex items-center gap-2 text-[10px] text-slate-400">
+                <div class="flex-1 h-px bg-slate-200"></div>
+                <span>New to Kin?</span>
+                <div class="flex-1 h-px bg-slate-200"></div>
+              </div>
+              <button type="button" onclick="switchScreen('kyc')" class="w-full py-3 rounded-2xl border-2 border-kin-navy text-kin-navy hover:bg-kin-navy hover:text-white text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                <span>✨</span> Create Verified Account (ID Required)
+              </button>
+              <p class="text-[10px] text-center text-slate-400">
+                Zero bots • Every member is Gov ID verified
+              </p>
+            </div>
+          </section>
+
+          <!-- ========================================================= -->
+          <!-- SCREEN 1: HOME FEED                                       -->
+          <!-- ========================================================= -->
+          <section id="screen-feed" class="app-screen h-full overflow-y-auto no-scrollbar pb-20">
+            <!-- Stories Bar -->
+            <div class="bg-white border-b border-slate-100 px-3 pt-3 pb-3">
+              <div class="flex items-center gap-3 overflow-x-auto no-scrollbar">
+                <button type="button" onclick="switchScreen('create')" class="flex flex-col items-center shrink-0 gap-1">
+                  <div class="relative w-14 h-14 rounded-full bg-slate-100 border-2 border-dashed border-slate-300 flex items-center justify-center">
+                    <span class="text-xl text-kin-navy">+</span>
+                    <span class="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full kin-gradient-bg text-white text-[10px] font-bold flex items-center justify-center border-2 border-white">✓</span>
+                  </div>
+                  <span class="text-[10px] font-medium text-slate-600">You</span>
+                </button>
+                <button type="button" onclick="switchScreen('live')" class="flex flex-col items-center shrink-0 gap-1">
+                  <div class="relative kin-ring">
+                    <img src="https://placehold.co/100x100/7B2CBF/FFFFFF?text=Lina" alt="Lina" class="w-[52px] h-[52px] rounded-full object-cover border-2 border-white" />
+                    <span class="absolute -bottom-1 left-1/2 -translate-x-1/2 px-1.5 py-[1px] rounded-full bg-rose-600 text-white text-[8px] font-extrabold tracking-wide border border-white flex items-center gap-0.5">
+                      <span class="w-1 h-1 rounded-full bg-white live-dot"></span> LIVE
+                    </span>
+                  </div>
+                  <span class="text-[10px] font-semibold text-kin-navy">Lina B.</span>
+                </button>
+                <button type="button" onclick="switchScreen('messages')" class="flex flex-col items-center shrink-0 gap-1">
+                  <div class="relative kin-ring">
+                    <img src="https://placehold.co/100x100/00C2CB/FFFFFF?text=Omar" alt="Omar" class="w-[52px] h-[52px] rounded-full object-cover border-2 border-white" />
+                    <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-emerald-500 text-white text-[9px] flex items-center justify-center border border-white">✓</span>
+                  </div>
+                  <span class="text-[10px] font-medium text-slate-700">Omar K.</span>
+                </button>
+                <button type="button" onclick="switchScreen('messages')" class="flex flex-col items-center shrink-0 gap-1">
+                  <div class="relative kin-ring">
+                    <img src="https://placehold.co/100x100/FF7A59/FFFFFF?text=Maya" alt="Maya" class="w-[52px] h-[52px] rounded-full object-cover border-2 border-white" />
+                    <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-emerald-500 text-white text-[9px] flex items-center justify-center border border-white">✓</span>
+                  </div>
+                  <span class="text-[10px] font-medium text-slate-700">Maya R.</span>
+                </button>
+                <button type="button" onclick="switchScreen('messages')" class="flex flex-col items-center shrink-0 gap-1">
+                  <div class="relative kin-ring">
+                    <img src="https://placehold.co/100x100/3A7BD5/FFFFFF?text=Sami" alt="Sami" class="w-[52px] h-[52px] rounded-full object-cover border-2 border-white" />
+                    <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-emerald-500 text-white text-[9px] flex items-center justify-center border border-white">✓</span>
+                  </div>
+                  <span class="text-[10px] font-medium text-slate-700">Sami T.</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Feed Filter Pills -->
+            <div class="px-3 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar sticky top-0 bg-kin-surface/95 backdrop-blur-md z-10 border-b border-slate-200/60">
+              <button type="button" data-filter="all" class="feed-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-kin-navy text-white shadow-sm transition shrink-0">All</button>
+              <button type="button" data-filter="friends" class="feed-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition shrink-0">Friends</button>
+              <button type="button" data-filter="media" class="feed-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition shrink-0">Media</button>
+              <button type="button" data-filter="groups" class="feed-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition shrink-0">Groups</button>
+            </div>
+
+            <!-- Posts Container -->
+            <div id="feed-posts" class="p-3 space-y-3.5"></div>
+          </section>
+
+          <!-- ========================================================= -->
+          <!-- SCREEN 1B: GLOBAL SEARCH & EXPLORE                        -->
+          <!-- ========================================================= -->
+          <section id="screen-search" class="app-screen hidden h-full overflow-y-auto no-scrollbar pb-20">
+            <div class="p-3.5 bg-white border-b border-slate-100 sticky top-0 z-10">
+              <div class="flex items-center gap-2">
+                <div class="flex-1 flex items-center gap-2 bg-slate-100 rounded-2xl px-3 py-2">
+                  <span class="text-xs text-slate-400">🔍</span>
+                  <input id="global-search-input" oninput="renderGlobalSearch()" type="text" placeholder="Search people, posts, live, items..." class="bg-transparent text-xs text-kin-navy placeholder-slate-400 focus:outline-none w-full" />
+                </div>
+                <button type="button" onclick="switchScreen('feed')" class="text-xs font-semibold text-kin-purple px-1">Cancel</button>
+              </div>
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar mt-2.5">
+                <button type="button" onclick="setSearchTag('Lina')" class="px-2.5 py-1 rounded-full bg-purple-50 text-kin-purple text-[10px] font-bold shrink-0">#LinaLive</button>
+                <button type="button" onclick="setSearchTag('Headphones')" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold shrink-0">#EscrowDeals</button>
+                <button type="button" onclick="setSearchTag('Coffee')" class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 text-[10px] font-bold shrink-0">#LocalMeetup</button>
+                <button type="button" onclick="setSearchTag('Makers')" class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 text-[10px] font-bold shrink-0">#Makers</button>
+              </div>
+            </div>
+            <div id="global-search-results" class="p-3.5 space-y-4"></div>
+          </section>
+
+          <!-- ========================================================= -->
+          <!-- SCREEN 2: KIN LIVE                                        -->
+          <!-- ========================================================= -->
+          <section id="screen-live" class="app-screen hidden h-full relative bg-kin-navy text-white overflow-hidden">
+            <div id="live-bg" class="absolute inset-0 transition-all duration-500" style="background: linear-gradient(160deg, #1A1A2E 0%, #3A7BD5 45%, #7B2CBF 78%, #D63384 100%);"></div>
+            <div class="absolute inset-0 bg-black/25 pointer-events-none"></div>
+
+            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-6 text-center pb-28">
+              <div class="w-24 h-24 rounded-full border-4 border-white/40 shadow-2xl overflow-hidden mb-3">
+                <img id="live-host-avatar" src="https://placehold.co/200x200/7B2CBF/FFFFFF?text=Lina" alt="Host" class="w-full h-full object-cover" />
+              </div>
+              <p id="live-stream-title" class="text-lg font-bold drop-shadow-md">Community Q&amp;A: Building Closer Cities 🌍</p>
+              <p id="live-stream-sub" class="text-xs text-white/80 mt-1">Zero bots • 100% ID-verified viewers</p>
+            </div>
+
+            <div class="relative z-10 p-3.5 flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2 bg-black/40 backdrop-blur-md rounded-full pl-1 pr-3 py-1 border border-white/15">
+                <img id="live-pill-avatar" src="https://placehold.co/80x80/7B2CBF/FFFFFF?text=Lina" alt="Host" class="w-8 h-8 rounded-full object-cover" />
+                <div>
+                  <div class="flex items-center gap-1">
+                    <span id="live-host-name" class="text-xs font-bold">Lina Benali</span>
+                    <span class="text-[9px] bg-emerald-500 text-white px-1 rounded-full font-bold">✓</span>
+                  </div>
+                  <div class="text-[10px] text-white/80 flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500 live-dot"></span>
+                    <span id="live-viewers">1,284</span> watching
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="switchLiveStream(0)" class="live-switch-btn text-[10px] font-bold px-2.5 py-1.5 rounded-full bg-white text-kin-navy shadow">Q&amp;A</button>
+                <button type="button" onclick="switchLiveStream(1)" class="live-switch-btn text-[10px] font-bold px-2.5 py-1.5 rounded-full bg-black/40 text-white border border-white/25 backdrop-blur-md">Music Jam</button>
+                <button type="button" onclick="switchScreen('feed')" class="w-7 h-7 rounded-full bg-black/40 text-white flex items-center justify-center border border-white/20 text-xs">✕</button>
+              </div>
+            </div>
+
+            <div class="relative z-10 px-3.5 mt-1">
+              <span class="inline-flex items-center gap-1 text-[10px] font-semibold bg-emerald-500/90 text-white px-2.5 py-1 rounded-full shadow">
+                🛡️ Verified Host • Gov ID &amp; Live Selfie Matched
+              </span>
+            </div>
+
+            <div id="hearts-layer" class="absolute inset-0 pointer-events-none z-20"></div>
+
+            <div class="absolute bottom-16 left-0 right-0 z-20 px-3.5 pb-3 pt-10 bg-gradient-to-t from-black/80 via-black/40 to-transparent">
+              <div id="live-chat" class="space-y-1.5 max-h-36 overflow-y-auto no-scrollbar mb-3 pr-14">
+                <div class="text-[11px] bg-black/35 backdrop-blur-sm rounded-xl px-2.5 py-1.5 inline-block max-w-full">
+                  <span class="font-bold text-kin-teal">Omar K. ✓</span> Love that everyone here is actually real!
+                </div>
+                <div class="text-[11px] bg-black/35 backdrop-blur-sm rounded-xl px-2.5 py-1.5 inline-block max-w-full">
+                  <span class="font-bold text-kin-coral">Maya R. ✓</span> Greetings from Tunis! Amazing initiative 🙌
+                </div>
+                <div class="text-[11px] bg-black/35 backdrop-blur-sm rounded-xl px-2.5 py-1.5 inline-block max-w-full">
+                  <span class="font-bold text-purple-300">Sami T. ✓</span> Can't wait for the local meetup this Saturday.
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <form onsubmit="sendLiveChat(event)" class="flex-1 flex items-center bg-white/15 backdrop-blur-md border border-white/25 rounded-full px-3 py-1.5">
+                  <input id="live-chat-input" type="text" placeholder="Say something real..." class="bg-transparent text-xs text-white placeholder-white/65 focus:outline-none w-full" />
+                  <button type="submit" class="text-xs font-bold text-kin-teal ml-2">Send</button>
+                </form>
+                <button type="button" onclick="sendGift()" title="Support Host" class="w-9 h-9 rounded-full bg-amber-400/90 hover:bg-amber-400 text-kin-navy flex items-center justify-center shadow-lg transition active:scale-90">
+                  🎁
+                </button>
+                <button type="button" onclick="spawnHeart()" title="Send Reaction" class="w-9 h-9 rounded-full kin-gradient-bg text-white flex items-center justify-center shadow-lg transition active:scale-90">
+                  ♥
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ========================================================= -->
+          <!-- SCREEN 3: MARKETPLACE (ESCROW)                            -->
+          <!-- ========================================================= -->
+          <section id="screen-market" class="app-screen hidden h-full overflow-y-auto no-scrollbar pb-20">
+            <div class="p-3.5 bg-white border-b border-slate-100">
+              <div class="flex items-center justify-between mb-2.5">
+                <div>
+                  <h2 class="text-base font-extrabold text-kin-navy">Kin Marketplace</h2>
+                  <p class="text-[11px] text-slate-500">Every trade protected by Kin Escrow</p>
+                </div>
+                <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                  🛡️ Buyer Safe
+                </span>
+              </div>
+
+              <div class="flex items-center gap-2 bg-slate-100 rounded-2xl px-3 py-2 mb-2.5">
+                <span class="text-xs text-slate-400">🔍</span>
+                <input id="market-search" oninput="renderMarket()" type="text" placeholder="Search verified local items..." class="bg-transparent text-xs text-kin-navy placeholder-slate-400 focus:outline-none w-full" />
+              </div>
+
+              <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <button type="button" data-cat="all" class="market-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-kin-navy text-white shrink-0">All</button>
+                <button type="button" data-cat="electronics" class="market-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 shrink-0">Electronics</button>
+                <button type="button" data-cat="fashion" class="market-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 shrink-0">Fashion</button>
+                <button type="button" data-cat="home" class="market-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 shrink-0">Home</button>
+                <button type="button" data-cat="local" class="market-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 shrink-0">Local</button>
+              </div>
+            </div>
+
+            <div class="mx-3.5 mt-3 p-3 rounded-2xl border border-blue-100 flex items-center gap-3" style="background: var(--kin-grad-soft);">
+              <div class="w-9 h-9 rounded-xl kin-gradient-bg text-white flex items-center justify-center text-base shrink-0 shadow-sm">🛡️</div>
+              <div class="text-[11px] text-slate-700 leading-snug">
+                <span class="font-bold text-kin-navy">Kin holds the money.</span> Sellers only get paid after you confirm delivery. Zero scams.
+              </div>
+            </div>
+
+            <div id="market-grid" class="p-3.5 grid grid-cols-2 gap-3"></div>
+          </section>
+
+          <!-- ========================================================= -->
+          <!-- SCREEN 3B: DIRECT MESSAGES                                -->
+          <!-- ========================================================= -->
+          <section id="screen-messages" class="app-screen hidden h-full flex flex-col bg-kin-surface">
+            <div id="dm-inbox-view" class="h-full overflow-y-auto no-scrollbar pb-20">
+              <div class="p-3.5 bg-white border-b border-slate-100">
+                <div class="flex items-center justify-between mb-2">
+                  <h2 class="text-base font-extrabold text-kin-navy">Messages</h2>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">End-to-End Verified</span>
+                </div>
+                <div class="flex items-center gap-2 bg-slate-100 rounded-2xl px-3 py-1.5">
+                  <span class="text-xs text-slate-400">🔍</span>
+                  <input id="dm-search" oninput="renderDmInbox()" type="text" placeholder="Search conversations..." class="bg-transparent text-xs text-kin-navy focus:outline-none w-full" />
+                </div>
+              </div>
+              <div id="dm-threads" class="divide-y divide-slate-100 bg-white"></div>
+            </div>
+
+            <div id="dm-chat-view" class="hidden h-full flex flex-col bg-kin-surface">
+              <div class="px-3 py-2.5 bg-white border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2 min-w-0">
+                  <button type="button" onclick="closeDmChat()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold shrink-0">←</button>
+                  <img id="dm-active-avatar" src="https://placehold.co/80x80/FF7A59/FFFFFF?text=M" alt="Avatar" class="w-8 h-8 rounded-full object-cover shrink-0" />
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1">
+                      <span id="dm-active-name" class="text-xs font-extrabold text-kin-navy truncate">Name</span>
+                      <span class="text-[9px] bg-sky-500 text-white px-1 rounded-full font-bold">✓</span>
+                    </div>
+                    <div id="dm-active-status" class="text-[10px] text-emerald-600 font-medium">ID Verified • Online</div>
+                  </div>
+                </div>
+                <button type="button" id="dm-escrow-btn" onclick="showToast('Escrow Order #KIN-4092 is safely held!')" class="hidden text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                  🛡️ Escrow
+                </button>
+              </div>
+
+              <div class="mx-3 mt-2 px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-100 text-[10px] text-sky-800 font-medium text-center shrink-0">
+                🔒 You are chatting with a Gov-ID verified real person.
+              </div>
+
+              <div id="dm-bubbles" class="flex-1 overflow-y-auto no-scrollbar p-3 space-y-2"></div>
+
+              <form onsubmit="sendDmMessage(event)" class="p-2.5 bg-white border-t border-slate-200 flex items-center gap-2 shrink-0">
+                <input id="dm-input" type="text" placeholder="Write a message..." class="flex-1 bg-slate-100 rounded-full px-3.5 py-2 text-xs text-kin-navy focus:outline-none focus:ring-2 focus:ring-kin-teal/50" />
+                <button type="submit" class="w-9 h-9 rounded-full kin-gradient-bg text-white flex items-center justify-center text-xs shadow shrink-0 active:scale-90 transition">
+                  ➤
+                </button>
+              </form>
+            </div>
+          </section>
+
+          <!-- ========================================================= -->
+          <!-- SCREEN 4: CREATE POST + MANDATORY SELFIE GATE             -->
+          <!-- ========================================================= -->
+          <section id="screen-create" class="app-screen hidden h-full overflow-y-auto no-scrollbar pb-20 p-3.5">
+            <div class="bg-white rounded-3xl p-4 border border-slate-200/70 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-base font-extrabold text-kin-navy">Create Post</h2>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-kin-purple border border-purple-200">
+                  Selfie Gate Active
+                </span>
+              </div>
+
+              <div class="relative rounded-2xl overflow-hidden mb-3 border border-slate-200 bg-slate-100 aspect-[4/3]">
+                <img id="create-preview-img" src="https://placehold.co/600x450/3A7BD5/FFFFFF?text=My+Weekend+Hike" alt="Selected" class="w-full h-full object-cover" />
+                <div class="absolute top-2.5 left-2.5 bg-black/55 backdrop-blur-sm text-white text-[10px] font-semibold px-2.5 py-1 rounded-full">
+                  Photo selected
+                </div>
+              </div>
+
+              <p class="text-[11px] font-semibold text-slate-500 mb-2">Pick from gallery:</p>
+              <div class="grid grid-cols-4 gap-2 mb-3.5">
+                <button type="button" onclick="pickGallery(this, 'https://placehold.co/600x450/3A7BD5/FFFFFF?text=My+Weekend+Hike', 'Hiking above the bay with verified friends! 🥾')" class="gallery-thumb rounded-xl overflow-hidden border-2 border-kin-purple aspect-square">
+                  <img src="https://placehold.co/120x120/3A7BD5/FFFFFF?text=Hike" alt="Hike" class="w-full h-full object-cover" />
+                </button>
+                <button type="button" onclick="pickGallery(this, 'https://placehold.co/600x450/D63384/FFFFFF?text=Coffee+Meetup', 'Sunday espresso meetup — real people only ☕')" class="gallery-thumb rounded-xl overflow-hidden border-2 border-transparent aspect-square">
+                  <img src="https://placehold.co/120x120/D63384/FFFFFF?text=Coffee" alt="Coffee" class="w-full h-full object-cover" />
+                </button>
+                <button type="button" onclick="pickGallery(this, 'https://placehold.co/600x450/00C2CB/FFFFFF?text=Beach+Clean', 'Local beach cleanup crew finished early! 🌊')" class="gallery-thumb rounded-xl overflow-hidden border-2 border-transparent aspect-square">
+                  <img src="https://placehold.co/120x120/00C2CB/FFFFFF?text=Beach" alt="Beach" class="w-full h-full object-cover" />
+                </button>
+                <button type="button" onclick="pickGallery(this, 'https://placehold.co/600x450/FF7A59/FFFFFF?text=Studio+Jam', 'Testing new acoustic riffs for Kin Live 🎸')" class="gallery-thumb rounded-xl overflow-hidden border-2 border-transparent aspect-square">
+                  <img src="https://placehold.co/120x120/FF7A59/FFFFFF?text=Music" alt="Music" class="w-full h-full object-cover" />
+                </button>
+              </div>
+
+              <label class="text-[11px] font-semibold text-slate-500 block mb-1">Caption</label>
+              <textarea id="create-caption" rows="2" class="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3 text-xs text-kin-navy focus:outline-none focus:ring-2 focus:ring-kin-teal/50 mb-3">Hiking above the bay with verified friends! 🥾</textarea>
+
+              <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200/70 mb-4 flex items-start gap-2.5">
+                <span class="text-base">🤳</span>
+                <p class="text-[11px] text-slate-700 leading-snug">
+                  <strong class="text-kin-navy">Anti-Catfish Protection:</strong> Clicking Publish opens your camera to confirm you match your Gov ID and the person in this photo.
+                </p>
+              </div>
+
+              <button type="button" onclick="openSelfieGate()" class="w-full py-3 rounded-2xl kin-gradient-bg text-white text-xs font-bold shadow-lg shadow-purple-500/25 hover:opacity-95 transition active:scale-[0.98] flex items-center justify-center gap-2">
+                <span>📸</span> Verify Face &amp; Publish Post
+              </button>
+            </div>
+          </section>
+
+          <!-- ========================================================= -->
+          <!-- SCREEN 5: KYC / ONBOARDING                                -->
+          <!-- ========================================================= -->
+          <section id="screen-kyc" class="app-screen hidden h-full overflow-y-auto no-scrollbar pb-20 p-3.5">
+            <div class="bg-white rounded-3xl p-4 border border-slate-200/70 shadow-sm">
+              <div class="text-center mb-3.5">
+                <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-kin-purple border border-indigo-100 mb-2">
+                  🪪 Strong Identity Verification
+                </span>
+                <h2 class="text-base font-extrabold text-kin-navy">Create a Real Kin Account</h2>
+                <p class="text-[11px] text-slate-500 mt-0.5">No anonymous bots. Every person is verified.</p>
+              </div>
+
+              <div class="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 mb-4">
+                <button type="button" id="kyc-tab-adult" onclick="setKycMode('adult')" class="py-2 rounded-xl text-xs font-bold bg-white text-kin-navy shadow-sm transition">Adult (18+)</button>
+                <button type="button" id="kyc-tab-minor" onclick="setKycMode('minor')" class="py-2 rounded-xl text-xs font-bold text-slate-500 transition">Minor (Under 18)</button>
+              </div>
+
+              <div class="flex items-center justify-between mb-4 px-1">
+                <div class="flex-1 h-1.5 rounded-full bg-slate-100 overflow-hidden mr-2">
+                  <div id="kyc-progress" class="h-full kin-gradient-bg transition-all duration-300" style="width: 33%;"></div>
+                </div>
+                <span id="kyc-step-label" class="text-[10px] font-bold text-slate-500">Step 1 of 3</span>
+              </div>
+
+              <div id="kyc-body" class="space-y-3"></div>
+            </div>
+          </section>
+
+          <!-- ========================================================= -->
+          <!-- SCREEN 6: USER PROFILE                                    -->
+          <!-- ========================================================= -->
+          <section id="screen-profile" class="app-screen hidden h-full overflow-y-auto no-scrollbar pb-20 bg-white">
+            <div class="h-28 kin-gradient-bg relative">
+              <button type="button" onclick="openSettingsDrawer()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/30 backdrop-blur-sm text-white flex items-center justify-center text-sm border border-white/25">⚙️</button>
+            </div>
+
+            <div class="px-4 -mt-10">
+              <div class="flex items-end justify-between">
+                <div class="relative">
+                  <div class="kin-ring">
+                    <img src="https://placehold.co/160x160/1A1A2E/FFFFFF?text=Amine" alt="Profile" class="w-20 h-20 rounded-full object-cover border-4 border-white" />
+                  </div>
+                  <span class="absolute bottom-1 right-1 w-6 h-6 rounded-full bg-sky-500 text-white text-xs font-bold flex items-center justify-center border-2 border-white shadow">✓</span>
+                </div>
+                <div class="flex items-center gap-2 pb-1">
+                  <button type="button" onclick="openEditProfileModal()" class="px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-kin-navy text-xs font-bold transition">Edit Profile</button>
+                  <button type="button" onclick="switchScreen('create')" class="px-3 py-1.5 rounded-full kin-gradient-bg text-white text-xs font-bold shadow">+</button>
+                </div>
+              </div>
+
+              <div class="mt-2.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 id="profile-name" class="text-lg font-extrabold text-kin-navy">Amine Sahli</h2>
+                  <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    ✓ Real Person Since 2026
+                  </span>
+                </div>
+                <p id="profile-handle" class="text-xs text-slate-400">@aminesahli • Tunis, TN</p>
+                <p id="profile-bio" class="text-xs text-slate-700 mt-1.5 leading-relaxed">
+                  Building closer communities &amp; trading vintage gear safely on Kin Escrow. 100% real, zero bots.
+                </p>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 my-3.5 p-3 rounded-2xl bg-kin-surface border border-slate-100 text-center">
+                <div>
+                  <div class="text-sm font-extrabold text-kin-navy">1.4k</div>
+                  <div class="text-[10px] text-slate-500">Followers</div>
+                </div>
+                <div class="border-x border-slate-200">
+                  <div class="text-sm font-extrabold text-kin-navy">328</div>
+                  <div class="text-[10px] text-slate-500">Following</div>
+                </div>
+                <div>
+                  <div class="text-sm font-extrabold text-emerald-600">★ 4.9</div>
+                  <div class="text-[10px] text-slate-500">Escrow Trust</div>
+                </div>
+              </div>
+
+              <div class="flex border-b border-slate-200">
+                <button type="button" data-ptab="posts" class="profile-tab flex-1 py-2 text-xs font-bold text-kin-navy border-b-2 border-kin-purple">Posts</button>
+                <button type="button" data-ptab="listings" class="profile-tab flex-1 py-2 text-xs font-semibold text-slate-400 border-b-2 border-transparent">Listings</button>
+                <button type="button" data-ptab="saved" class="profile-tab flex-1 py-2 text-xs font-semibold text-slate-400 border-b-2 border-transparent">Saved</button>
+              </div>
+            </div>
+
+            <div id="profile-tab-content" class="p-3"></div>
+          </section>
+
+        </main>
+
+        <!-- Bottom Navigation Bar -->
+        <nav id="bottom-nav" class="h-16 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-2 flex items-center justify-around shrink-0 z-30">
+          <button type="button" data-target="feed" class="bottom-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 text-kin-navy">
+            <span class="text-lg leading-none">🏠</span>
+            <span class="text-[10px] font-bold">Home</span>
+          </button>
+          <button type="button" data-target="live" class="bottom-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 text-slate-400">
+            <span class="text-lg leading-none">📺</span>
+            <span class="text-[10px] font-semibold">Live</span>
+          </button>
+          <button type="button" data-target="create" class="bottom-nav-btn -mt-5 w-12 h-12 rounded-2xl kin-gradient-bg text-white flex items-center justify-center shadow-lg shadow-purple-500/30 border-4 border-white active:scale-95 transition">
+            <span class="text-2xl leading-none font-light">+</span>
+          </button>
+          <button type="button" data-target="market" class="bottom-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 text-slate-400">
+            <span class="text-lg leading-none">🛍️</span>
+            <span class="text-[10px] font-semibold">Market</span>
+          </button>
+          <button type="button" data-target="profile" class="bottom-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 text-slate-400">
+            <span class="text-lg leading-none">👤</span>
+            <span class="text-[10px] font-semibold">Profile</span>
+          </button>
+        </nav>
+
+        <!-- ========================================================= -->
+        <!-- MODAL: ESCROW 3-STEP CHECKOUT                             -->
+        <!-- ========================================================= -->
+        <div id="escrow-modal" class="hidden absolute inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-end justify-center p-2">
+          <div class="w-full bg-white rounded-3xl p-4 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">🛡️ Kin Escrow Checkout</span>
+              <button type="button" onclick="closeEscrowModal()" class="w-7 h-7 rounded-full bg-slate-100 text-xs font-bold">✕</button>
+            </div>
+            <div id="escrow-body"></div>
+          </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- MODAL: NOTIFICATIONS PANEL                                -->
+        <!-- ========================================================= -->
+        <div id="notif-modal" class="hidden absolute inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-start justify-center p-2 pt-14">
+          <div class="w-full bg-white rounded-3xl p-4 shadow-2xl max-h-[75%] overflow-y-auto no-scrollbar">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-extrabold text-kin-navy">Notifications</h3>
+              <button type="button" onclick="closeNotifications()" class="w-7 h-7 rounded-full bg-slate-100 text-xs font-bold">✕</button>
+            </div>
+            <div class="space-y-2.5">
+              <div class="p-2.5 rounded-2xl bg-emerald-50/70 border border-emerald-100 flex items-start gap-2.5">
+                <span class="text-base">🛡️</span>
+                <div class="text-[11px]">
+                  <span class="font-bold text-kin-navy">Escrow Payment Held</span> for Sony WH-1000XM5. Waiting for delivery confirmation.
+                  <div class="text-[9px] text-slate-400 mt-0.5">5m ago</div>
+                </div>
+              </div>
+              <div class="p-2.5 rounded-2xl bg-sky-50/70 border border-sky-100 flex items-start gap-2.5">
+                <span class="text-base">✓</span>
+                <div class="text-[11px]">
+                  <span class="font-bold text-kin-navy">Face-Match Verified!</span> Your latest post was published with the Real badge.
+                  <div class="text-[9px] text-slate-400 mt-0.5">1h ago</div>
+                </div>
+              </div>
+              <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-2.5">
+                <span class="text-base">📺</span>
+                <div class="text-[11px]">
+                  <span class="font-bold text-kin-navy">Lina Benali</span> went live: "Community Q&amp;A: Building Closer Cities"
+                  <div class="text-[9px] text-slate-400 mt-0.5">2h ago</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- MODAL: EDIT PROFILE                                       -->
+        <!-- ========================================================= -->
+        <div id="edit-profile-modal" class="hidden absolute inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-3">
+          <div class="w-full bg-white rounded-3xl p-4 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-extrabold text-kin-navy">Edit Profile</h3>
+              <button type="button" onclick="closeEditProfileModal()" class="w-7 h-7 rounded-full bg-slate-100 text-xs font-bold">✕</button>
+            </div>
+            <div class="space-y-3">
+              <div>
+                <label class="text-[10px] font-bold text-slate-500">Display Name (Locked to Gov ID)</label>
+                <input id="edit-name-input" type="text" value="Amine Sahli" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-kin-navy mt-1" />
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-slate-500">Bio</label>
+                <textarea id="edit-bio-input" rows="3" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-kin-navy mt-1">Building closer communities &amp; trading vintage gear safely on Kin Escrow. 100% real, zero bots.</textarea>
+              </div>
+              <button type="button" onclick="saveProfileEdits()" class="w-full py-2.5 rounded-2xl kin-gradient-bg text-white text-xs font-bold shadow">Save Changes</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- MODAL: SETTINGS & SIGN OUT                                -->
+        <!-- ========================================================= -->
+        <div id="settings-modal" class="hidden absolute inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-end justify-center p-2">
+          <div class="w-full bg-white rounded-3xl p-4 shadow-2xl space-y-2">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-extrabold text-kin-navy">Account &amp; Security</h3>
+              <button type="button" onclick="closeSettingsDrawer()" class="w-7 h-7 rounded-full bg-slate-100 text-xs font-bold">✕</button>
+            </div>
+            <button type="button" onclick="closeSettingsDrawer(); switchScreen('kyc')" class="w-full p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-xs font-bold text-kin-navy">
+              <span>🪪 KYC &amp; ID Verification Status</span>
+              <span class="text-emerald-600">Verified ✓</span>
+            </button>
+            <button type="button" onclick="closeSettingsDrawer(); showToast('Escrow payout account connected')" class="w-full p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-xs font-bold text-kin-navy">
+              <span>🛡️ Escrow Payout Settings</span>
+              <span class="text-slate-400">→</span>
+            </button>
+            <button type="button" onclick="closeSettingsDrawer(); switchScreen('auth'); showToast('Signed out safely')" class="w-full p-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-extrabold">
+              Sign Out
+            </button>
+          </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- MODAL: MANDATORY IDENTITY-MATCH CAMERA GATE               -->
+        <!-- ========================================================= -->
+        <div id="selfie-gate-modal" class="hidden absolute inset-0 z-50 bg-kin-navy/95 backdrop-blur-md text-white flex flex-col items-center justify-center p-5 text-center">
+          <div class="w-full max-w-xs">
+            <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full bg-white/10 border border-white/20 mb-3">
+              🔒 Identity-Match Camera Gate
+            </span>
+
+            <div class="relative w-48 h-60 mx-auto rounded-[999px] border-4 border-kin-teal/80 overflow-hidden bg-gradient-to-b from-slate-700 to-slate-900 shadow-2xl mb-4 flex items-center justify-center">
+              <div id="selfie-scan-line" class="scan-line hidden"></div>
+              <div id="selfie-face-icon" class="text-6xl opacity-85">🧑</div>
+              <div id="selfie-success-overlay" class="hidden absolute inset-0 bg-emerald-500/85 flex flex-col items-center justify-center p-3">
+                <div class="w-12 h-12 rounded-full bg-white text-emerald-600 flex items-center justify-center text-2xl font-extrabold mb-2">✓</div>
+                <div class="text-xs font-extrabold">Face Matched!</div>
+                <div class="text-[10px] opacity-90">99.4% confidence</div>
+              </div>
+            </div>
+
+            <h3 id="selfie-status-title" class="text-sm font-extrabold mb-1">Confirm you're the real person</h3>
+            <p id="selfie-status-desc" class="text-[11px] text-white/75 mb-5">
+              Checking liveness &amp; matching your face to the photo you're posting and your Gov ID...
+            </p>
+
+            <button type="button" id="selfie-scan-btn" onclick="runSelfieScan()" class="w-full py-3 rounded-2xl kin-gradient-bg text-white text-xs font-bold shadow-lg active:scale-95 transition mb-2.5">
+              Start Live Face Scan
+            </button>
+            <button type="button" onclick="closeSelfieGate()" class="w-full py-2 text-[11px] text-white/60 hover:text-white transition">
+              Cancel
+            </button>
+          </div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div id="toast" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-[60] bg-kin-navy text-white text-[11px] font-semibold px-4 py-2 rounded-full shadow-xl border border-white/15 whitespace-nowrap max-w-[90%] truncate pointer-events-none">
+          Action completed
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // STATE & MOCK DATA
+    // =========================================================
+    const feedPosts = [
+      {
+        id: 1,
+        category: 'media',
+        user: 'Maya Rahmani',
+        handle: '@mayar',
+        avatar: 'https://placehold.co/100x100/FF7A59/FFFFFF?text=Maya',
+        time: '12m ago',
+        caption: 'Golden hour by the coast — no filters, no bots, just real people capturing real moments.',
+        image: 'https://placehold.co/600x400/FF7A59/FFFFFF?text=Golden+Hour+Coast',
+        likes: 142,
+        comments: 18,
+        liked: false,
+        group: null,
+      },
+      {
+        id: 2,
+        category: 'friends',
+        user: 'Omar Khalil',
+        handle: '@omark',
+        avatar: 'https://placehold.co/100x100/00C2CB/FFFFFF?text=Omar',
+        time: '1h ago',
+        caption: 'Hosting a Sunday community coffee & board-game meetup downtown! Everyone on the RSVP list is ID-verified so come say hi ☕🎲',
+        image: null,
+        likes: 64,
+        comments: 29,
+        liked: true,
+        group: 'Neighborhood Builders • Event',
+      },
+      {
+        id: 3,
+        category: 'groups',
+        user: 'Sami Trabelsi',
+        handle: '@samit',
+        avatar: 'https://placehold.co/100x100/3A7BD5/FFFFFF?text=Sami',
+        time: '3h ago',
+        caption: 'Our Local Makers group just hit 400 verified artisans! Drop your weekend projects below 👇',
+        image: 'https://placehold.co/600x360/7B2CBF/FFFFFF?text=Local+Makers+Showcase',
+        likes: 98,
+        comments: 41,
+        liked: false,
+        group: 'Local Makers & Creators',
+      }
+    ];
+
+    const marketItems = [
+      { id: 1, cat: 'electronics', title: 'Sony WH-1000XM5 Headphones', price: 240, seller: 'Amine S.', rating: '4.9', img: 'https://placehold.co/300x240/1A1A2E/FFFFFF?text=Headphones' },
+      { id: 2, cat: 'fashion', title: 'Vintage Denim Jacket (M)', price: 58, seller: 'Salma B.', rating: '5.0', img: 'https://placehold.co/300x240/D63384/FFFFFF?text=Denim+Jacket' },
+      { id: 3, cat: 'home', title: 'Handcrafted Ceramic Lamp', price: 75, seller: 'Youssef M.', rating: '4.8', img: 'https://placehold.co/300x240/00C2CB/FFFFFF?text=Ceramic+Lamp' },
+      { id: 4, cat: 'local', title: 'Acoustic Guitar + Bag', price: 165, seller: 'Nour H.', rating: '4.9', img: 'https://placehold.co/300x240/FF7A59/FFFFFF?text=Guitar' },
+    ];
+
+    const liveStreams = [
+      {
+        name: 'Lina Benali',
+        avatar: 'https://placehold.co/200x200/7B2CBF/FFFFFF?text=Lina',
+        title: 'Community Q&A: Building Closer Cities 🌍',
+        sub: 'Zero bots • 100% ID-verified viewers',
+        viewers: '1,284',
+        bg: 'linear-gradient(160deg, #1A1A2E 0%, #3A7BD5 45%, #7B2CBF 78%, #D63384 100%)',
+      },
+      {
+        name: 'Karim Mansour',
+        avatar: 'https://placehold.co/200x200/FF7A59/FFFFFF?text=Karim',
+        title: 'Late-Night Acoustic Jam Session 🎸',
+        sub: 'Verified musician • Live requests open',
+        viewers: '892',
+        bg: 'linear-gradient(160deg, #1A1A2E 0%, #D63384 50%, #FF7A59 100%)',
+      }
+    ];
+
+    const dmConversations = [
+      {
+        id: 1,
+        name: 'Maya Rahmani',
+        avatar: 'https://placehold.co/100x100/FF7A59/FFFFFF?text=Maya',
+        online: true,
+        unread: 2,
+        isEscrow: false,
+        lastMsg: 'Are you coming to the meetup Sunday?',
+        time: '2m',
+        messages: [
+          { from: 'them', text: 'Hey Amine! Saw your latest post by the bay.' },
+          { from: 'me', text: 'Thanks Maya! Zero filters, all real.' },
+          { from: 'them', text: 'Are you coming to the meetup Sunday?' },
+        ]
+      },
+      {
+        id: 2,
+        name: 'Salma B. (Escrow #4092)',
+        avatar: 'https://placehold.co/100x100/D63384/FFFFFF?text=Salma',
+        online: true,
+        unread: 0,
+        isEscrow: true,
+        lastMsg: 'I can meet at the cafe at 5 PM for handoff!',
+        time: '1h',
+        messages: [
+          { from: 'them', text: 'Hi! Kin confirmed your $58 Escrow payment is held safely.' },
+          { from: 'them', text: 'I can meet at the cafe at 5 PM for handoff!' },
+        ]
+      },
+      {
+        id: 3,
+        name: 'Omar Khalil',
+        avatar: 'https://placehold.co/100x100/00C2CB/FFFFFF?text=Omar',
+        online: false,
+        unread: 0,
+        isEscrow: false,
+        lastMsg: 'Sounds great, see you there 🙌',
+        time: '3h',
+        messages: [
+          { from: 'me', text: 'Bringing Catan and coffee beans!' },
+          { from: 'them', text: 'Sounds great, see you there 🙌' },
+        ]
+      }
+    ];
+
+    let currentFeedFilter = 'all';
+    let currentMarketCat = 'all';
+    let currentKycMode = 'adult';
+    let currentKycStep = 1;
+    let currentProfileTab = 'posts';
+    let activeDmId = null;
+    let escrowItem = null;
+    let escrowStep = 1;
+    let toastTimer = null;
+
+    // =========================================================
+    // TOAST HELPER
+    // =========================================================
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    // =========================================================
+    // NAVIGATION
+    // =========================================================
+    function switchScreen(target) {
+      const targetEl = document.getElementById(`screen-${target}`);
+      if (!targetEl) return;
+
+      document.querySelectorAll('.app-screen').forEach(el => el.classList.add('hidden'));
+      targetEl.classList.remove('hidden');
+
+      const header = document.getElementById('app-header');
+      if (header) header.classList.toggle('hidden', ['live', 'auth', 'search'].includes(target));
+
+      const bottomNav = document.getElementById('bottom-nav');
+      if (bottomNav) bottomNav.classList.toggle('hidden', target === 'auth');
+
+      document.querySelectorAll('.side-nav-btn').forEach(btn => {
+        const active = btn.dataset.target === target;
+        btn.className = active
+          ? 'side-nav-btn w-full flex items-center gap-3 p-2.5 rounded-2xl text-left transition-all bg-kin-navy text-white shadow-md'
+          : 'side-nav-btn w-full flex items-center gap-3 p-2.5 rounded-2xl text-left transition-all bg-slate-50 hover:bg-slate-100 text-kin-navy border border-slate-200/60';
+      });
+
+      document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
+        if (btn.dataset.target === 'create') return;
+        const active = btn.dataset.target === target;
+        btn.classList.toggle('text-kin-navy', active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
+
+      if (target === 'feed') renderFeed();
+      if (target === 'market') renderMarket();
+      if (target === 'search') renderGlobalSearch();
+      if (target === 'messages') renderDmInbox();
+      if (target === 'profile') renderProfileTab();
+      if (target === 'kyc') renderKyc();
+    }
+
+    // =========================================================
+    // AUTH
+    // =========================================================
+    function handleSignIn(e) {
+      e.preventDefault();
+      switchScreen('feed');
+      showToast('Signed in as Amine Sahli (ID Verified ✓)');
+    }
+
+    function handleFaceIdLogin() {
+      showToast('FaceID Matched! Welcome back ✓');
+      setTimeout(() => switchScreen('feed'), 450);
+    }
+
+    // =========================================================
+    // HOME FEED
+    // =========================================================
+    function renderFeed() {
+      const container = document.getElementById('feed-posts');
+      if (!container) return;
+      const filtered = currentFeedFilter === 'all'
+        ? feedPosts
+        : feedPosts.filter(p => p.category === currentFeedFilter);
+
+      container.innerHTML = filtered.map(p => `
+        <article class="bg-white rounded-3xl p-3.5 border border-slate-200/70 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2.5">
+              <img src="${p.avatar}" alt="${p.user}" class="w-9 h-9 rounded-full object-cover" />
+              <div>
+                <div class="flex items-center gap-1">
+                  <span class="text-xs font-extrabold text-kin-navy">${p.user}</span>
+                  <span class="text-[9px] bg-sky-500 text-white px-1 rounded-full font-bold">✓</span>
+                </div>
+                <div class="text-[10px] text-slate-400">${p.group ? p.group + ' • ' : ''}${p.time}</div>
+              </div>
+            </div>
+            <button type="button" onclick="showToast('Post link copied!')" class="text-slate-400 hover:text-kin-navy text-xs px-2">•••</button>
+          </div>
+          <p class="text-xs text-slate-700 leading-relaxed mb-2.5">${p.caption}</p>
+          ${p.image ? `<img src="${p.image}" alt="Post media" class="w-full h-44 object-cover rounded-2xl mb-2.5 border border-slate-100" />` : ''}
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+            <div class="flex items-center gap-4">
+              <button type="button" onclick="toggleLike(${p.id})" class="flex items-center gap-1 font-semibold ${p.liked ? 'text-rose-500' : 'text-slate-500'}">
+                <span>${p.liked ? '♥' : '♡'}</span> <span>${p.likes}</span>
+              </button>
+              <button type="button" onclick="showToast('Comments are open to verified members')" class="flex items-center gap-1 font-semibold text-slate-500">
+                <span>💬</span> <span>${p.comments}</span>
+              </button>
+            </div>
+            <span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Selfie Matched ✓</span>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function toggleLike(id) {
+      const post = feedPosts.find(p => p.id === id);
+      if (!post) return;
+      post.liked = !post.liked;
+      post.likes += post.liked ? 1 : -1;
+      renderFeed();
+    }
+
+    // =========================================================
+    // GLOBAL SEARCH
+    // =========================================================
+    function setSearchTag(tag) {
+      const input = document.getElementById('global-search-input');
+      if (input) input.value = tag;
+      renderGlobalSearch();
+    }
+
+    function renderGlobalSearch() {
+      const input = document.getElementById('global-search-input');
+      const container = document.getElementById('global-search-results');
+      if (!container) return;
+      const q = (input ? input.value : '').toLowerCase();
+
+      const people = [
+        { name: 'Lina Benali', handle: '@linab', avatar: 'https://placehold.co/80x80/7B2CBF/FFFFFF?text=Lina', sub: 'Live now • Verified Host' },
+        { name: 'Maya Rahmani', handle: '@mayar', avatar: 'https://placehold.co/80x80/FF7A59/FFFFFF?text=Maya', sub: 'ID Verified since 2026' },
+        { name: 'Omar Khalil', handle: '@omark', avatar: 'https://placehold.co/80x80/00C2CB/FFFFFF?text=Omar', sub: 'Neighborhood Builders' },
+      ].filter(p => !q || p.name.toLowerCase().includes(q) || p.handle.toLowerCase().includes(q));
+
+      const matchedPosts = feedPosts.filter(p => !q || p.caption.toLowerCase().includes(q) || p.user.toLowerCase().includes(q));
+      const matchedItems = marketItems.filter(i => !q || i.title.toLowerCase().includes(q));
+
+      container.innerHTML = `
+        <div>
+          <div class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wide mb-2">Verified People</div>
+          <div class="space-y-2">
+            ${people.length ? people.map(p => `
+              <button type="button" onclick="switchScreen('messages')" class="w-full flex items-center justify-between p-2.5 rounded-2xl bg-white border border-slate-100 hover:bg-slate-50 transition">
+                <div class="flex items-center gap-2.5">
+                  <img src="${p.avatar}" alt="${p.name}" class="w-10 h-10 rounded-full object-cover" />
+                  <div class="text-left">
+                    <div class="text-xs font-bold text-kin-navy flex items-center gap-1">${p.name} <span class="text-[9px] text-sky-600">✓</span></div>
+                    <div class="text-[10px] text-slate-400">${p.sub}</div>
+                  </div>
+                </div>
+                <span class="text-[10px] font-bold text-kin-purple">Message</span>
+              </button>
+            `).join('') : '<div class="text-xs text-slate-400">No people matched.</div>'}
+          </div>
+        </div>
+
+        <div>
+          <div class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wide mb-2">Marketplace Escrow</div>
+          <div class="grid grid-cols-2 gap-2">
+            ${matchedItems.length ? matchedItems.slice(0, 2).map(i => `
+              <button type="button" onclick="switchScreen('market'); openEscrowModal(${i.id})" class="p-2 rounded-2xl bg-white border border-slate-100 text-left">
+                <img src="${i.img}" alt="${i.title}" class="w-full h-20 rounded-xl object-cover mb-1.5" />
+                <div class="text-[11px] font-bold text-kin-navy truncate">${i.title}</div>
+                <div class="text-xs font-extrabold text-kin-purple">$${i.price}</div>
+              </button>
+            `).join('') : '<div class="text-xs text-slate-400 col-span-2">No items matched.</div>'}
+          </div>
+        </div>
+
+        <div>
+          <div class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wide mb-2">Posts</div>
+          <div class="space-y-2">
+            ${matchedPosts.length ? matchedPosts.slice(0, 2).map(p => `
+              <button type="button" onclick="switchScreen('feed')" class="w-full p-2.5 rounded-2xl bg-white border border-slate-100 text-left">
+                <div class="text-[11px] font-bold text-kin-navy">${p.user} <span class="text-emerald-600 text-[9px]">✓</span></div>
+                <div class="text-[11px] text-slate-600 mt-0.5">${p.caption}</div>
+              </button>
+            `).join('') : '<div class="text-xs text-slate-400">No posts matched.</div>'}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================
+    // KIN LIVE
+    // =========================================================
+    function switchLiveStream(idx) {
+      const s = liveStreams[idx];
+      if (!s) return;
+      document.getElementById('live-bg').style.background = s.bg;
+      document.getElementById('live-host-avatar').src = s.avatar;
+      document.getElementById('live-pill-avatar').src = s.avatar;
+      document.getElementById('live-host-name').textContent = s.name;
+      document.getElementById('live-stream-title').textContent = s.title;
+      document.getElementById('live-stream-sub').textContent = s.sub;
+      document.getElementById('live-viewers').textContent = s.viewers;
+
+      document.querySelectorAll('.live-switch-btn').forEach((btn, i) => {
+        btn.className = i === idx
+          ? 'live-switch-btn text-[10px] font-bold px-2.5 py-1.5 rounded-full bg-white text-kin-navy shadow'
+          : 'live-switch-btn text-[10px] font-bold px-2.5 py-1.5 rounded-full bg-black/40 text-white border border-white/25 backdrop-blur-md';
+      });
+    }
+
+    function sendLiveChat(e) {
+      e.preventDefault();
+      const input = document.getElementById('live-chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      const chat = document.getElementById('live-chat');
+      const div = document.createElement('div');
+      div.className = 'text-[11px] bg-black/45 backdrop-blur-sm rounded-xl px-2.5 py-1.5 inline-block max-w-full';
+      div.innerHTML = `<span class="font-bold text-white">You ✓</span> ${text}`;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+      input.value = '';
+    }
+
+    function spawnHeart() {
+      const layer = document.getElementById('hearts-layer');
+      if (!layer) return;
+      const colors = ['#FF7A59', '#D63384', '#7B2CBF', '#00C2CB'];
+      const el = document.createElement('div');
+      el.className = 'floating-heart text-2xl';
+      el.style.color = colors[Math.floor(Math.random() * colors.length)];
+      el.style.right = (20 + Math.random() * 28) + 'px';
+      el.textContent = '♥';
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 1800);
+    }
+
+    function sendGift() {
+      spawnHeart();
+      showToast('Sent a verified Star Gift to the host! ✨');
+    }
+
+    // =========================================================
+    // MARKETPLACE & ESCROW CHECKOUT MODAL
+    // =========================================================
+    function renderMarket() {
+      const grid = document.getElementById('market-grid');
+      if (!grid) return;
+      const q = (document.getElementById('market-search')?.value || '').toLowerCase();
+      const filtered = marketItems.filter(i => {
+        const matchCat = currentMarketCat === 'all' || i.cat === currentMarketCat;
+        const matchQ = !q || i.title.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      grid.innerHTML = filtered.map(i => `
+        <div class="bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-sm flex flex-col">
+          <img src="${i.img}" alt="${i.title}" class="w-full h-24 object-cover" />
+          <div class="p-2.5 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="text-[11px] font-bold text-kin-navy leading-snug line-clamp-2">${i.title}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${i.seller} • ★ ${i.rating}</div>
+            </div>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-sm font-extrabold text-kin-purple">$${i.price}</span>
+              <button type="button" onclick="openEscrowModal(${i.id})" class="px-2.5 py-1 rounded-xl kin-gradient-bg text-white text-[10px] font-bold shadow-sm active:scale-95 transition">Buy</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openEscrowModal(itemId) {
+      escrowItem = marketItems.find(i => i.id === itemId);
+      if (!escrowItem) return;
+      escrowStep = 1;
+      renderEscrowStep();
+      document.getElementById('escrow-modal').classList.remove('hidden');
+    }
+
+    function closeEscrowModal() {
+      document.getElementById('escrow-modal').classList.add('hidden');
+    }
+
+    function renderEscrowStep() {
+      const body = document.getElementById('escrow-body');
+      if (!body || !escrowItem) return;
+      const fee = 4;
+      const total = escrowItem.price + fee;
+
+      if (escrowStep === 1) {
+        body.innerHTML = `
+          <div class="flex items-center gap-3 mb-3">
+            <img src="${escrowItem.img}" alt="${escrowItem.title}" class="w-14 h-14 rounded-2xl object-cover" />
+            <div>
+              <div class="text-xs font-extrabold text-kin-navy">${escrowItem.title}</div>
+              <div class="text-[10px] text-slate-500">Seller: ${escrowItem.seller} (ID Verified ✓)</div>
+              <div class="text-xs font-extrabold text-kin-purple mt-0.5">$${escrowItem.price} + $${fee} Escrow Fee</div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-600 mb-3 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+            Step 1 of 3: Kin holds <strong>$${total}</strong> safely until you inspect and confirm delivery.
+          </p>
+          <button type="button" onclick="escrowStep=2; renderEscrowStep()" class="w-full py-2.5 rounded-2xl kin-gradient-bg text-white text-xs font-bold shadow">Lock Funds in Kin Escrow</button>
+        `;
+      } else if (escrowStep === 2) {
+        body.innerHTML = `
+          <div class="text-center py-2">
+            <div class="text-3xl mb-1">🤝</div>
+            <div class="text-sm font-extrabold text-kin-navy">Funds Safely Held!</div>
+            <p class="text-[11px] text-slate-500 mt-1 mb-3">Step 2 of 3: Meet ${escrowItem.seller} or receive your package. Release money only when satisfied.</p>
+            <button type="button" onclick="escrowStep=3; renderEscrowStep()" class="w-full py-2.5 rounded-2xl bg-emerald-600 text-white text-xs font-bold shadow">Confirm Item Received</button>
+          </div>
+        `;
+      } else {
+        body.innerHTML = `
+          <div class="text-center py-2">
+            <div class="text-3xl mb-1">🎉</div>
+            <div class="text-sm font-extrabold text-emerald-700">Escrow Released!</div>
+            <p class="text-[11px] text-slate-500 mt-1 mb-3">Step 3 of 3: ${escrowItem.seller} has been paid $${escrowItem.price}. Thanks for trading safely on Kin.</p>
+            <button type="button" onclick="closeEscrowModal(); showToast('Order #KIN-4092 completed!')" class="w-full py-2.5 rounded-2xl bg-kin-navy text-white text-xs font-bold">Done</button>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================
+    // DIRECT MESSAGES
+    // =========================================================
+    function updateUnreadBadge() {
+      const total = dmConversations.reduce((acc, c) => acc + c.unread, 0);
+      const badge = document.getElementById('header-unread-badge');
+      if (!badge) return;
+      badge.textContent = total;
+      badge.classList.toggle('hidden', total === 0);
+    }
+
+    function renderDmInbox() {
+      const q = (document.getElementById('dm-search')?.value || '').toLowerCase();
+      const list = document.getElementById('dm-threads');
+      if (!list) return;
+      const filtered = dmConversations.filter(c => c.name.toLowerCase().includes(q) || c.lastMsg.toLowerCase().includes(q));
+      list.innerHTML = filtered.map(c => `
+        <button type="button" onclick="openDmChat(${c.id})" class="w-full px-3.5 py-3 flex items-center gap-3 hover:bg-slate-50 transition text-left">
+          <div class="relative shrink-0">
+            <img src="${c.avatar}" alt="${c.name}" class="w-11 h-11 rounded-full object-cover" />
+            ${c.online ? '<span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white"></span>' : ''}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-extrabold text-kin-navy truncate flex items-center gap-1">
+                ${c.name} ${c.isEscrow ? '<span class="text-[8px] px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Escrow</span>' : ''}
+              </div>
+              <span class="text-[10px] text-slate-400">${c.time}</span>
+            </div>
+            <div class="text-[11px] text-slate-500 truncate mt-0.5">${c.lastMsg}</div>
+          </div>
+          ${c.unread ? `<span class="w-5 h-5 rounded-full kin-gradient-bg text-white text-[10px] font-bold flex items-center justify-center shrink-0">${c.unread}</span>` : ''}
+        </button>
+      `).join('');
+    }
+
+    function openDmChat(id) {
+      activeDmId = id;
+      const c = dmConversations.find(x => x.id === id);
+      if (!c) return;
+      c.unread = 0;
+      updateUnreadBadge();
+      document.getElementById('dm-inbox-view').classList.add('hidden');
+      document.getElementById('dm-chat-view').classList.remove('hidden');
+      document.getElementById('dm-active-avatar').src = c.avatar;
+      document.getElementById('dm-active-name').textContent = c.name;
+      document.getElementById('dm-active-status').textContent = c.online ? 'ID Verified • Online' : 'ID Verified • Active recently';
+      document.getElementById('dm-escrow-btn').classList.toggle('hidden', !c.isEscrow);
+      renderDmBubbles();
+    }
+
+    function closeDmChat() {
+      activeDmId = null;
+      document.getElementById('dm-chat-view').classList.add('hidden');
+      document.getElementById('dm-inbox-view').classList.remove('hidden');
+      renderDmInbox();
+    }
+
+    function renderDmBubbles() {
+      const c = dmConversations.find(x => x.id === activeDmId);
+      if (!c) return;
+      const wrap = document.getElementById('dm-bubbles');
+      wrap.innerHTML = c.messages.map(m => `
+        <div class="flex ${m.from === 'me' ? 'justify-end' : 'justify-start'}">
+          <div class="max-w-[78%] px-3 py-2 rounded-2xl text-xs ${m.from === 'me' ? 'kin-gradient-bg text-white rounded-br-sm' : 'bg-white text-kin-navy border border-slate-200 rounded-bl-sm'}">
+            ${m.text}
+          </div>
+        </div>
+      `).join('');
+      wrap.scrollTop = wrap.scrollHeight;
+    }
+
+    function sendDmMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('dm-input');
+      const text = input.value.trim();
+      if (!text || !activeDmId) return;
+      const c = dmConversations.find(x => x.id === activeDmId);
+      c.messages.push({ from: 'me', text });
+      c.lastMsg = text;
+      c.time = 'Now';
+      input.value = '';
+      renderDmBubbles();
+    }
+
+    // =========================================================
+    // CREATE POST & MANDATORY SELFIE GATE
+    // =========================================================
+    function pickGallery(btn, imgUrl, caption) {
+      document.querySelectorAll('.gallery-thumb').forEach(el => {
+        el.classList.remove('border-kin-purple');
+        el.classList.add('border-transparent');
+      });
+      btn.classList.add('border-kin-purple');
+      btn.classList.remove('border-transparent');
+      document.getElementById('create-preview-img').src = imgUrl;
+      document.getElementById('create-caption').value = caption;
+    }
+
+    function openSelfieGate() {
+      document.getElementById('selfie-success-overlay').classList.add('hidden');
+      document.getElementById('selfie-scan-line').classList.add('hidden');
+      document.getElementById('selfie-scan-btn').disabled = false;
+      document.getElementById('selfie-scan-btn').textContent = 'Start Live Face Scan';
+      document.getElementById('selfie-status-title').textContent = "Confirm you're the real person";
+      document.getElementById('selfie-gate-modal').classList.remove('hidden');
+    }
+
+    function closeSelfieGate() {
+      document.getElementById('selfie-gate-modal').classList.add('hidden');
+    }
+
+    function runSelfieScan() {
+      const btn = document.getElementById('selfie-scan-btn');
+      btn.disabled = true;
+      btn.textContent = 'Scanning liveness...';
+      document.getElementById('selfie-scan-line').classList.remove('hidden');
+
+      setTimeout(() => {
+        document.getElementById('selfie-scan-line').classList.add('hidden');
+        document.getElementById('selfie-success-overlay').classList.remove('hidden');
+        document.getElementById('selfie-status-title').textContent = 'Verified! Publishing post...';
+
+        setTimeout(() => {
+          const img = document.getElementById('create-preview-img').src;
+          const cap = document.getElementById('create-caption').value.trim() || 'Shared a verified moment on Kin!';
+          feedPosts.unshift({
+            id: Date.now(),
+            category: 'media',
+            user: 'Amine Sahli',
+            handle: '@aminesahli',
+            avatar: 'https://placehold.co/100x100/1A1A2E/FFFFFF?text=Amine',
+            time: 'Just now',
+            caption: cap,
+            image: img,
+            likes: 1,
+            comments: 0,
+            liked: true,
+            group: null,
+          });
+          closeSelfieGate();
+          currentFeedFilter = 'all';
+          switchScreen('feed');
+          showToast('Face matched & post published! ✓');
+        }, 900);
+      }, 1400);
+    }
+
+    // =========================================================
+    // KYC / ONBOARDING (ADULT 18+ vs MINOR <18)
+    // =========================================================
+    function setKycMode(mode) {
+      currentKycMode = mode;
+      currentKycStep = 1;
+      document.getElementById('kyc-tab-adult').className = mode === 'adult'
+        ? 'py-2 rounded-xl text-xs font-bold bg-white text-kin-navy shadow-sm transition'
+        : 'py-2 rounded-xl text-xs font-bold text-slate-500 transition';
+      document.getElementById('kyc-tab-minor').className = mode === 'minor'
+        ? 'py-2 rounded-xl text-xs font-bold bg-white text-kin-navy shadow-sm transition'
+        : 'py-2 rounded-xl text-xs font-bold text-slate-500 transition';
+      renderKyc();
+    }
+
+    function renderKyc() {
+      const body = document.getElementById('kyc-body');
+      const progress = document.getElementById('kyc-progress');
+      const label = document.getElementById('kyc-step-label');
+      if (!body || !progress || !label) return;
+
+      progress.style.width = `${currentKycStep * 33.3}%`;
+      label.textContent = `Step ${currentKycStep} of 3`;
+
+      if (currentKycStep === 1) {
+        body.innerHTML = currentKycMode === 'adult' ? `
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
+            <div class="font-bold text-kin-navy mb-1">1. Upload Government ID</div>
+            <p class="text-[11px] text-slate-500 mb-2">National ID, Passport, or Driver's License.</p>
+            <button type="button" onclick="currentKycStep=2; renderKyc()" class="w-full py-2.5 rounded-xl kin-gradient-bg text-white font-bold text-xs">Simulate ID Upload &amp; Continue →</button>
+          </div>
+        ` : `
+          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs">
+            <div class="font-bold text-kin-navy mb-1">1. Parent / Guardian Link Required</div>
+            <p class="text-[11px] text-slate-600 mb-2">Users under 18 must link a verified parent account and upload the parent's Government ID.</p>
+            <input type="email" placeholder="parent@email.com" class="w-full rounded-xl border border-amber-200 bg-white px-3 py-2 text-xs mb-2" />
+            <button type="button" onclick="currentKycStep=2; renderKyc()" class="w-full py-2.5 rounded-xl kin-gradient-bg text-white font-bold text-xs">Send Parent Verification Invite →</button>
+          </div>
+        `;
+      } else if (currentKycStep === 2) {
+        body.innerHTML = `
+          <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-xs text-center">
+            <div class="text-3xl mb-1">🤳</div>
+            <div class="font-bold text-kin-navy mb-1">2. Live Liveness Selfie</div>
+            <p class="text-[11px] text-slate-600 mb-3">${currentKycMode === 'adult' ? 'Match your face to your uploaded Government ID.' : 'Parent & minor quick selfie check for safety.'}</p>
+            <button type="button" onclick="currentKycStep=3; renderKyc()" class="w-full py-2.5 rounded-xl kin-gradient-bg text-white font-bold text-xs">Complete Selfie Match →</button>
+          </div>
+        `;
+      } else {
+        body.innerHTML = `
+          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
+            <div class="text-3xl mb-1">✅</div>
+            <div class="text-sm font-extrabold text-emerald-700">Identity Verified!</div>
+            <p class="text-[11px] text-slate-600 mt-1 mb-3">Your ${currentKycMode === 'adult' ? 'Adult 18+' : 'Guardian-Linked Minor'} Kin account is ready.</p>
+            <button type="button" onclick="switchScreen('feed'); showToast('Welcome to Kin!')" class="w-full py-2.5 rounded-xl bg-kin-navy text-white text-xs font-bold">Enter Kin App</button>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================
+    // PROFILE & MODALS
+    // =========================================================
+    function renderProfileTab() {
+      const wrap = document.getElementById('profile-tab-content');
+      if (!wrap) return;
+      if (currentProfileTab === 'posts') {
+        wrap.innerHTML = `
+          <div class="grid grid-cols-3 gap-1.5">
+            <img src="https://placehold.co/200x200/3A7BD5/FFFFFF?text=Hike" alt="Hike" class="aspect-square rounded-xl object-cover" />
+            <img src="https://placehold.co/200x200/FF7A59/FFFFFF?text=Sunset" alt="Sunset" class="aspect-square rounded-xl object-cover" />
+            <img src="https://placehold.co/200x200/7B2CBF/FFFFFF?text=Live" alt="Live" class="aspect-square rounded-xl object-cover" />
+            <img src="https://placehold.co/200x200/00C2CB/FFFFFF?text=Coffee" alt="Coffee" class="aspect-square rounded-xl object-cover" />
+            <img src="https://placehold.co/200x200/D63384/FFFFFF?text=Art" alt="Art" class="aspect-square rounded-xl object-cover" />
+            <img src="https://placehold.co/200x200/1A1A2E/FFFFFF?text=Studio" alt="Studio" class="aspect-square rounded-xl object-cover" />
+          </div>
+        `;
+      } else if (currentProfileTab === 'listings') {
+        wrap.innerHTML = `
+          <div class="grid grid-cols-2 gap-2.5">
+            ${marketItems.slice(0, 2).map(i => `
+              <button type="button" onclick="switchScreen('market'); openEscrowModal(${i.id})" class="rounded-2xl overflow-hidden border border-slate-200 text-left bg-white">
+                <img src="${i.img}" alt="${i.title}" class="w-full h-24 object-cover" />
+                <div class="p-2">
+                  <div class="text-[11px] font-bold text-kin-navy truncate">${i.title}</div>
+                  <div class="text-xs font-extrabold text-kin-purple">$${i.price}</div>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        wrap.innerHTML = `
+          <div class="text-center py-8 text-xs text-slate-400">
+            <div class="text-2xl mb-1">🔖</div>
+            Saved &amp; tagged verified posts appear here.
+          </div>
+        `;
+      }
+    }
+
+    function openNotifications() { document.getElementById('notif-modal').classList.remove('hidden'); }
+    function closeNotifications() { document.getElementById('notif-modal').classList.add('hidden'); }
+    function openEditProfileModal() { document.getElementById('edit-profile-modal').classList.remove('hidden'); }
+    function closeEditProfileModal() { document.getElementById('edit-profile-modal').classList.add('hidden'); }
+    function saveProfileEdits() {
+      document.getElementById('profile-name').textContent = document.getElementById('edit-name-input').value.trim() || 'Amine Sahli';
+      document.getElementById('profile-bio').textContent = document.getElementById('edit-bio-input').value.trim();
+      closeEditProfileModal();
+      showToast('Profile updated!');
+    }
+    function openSettingsDrawer() { document.getElementById('settings-modal').classList.remove('hidden'); }
+    function closeSettingsDrawer() { document.getElementById('settings-modal').classList.add('hidden'); }
+
+    // =========================================================
+    // INITIALIZE EVENT LISTENERS ON DOMContentLoaded
+    // =========================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      // Desktop side nav & bottom nav buttons
+      document.querySelectorAll('.side-nav-btn, .bottom-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchScreen(btn.dataset.target));
+      });
+
+      // Feed filter pills
+      document.querySelectorAll('.feed-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          currentFeedFilter = pill.dataset.filter;
+          document.querySelectorAll('.feed-pill').forEach(p => {
+            const active = p.dataset.filter === currentFeedFilter;
+            p.className = active
+              ? 'feed-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-kin-navy text-white shadow-sm transition shrink-0'
+              : 'feed-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition shrink-0';
+          });
+          renderFeed();
+        });
+      });
+
+      // Market category chips
+      document.querySelectorAll('.market-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          currentMarketCat = chip.dataset.cat;
+          document.querySelectorAll('.market-chip').forEach(c => {
+            const active = c.dataset.cat === currentMarketCat;
+            c.className = active
+              ? 'market-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-kin-navy text-white shrink-0'
+              : 'market-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 shrink-0';
+          });
+          renderMarket();
+        });
+      });
+
+      // Profile tabs
+      document.querySelectorAll('.profile-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          currentProfileTab = tab.dataset.ptab;
+          document.querySelectorAll('.profile-tab').forEach(t => {
+            const active = t.dataset.ptab === currentProfileTab;
+            t.className = active
+              ? 'profile-tab flex-1 py-2 text-xs font-bold text-kin-navy border-b-2 border-kin-purple'
+              : 'profile-tab flex-1 py-2 text-xs font-semibold text-slate-400 border-b-2 border-transparent';
+          });
+          renderProfileTab();
+        });
+      });
+
+      // Initial render
+      renderFeed();
+      renderMarket();
+      renderKyc();
+      renderDmInbox();
+      renderProfileTab();
+      updateUnreadBadge();
+
+      // Initialize Lucide icons if available
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>

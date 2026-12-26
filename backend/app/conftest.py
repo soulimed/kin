@@ -16,6 +16,7 @@ from database import get_db
 from main import app
 from models import Base
 from profiles.router import _rate_limit_store as profile_rate_limit_store
+from relationships.router import _rate_limit_store as relationships_rate_limit_store
 
 TEST_DB_URL = "sqlite+aiosqlite://"
 
@@ -34,6 +35,7 @@ test_session_factory = async_sessionmaker(
 async def _reset_db():
     auth_rate_limit_store.clear()
     profile_rate_limit_store.clear()
+    relationships_rate_limit_store.clear()
     async with test_engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
     yield

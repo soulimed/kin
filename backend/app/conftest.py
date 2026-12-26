@@ -11,10 +11,11 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
 
-from auth.router import _rate_limit_store
+from auth.router import _rate_limit_store as auth_rate_limit_store
 from database import get_db
 from main import app
 from models import Base
+from profiles.router import _rate_limit_store as profile_rate_limit_store
 
 TEST_DB_URL = "sqlite+aiosqlite://"
 
@@ -31,7 +32,8 @@ test_session_factory = async_sessionmaker(
 
 @pytest.fixture(autouse=True)
 async def _reset_db():
-    _rate_limit_store.clear()
+    auth_rate_limit_store.clear()
+    profile_rate_limit_store.clear()
     async with test_engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
     yield

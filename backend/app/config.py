@@ -16,6 +16,8 @@ class Settings(BaseSettings):
 
     jwt_secret: str = ""
     jwt_algorithm: str = "HS256"
+    jwt_issuer: str = "kin-api"
+    jwt_audience: str = "kin-app"
     access_token_expire_minutes: int = 30
     refresh_token_expire_days: int = 30
 

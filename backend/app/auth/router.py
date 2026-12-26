@@ -1,7 +1,26 @@
-"""Auth API endpoints."""
+"""Auth API endpoints.
+
+Rate limiting
+-------------
+The in-process rate limiter is for **development and single-worker deployments
+only**.  It is per-process and non-persistent — a restart or multi-worker
+deployment resets all counters.  Before deploying to production, replace it
+with a Redis-backed solution (e.g. `slowapi` with Redis, or a Redis
+INCR/EXPIRE pattern).  ``BACKEND_REDIS_URL`` is already in the config for
+this purpose.
+
+Trusted proxies
+---------------
+``_client_ip`` reads ``X-Forwarded-For`` **only when the request arrives from
+a loopback address** (127.x or ::1).  In production behind a reverse proxy
+(nginx, ALB, etc.), configure the proxy to set ``X-Forwarded-For`` and ensure
+the FastAPI process receives connections only from the proxy.  Trusting
+``X-Forwarded-For`` from arbitrary clients allows rate-limit bypass via header
+spoofing.
+"""
 
 import uuid
-from collections import defaultdict
+from collections import OrderedDict
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, Request
@@ -36,29 +55,50 @@ from models import User
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
-_rate_limit_store: dict[str, list[float]] = defaultdict(list)
+# --- Development-only in-process rate limiter --------------------------------
+# Bounded LRU: evicts the oldest key when the store exceeds MAX_KEYS to
+# prevent unbounded memory growth under sustained attack.
+
+_MAX_RATE_LIMIT_KEYS = 10_000
+
+_rate_limit_store: OrderedDict[str, list[float]] = OrderedDict()
 RATE_LIMIT_WINDOW = 300  # 5 minutes
 RATE_LIMIT_MAX = 10
 
+_LOOPBACK_PREFIXES = ("127.", "::1")
 
-def _check_rate_limit(key: str) -> None:
+
+def _check_rate_limit(key: str, *, max_requests: int = RATE_LIMIT_MAX) -> None:
     now = datetime.now(UTC).timestamp()
     window_start = now - RATE_LIMIT_WINDOW
-    _rate_limit_store[key] = [ts for ts in _rate_limit_store[key] if ts > window_start]
-    if len(_rate_limit_store[key]) >= RATE_LIMIT_MAX:
+
+    timestamps = _rate_limit_store.get(key, [])
+    timestamps = [ts for ts in timestamps if ts > window_start]
+
+    if len(timestamps) >= max_requests:
+        _rate_limit_store[key] = timestamps
         raise ApiError(
             status_code=429,
             code="RATE_LIMITED",
             message="Too many requests. Please try again later.",
         )
-    _rate_limit_store[key].append(now)
+
+    timestamps.append(now)
+    _rate_limit_store[key] = timestamps
+    _rate_limit_store.move_to_end(key)
+
+    while len(_rate_limit_store) > _MAX_RATE_LIMIT_KEYS:
+        _rate_limit_store.popitem(last=False)
 
 
 def _client_ip(request: Request) -> str:
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    return request.client.host if request.client else "unknown"
+    """Extract client IP, trusting X-Forwarded-For only from loopback."""
+    client_host = request.client.host if request.client else "unknown"
+    if client_host.startswith(_LOOPBACK_PREFIXES):
+        forwarded = request.headers.get("x-forwarded-for")
+        if forwarded:
+            return forwarded.split(",")[0].strip()
+    return client_host
 
 
 @router.post("/register", response_model=UserResponse, status_code=201)
@@ -99,8 +139,10 @@ async def login(
 @router.post("/refresh", response_model=TokenResponse)
 async def refresh(
     body: RefreshRequest,
+    request: Request,
     db: AsyncSession = Depends(get_db),
 ) -> TokenResponse:
+    _check_rate_limit(f"refresh:{_client_ip(request)}", max_requests=20)
     access_token, refresh_token = await refresh_session(
         db, refresh_token=body.refresh_token
     )
@@ -132,8 +174,10 @@ async def logout(
 @router.get("/verify-email", response_model=MessageResponse)
 async def verify_email_endpoint(
     token: str,
+    request: Request,
     db: AsyncSession = Depends(get_db),
 ) -> MessageResponse:
+    _check_rate_limit(f"verify:{_client_ip(request)}", max_requests=5)
     await verify_email(db, token=token)
     return MessageResponse(message="Email verified successfully")
 
@@ -165,8 +209,10 @@ async def request_reset(
 @router.post("/reset-password", response_model=MessageResponse)
 async def reset_password(
     body: PasswordResetCompleteSchema,
+    request: Request,
     db: AsyncSession = Depends(get_db),
 ) -> MessageResponse:
+    _check_rate_limit(f"reset-complete:{_client_ip(request)}", max_requests=5)
     await complete_password_reset(db, token=body.token, new_password=body.new_password)
     return MessageResponse(message="Password reset successfully")
 

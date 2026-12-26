@@ -9,7 +9,6 @@ from collections.abc import Sequence
 
 import sqlalchemy as sa
 from alembic import op
-from sqlalchemy.dialects import postgresql
 
 revision: str = "001"
 down_revision: str | None = None
@@ -20,14 +19,14 @@ depends_on: str | Sequence[str] | None = None
 def upgrade() -> None:
     op.create_table(
         "users",
-        sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
+        sa.Column("id", sa.Uuid(), primary_key=True),
         sa.Column("email", sa.String(320), unique=True, nullable=False, index=True),
         sa.Column("password_hash", sa.Text(), nullable=False),
         sa.Column("display_name", sa.String(100), nullable=False),
         sa.Column("username", sa.String(30), unique=True, nullable=False, index=True),
-        sa.Column("is_email_verified", sa.Boolean(), default=False),
-        sa.Column("is_active", sa.Boolean(), default=True),
-        sa.Column("is_adult_attested", sa.Boolean(), default=False),
+        sa.Column("is_email_verified", sa.Boolean(), server_default=sa.false()),
+        sa.Column("is_active", sa.Boolean(), server_default=sa.true()),
+        sa.Column("is_adult_attested", sa.Boolean(), server_default=sa.false()),
         sa.Column(
             "created_at",
             sa.DateTime(timezone=True),
@@ -42,10 +41,16 @@ def upgrade() -> None:
 
     op.create_table(
         "email_verification_tokens",
-        sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
-        sa.Column("user_id", postgresql.UUID(as_uuid=True), nullable=False, index=True),
+        sa.Column("id", sa.Uuid(), primary_key=True),
+        sa.Column(
+            "user_id",
+            sa.Uuid(),
+            sa.ForeignKey("users.id", ondelete="CASCADE"),
+            nullable=False,
+            index=True,
+        ),
         sa.Column("token_hash", sa.String(128), unique=True, nullable=False),
-        sa.Column("is_used", sa.Boolean(), default=False),
+        sa.Column("is_used", sa.Boolean(), server_default=sa.false()),
         sa.Column("expires_at", sa.DateTime(timezone=True), nullable=False),
         sa.Column(
             "created_at",
@@ -56,10 +61,16 @@ def upgrade() -> None:
 
     op.create_table(
         "password_reset_tokens",
-        sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
-        sa.Column("user_id", postgresql.UUID(as_uuid=True), nullable=False, index=True),
+        sa.Column("id", sa.Uuid(), primary_key=True),
+        sa.Column(
+            "user_id",
+            sa.Uuid(),
+            sa.ForeignKey("users.id", ondelete="CASCADE"),
+            nullable=False,
+            index=True,
+        ),
         sa.Column("token_hash", sa.String(128), unique=True, nullable=False),
-        sa.Column("is_used", sa.Boolean(), default=False),
+        sa.Column("is_used", sa.Boolean(), server_default=sa.false()),
         sa.Column("expires_at", sa.DateTime(timezone=True), nullable=False),
         sa.Column(
             "created_at",
@@ -70,10 +81,16 @@ def upgrade() -> None:
 
     op.create_table(
         "sessions",
-        sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),
-        sa.Column("user_id", postgresql.UUID(as_uuid=True), nullable=False, index=True),
+        sa.Column("id", sa.Uuid(), primary_key=True),
+        sa.Column(
+            "user_id",
+            sa.Uuid(),
+            sa.ForeignKey("users.id", ondelete="CASCADE"),
+            nullable=False,
+            index=True,
+        ),
         sa.Column("refresh_token_hash", sa.String(128), unique=True, nullable=False),
-        sa.Column("is_revoked", sa.Boolean(), default=False),
+        sa.Column("is_revoked", sa.Boolean(), server_default=sa.false()),
         sa.Column("expires_at", sa.DateTime(timezone=True), nullable=False),
         sa.Column(
             "created_at",

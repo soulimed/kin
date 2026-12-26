@@ -342,3 +342,113 @@ async def test_feed_shows_followed_users(client: AsyncClient):
     assert "Their post" in post_contents, (
         f"Feed has: {post_contents}, total={feed_data['total']}"
     )
+
+
+@pytest.mark.asyncio
+async def test_private_post_hidden_from_non_followers(client: AsyncClient):
+    """M26 tight coupling: private-author posts are not readable by strangers."""
+    t_author, u_author = await _register_and_login(
+        client, "priv_author@t.com", "privauthor", "Priv Author"
+    )
+    t_stranger, _ = await _register_and_login(
+        client, "stranger@t.com", "strangerx", "Stranger"
+    )
+
+    # Default is_private=True
+    create = await client.post(
+        f"{BASE}/posts",
+        json={"content": "Secret private post"},
+        headers=_auth(t_author),
+    )
+    assert create.status_code == 201
+    post_id = create.json()["id"]
+
+    get_resp = await client.get(f"{BASE}/posts/{post_id}", headers=_auth(t_stranger))
+    assert get_resp.status_code == 404
+
+    like_resp = await client.post(
+        f"{BASE}/posts/{post_id}/like", headers=_auth(t_stranger)
+    )
+    assert like_resp.status_code == 404
+
+    comment_resp = await client.post(
+        f"{BASE}/posts/{post_id}/comments",
+        json={"content": "peek"},
+        headers=_auth(t_stranger),
+    )
+    assert comment_resp.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_private_post_visible_to_follower(client: AsyncClient):
+    t_author, u_author = await _register_and_login(
+        client, "priv_a2@t.com", "priva2", "Priv A2"
+    )
+    t_follower, _ = await _register_and_login(
+        client, "follower2@t.com", "follower2", "Follower2"
+    )
+
+    # Author accepts follow request
+    req = await client.post(
+        f"{BASE}/relationships/users/{u_author['id']}/follow",
+        headers=_auth(t_follower),
+    )
+    assert req.status_code == 201
+    assert req.json()["status"] == "requested"
+
+    incoming = await client.get(
+        f"{BASE}/relationships/follow-requests/incoming",
+        headers=_auth(t_author),
+    )
+    assert incoming.status_code == 200
+    request_id = incoming.json()[0]["id"]
+    accept = await client.post(
+        f"{BASE}/relationships/follow-requests/{request_id}/accept",
+        headers=_auth(t_author),
+    )
+    assert accept.status_code == 204
+
+    create = await client.post(
+        f"{BASE}/posts",
+        json={"content": "For followers only"},
+        headers=_auth(t_author),
+    )
+    post_id = create.json()["id"]
+
+    get_resp = await client.get(f"{BASE}/posts/{post_id}", headers=_auth(t_follower))
+    assert get_resp.status_code == 200
+    assert get_resp.json()["content"] == "For followers only"
+
+
+@pytest.mark.asyncio
+async def test_blocked_user_cannot_read_post(client: AsyncClient):
+    t1, u1 = await _register_and_login(client, "blocka@t.com", "blocka", "Block A")
+    t2, u2 = await _register_and_login(client, "blockb@t.com", "blockb", "Block B")
+
+    # Make A public and B follows A, then A posts, then A blocks B
+    await client.patch(
+        f"{BASE}/relationships/settings/privacy",
+        json={"is_private": False},
+        headers=_auth(t1),
+    )
+    follow = await client.post(
+        f"{BASE}/relationships/users/{u1['id']}/follow",
+        headers=_auth(t2),
+    )
+    assert follow.json().get("status") == "following"
+
+    create = await client.post(
+        f"{BASE}/posts",
+        json={"content": "Before block"},
+        headers=_auth(t1),
+    )
+    post_id = create.json()["id"]
+
+    assert (await client.get(f"{BASE}/posts/{post_id}", headers=_auth(t2))).status_code == 200
+
+    await client.post(
+        f"{BASE}/relationships/users/{u2['id']}/block",
+        headers=_auth(t1),
+    )
+
+    assert (await client.get(f"{BASE}/posts/{post_id}", headers=_auth(t2))).status_code == 404

@@ -43,6 +43,16 @@ def _post_to_response(post, is_liked: bool = False) -> PostResponse:
     )
 
 
+
+async def _require_post_access(db, viewer_id, post_id):
+    post = await service.get_post(db, post_id)
+    if not post:
+        raise ApiError(status_code=404, code="POST_NOT_FOUND", message="Post not found")
+    if not await service.can_viewer_access_post(db, viewer_id=viewer_id, post=post):
+        raise ApiError(status_code=404, code="POST_NOT_FOUND", message="Post not found")
+    return post
+
+
 @router.post("", response_model=PostResponse, status_code=201)
 async def create_post(
     body: PostCreate,
@@ -120,9 +130,7 @@ async def get_post(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> PostResponse:
-    post = await service.get_post(db, post_id)
-    if not post:
-        raise ApiError(status_code=404, code="POST_NOT_FOUND", message="Post not found")
+    post = await _require_post_access(db, user.id, post_id)
 
     liked_set = await service.is_liked_by(db, user.id, [post.id])
     author = await service.get_user(db, post.author_id)
@@ -166,9 +174,7 @@ async def toggle_like(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
-    post = await service.get_post(db, post_id)
-    if not post:
-        raise ApiError(status_code=404, code="POST_NOT_FOUND", message="Post not found")
+    await _require_post_access(db, user.id, post_id)
 
     is_liked = await service.toggle_like(db, user.id, post_id)
     await db.commit()
@@ -182,9 +188,7 @@ async def create_comment(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> CommentResponse:
-    post = await service.get_post(db, post_id)
-    if not post:
-        raise ApiError(status_code=404, code="POST_NOT_FOUND", message="Post not found")
+    await _require_post_access(db, user.id, post_id)
 
     comment = await service.create_comment(
         db, post_id, user.id, body.content, body.parent_id
@@ -212,9 +216,7 @@ async def get_comments(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> CommentListResponse:
-    post = await service.get_post(db, post_id)
-    if not post:
-        raise ApiError(status_code=404, code="POST_NOT_FOUND", message="Post not found")
+    await _require_post_access(db, user.id, post_id)
 
     comments, total = await service.get_comments(db, post_id, limit, offset)
 

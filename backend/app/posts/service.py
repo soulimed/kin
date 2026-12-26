@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import and_, delete, func, select
+from sqlalchemy import and_, delete, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from models import Block, Comment, Follow, Post, PostLike, User
@@ -28,10 +28,55 @@ async def get_post(db: AsyncSession, post_id: uuid.UUID) -> Post | None:
     return result.scalar_one_or_none()
 
 
+
+async def can_viewer_access_post(
+    db: AsyncSession, *, viewer_id: uuid.UUID, post: Post
+) -> bool:
+    """Enforce M26 tight coupling + block rules for post reads/interactions.
+
+    Own posts: always allowed.
+    Blocked either direction: denied.
+    Public author: allowed.
+    Private author: allowed only for accepted followers.
+    """
+    if post.author_id == viewer_id:
+        return True
+
+    blocked = await db.execute(
+        select(Block.id).where(
+            or_(
+                and_(Block.blocker_id == viewer_id, Block.blocked_id == post.author_id),
+                and_(Block.blocker_id == post.author_id, Block.blocked_id == viewer_id),
+            )
+        )
+    )
+    if blocked.scalar_one_or_none() is not None:
+        return False
+
+    author_result = await db.execute(select(User).where(User.id == post.author_id))
+    author = author_result.scalar_one_or_none()
+    if author is None or not author.is_active:
+        return False
+
+    if not author.is_private:
+        return True
+
+    following = await db.execute(
+        select(Follow.id).where(
+            Follow.follower_id == viewer_id, Follow.followed_id == post.author_id
+        )
+    )
+    return following.scalar_one_or_none() is not None
+
+
 async def delete_post(db: AsyncSession, post_id: uuid.UUID, user_id: uuid.UUID) -> bool:
     result = await db.execute(
         select(Post).where(
-            and_(Post.id == post_id, Post.author_id == user_id, not Post.is_deleted)
+            and_(
+                Post.id == post_id,
+                Post.author_id == user_id,
+                Post.is_deleted == False,  # noqa: E712
+            )
         )
     )
     post = result.scalar_one_or_none()

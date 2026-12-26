@@ -106,6 +106,17 @@ async def send_message(
     if not membership.scalar_one_or_none():
         raise PermissionError("Not a member of this conversation")
 
+    # Re-check blocks against other members (blocks may be created after conversation).
+    others = await db.execute(
+        select(ConversationMember.user_id).where(
+            ConversationMember.conversation_id == conversation_id,
+            ConversationMember.user_id != sender_id,
+        )
+    )
+    for (other_id,) in others.all():
+        if await _is_blocked(db, sender_id, other_id):
+            raise PermissionError("Cannot message this user")
+
     message = Message(
         id=uuid.uuid4(),
         conversation_id=conversation_id,

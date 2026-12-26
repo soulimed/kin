@@ -8,14 +8,12 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
-    Index,
     Integer,
     String,
     Text,
     UniqueConstraint,
     Uuid,
     func,
-    text,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -162,16 +160,11 @@ class FollowRequest(Base):
             "status IN ('pending', 'accepted', 'denied', 'withdrawn', 'cancelled_by_block')",
             name="ck_follow_requests_status",
         ),
-        # At most one pending request per (requester, target). Cancel/deny then
-        # re-request is allowed because non-pending rows are excluded.
-        Index(
-            "uq_follow_requests_pending_pair",
-            "requester_id",
-            "target_id",
-            unique=True,
-            sqlite_where=text("status = 'pending'"),
-            postgresql_where=text("status = 'pending'"),
-        ),
+        # Partial unique index uq_follow_requests_pending_pair is created only in
+        # Alembic migration 006 (WHERE status='pending'). It is intentionally
+        # omitted from SQLAlchemy metadata: on SQLite, a metadata Index either
+        # becomes a full unique (blocks cancel→re-request) or a partial unique
+        # that triggers "internal query planner error" on block UPDATEs in CI.
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)

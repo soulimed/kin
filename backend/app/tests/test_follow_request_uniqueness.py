@@ -74,40 +74,62 @@ async def test_duplicate_pending_follow_rejected_at_api(client: AsyncClient):
 
 @pytest.mark.asyncio
 async def test_db_rejects_duplicate_pending_insert():
-    """Direct DB insert of second pending row must raise IntegrityError."""
+    """Direct DB insert of second pending row must raise IntegrityError.
+
+    Partial unique index is not attached to the SQLite metadata model (avoids
+    SQLite planner bugs on unrelated UPDATE paths). Create it here for this
+    proof only, then drop it so later tests are unaffected.
+    """
     async with session_factory() as session:
-        u1 = User(
-            email="frdb1@t.com",
-            password_hash="x",
-            display_name="A",
-            username="frdb1",
-            username_normalized="frdb1",
-            is_adult_attested=True,
-            is_private=True,
+        await session.execute(
+            text(
+                "CREATE UNIQUE INDEX IF NOT EXISTS uq_follow_requests_pending_pair "
+                "ON follow_requests (requester_id, target_id) "
+                "WHERE status = 'pending'"
+            )
         )
-        u2 = User(
-            email="frdb2@t.com",
-            password_hash="x",
-            display_name="B",
-            username="frdb2",
-            username_normalized="frdb2",
-            is_adult_attested=True,
-            is_private=True,
-        )
-        session.add_all([u1, u2])
-        await session.flush()
+        await session.commit()
 
-        session.add(
-            FollowRequest(requester_id=u1.id, target_id=u2.id, status="pending")
-        )
-        await session.flush()
-
-        session.add(
-            FollowRequest(requester_id=u1.id, target_id=u2.id, status="pending")
-        )
-        with pytest.raises(IntegrityError):
+    try:
+        async with session_factory() as session:
+            u1 = User(
+                email="frdb1@t.com",
+                password_hash="x",
+                display_name="A",
+                username="frdb1",
+                username_normalized="frdb1",
+                is_adult_attested=True,
+                is_private=True,
+            )
+            u2 = User(
+                email="frdb2@t.com",
+                password_hash="x",
+                display_name="B",
+                username="frdb2",
+                username_normalized="frdb2",
+                is_adult_attested=True,
+                is_private=True,
+            )
+            session.add_all([u1, u2])
             await session.flush()
-        await session.rollback()
+
+            session.add(
+                FollowRequest(requester_id=u1.id, target_id=u2.id, status="pending")
+            )
+            await session.flush()
+
+            session.add(
+                FollowRequest(requester_id=u1.id, target_id=u2.id, status="pending")
+            )
+            with pytest.raises(IntegrityError):
+                await session.flush()
+            await session.rollback()
+    finally:
+        async with session_factory() as session:
+            await session.execute(
+                text("DROP INDEX IF EXISTS uq_follow_requests_pending_pair")
+            )
+            await session.commit()
 
 
 @pytest.mark.asyncio

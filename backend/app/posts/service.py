@@ -31,9 +31,7 @@ async def get_post(db: AsyncSession, post_id: uuid.UUID) -> Post | None:
 async def delete_post(db: AsyncSession, post_id: uuid.UUID, user_id: uuid.UUID) -> bool:
     result = await db.execute(
         select(Post).where(
-            and_(
-                Post.id == post_id, Post.author_id == user_id, Post.is_deleted == False
-            )  # noqa: E712
+            and_(Post.id == post_id, Post.author_id == user_id, not Post.is_deleted)
         )
     )
     post = result.scalar_one_or_none()

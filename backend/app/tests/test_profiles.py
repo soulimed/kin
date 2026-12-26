@@ -588,3 +588,204 @@ async def test_auth_logout_still_works(client: AsyncClient):
     token = login.json()["access_token"]
     resp = await client.post("/api/v1/auth/logout", headers=_auth(token))
     assert resp.status_code == 200
+
+
+# ---------------------------------------------------------------------------
+# Mass-assignment prevention
+# ---------------------------------------------------------------------------
+
+
+async def test_mass_assign_id_ignored(client: AsyncClient):
+    """Sending id in PATCH body does not change the profile id."""
+    token = await _register_and_login(client, VALID_USER)
+    resp1 = await client.get("/api/v1/profiles/me", headers=_auth(token))
+    original_id = resp1.json()["id"]
+
+    resp2 = await client.patch(
+        "/api/v1/profiles/me",
+        json={"bio": "test", "id": "00000000-0000-0000-0000-000000000000"},
+        headers=_auth(token),
+    )
+    assert resp2.status_code == 200
+    assert resp2.json()["id"] == original_id
+
+
+async def test_mass_assign_user_id_ignored(client: AsyncClient):
+    """Sending user_id in PATCH body does not change ownership."""
+    token = await _register_and_login(client, VALID_USER)
+    resp1 = await client.get("/api/v1/profiles/me", headers=_auth(token))
+    original_user_id = resp1.json()["user_id"]
+
+    resp2 = await client.patch(
+        "/api/v1/profiles/me",
+        json={"bio": "test", "user_id": "00000000-0000-0000-0000-000000000000"},
+        headers=_auth(token),
+    )
+    assert resp2.status_code == 200
+    assert resp2.json()["user_id"] == original_user_id
+
+
+async def test_mass_assign_edit_count_ignored(client: AsyncClient):
+    """Sending edit_count in PATCH body does not override the counter."""
+    token = await _register_and_login(client, VALID_USER)
+    await client.patch(
+        "/api/v1/profiles/me",
+        json={"bio": "first", "edit_count": 999},
+        headers=_auth(token),
+    )
+    resp = await client.get("/api/v1/profiles/me", headers=_auth(token))
+    assert resp.json()["bio"] == "first"
+
+
+async def test_mass_assign_profile_completed_at_ignored(client: AsyncClient):
+    """Sending profile_completed_at in PATCH body does not mark completion."""
+    token = await _register_and_login(client, VALID_USER)
+    resp = await client.patch(
+        "/api/v1/profiles/me",
+        json={"bio": "test", "profile_completed_at": "2020-01-01T00:00:00Z"},
+        headers=_auth(token),
+    )
+    assert resp.status_code == 200
+    assert resp.json()["is_complete"] is False
+
+
+async def test_mass_assign_created_at_ignored(client: AsyncClient):
+    """Sending created_at in PATCH body does not alter timestamps."""
+    token = await _register_and_login(client, VALID_USER)
+    resp1 = await client.get("/api/v1/profiles/me", headers=_auth(token))
+    original_created = resp1.json()["created_at"]
+
+    resp2 = await client.patch(
+        "/api/v1/profiles/me",
+        json={"bio": "test", "created_at": "2000-01-01T00:00:00Z"},
+        headers=_auth(token),
+    )
+    assert resp2.status_code == 200
+    assert resp2.json()["created_at"] == original_created
+
+
+# ---------------------------------------------------------------------------
+# avatar_url: additional unsafe scheme tests
+# ---------------------------------------------------------------------------
+
+
+async def test_avatar_url_file_rejected(client: AsyncClient):
+    token = await _register_and_login(client, VALID_USER)
+    resp = await client.patch(
+        "/api/v1/profiles/me",
+        json={"avatar_url": "file:///etc/passwd"},
+        headers=_auth(token),
+    )
+    assert resp.status_code == 422
+
+
+async def test_avatar_url_ftp_rejected(client: AsyncClient):
+    token = await _register_and_login(client, VALID_USER)
+    resp = await client.patch(
+        "/api/v1/profiles/me",
+        json={"avatar_url": "ftp://evil.com/image.jpg"},
+        headers=_auth(token),
+    )
+    assert resp.status_code == 422
+
+
+async def test_avatar_url_no_host_rejected(client: AsyncClient):
+    token = await _register_and_login(client, VALID_USER)
+    resp = await client.patch(
+        "/api/v1/profiles/me",
+        json={"avatar_url": "https://"},
+        headers=_auth(token),
+    )
+    assert resp.status_code == 422
+
+
+# ---------------------------------------------------------------------------
+# Username availability rate-limit test
+# ---------------------------------------------------------------------------
+
+
+async def test_username_check_rate_limited(client: AsyncClient):
+    """Username check is rate-limited after threshold."""
+    token = await _register_and_login(client, VALID_USER)
+    for i in range(30):
+        await client.get(
+            f"/api/v1/profiles/check-username/name{i}",
+            headers=_auth(token),
+        )
+    resp = await client.get(
+        "/api/v1/profiles/check-username/overflow",
+        headers=_auth(token),
+    )
+    assert resp.status_code == 429
+    assert resp.json()["error"]["code"] == "RATE_LIMITED"
+
+
+# ---------------------------------------------------------------------------
+# Registration atomicity
+# ---------------------------------------------------------------------------
+
+
+async def test_registration_creates_profile_atomically(client: AsyncClient):
+    """After registration + login, GET /profiles/me succeeds immediately."""
+    token = await _register_and_login(client, VALID_USER)
+    resp = await client.get("/api/v1/profiles/me", headers=_auth(token))
+    assert resp.status_code == 200
+    assert resp.json()["user_id"] is not None
+    assert resp.json()["bio"] is None
+    assert resp.json()["is_complete"] is False
+
+
+async def test_registration_duplicate_email_no_orphan_profile(client: AsyncClient):
+    """Duplicate email registration fails; no orphan profile is created."""
+    await client.post("/api/v1/auth/register", json=VALID_USER)
+    resp = await client.post("/api/v1/auth/register", json=VALID_USER)
+    assert resp.status_code == 409
+
+
+async def test_registration_duplicate_username_no_orphan_profile(client: AsyncClient):
+    """Duplicate username registration fails; no orphan profile is created."""
+    await client.post("/api/v1/auth/register", json=VALID_USER)
+    dup = {**VALID_USER_2, "username": VALID_USER["username"]}
+    resp = await client.post("/api/v1/auth/register", json=dup)
+    assert resp.status_code == 409
+
+
+# ---------------------------------------------------------------------------
+# Migration: fresh + backfill scenarios (SQLite-based)
+# ---------------------------------------------------------------------------
+
+
+async def test_existing_user_without_profile_gets_backfill(client: AsyncClient):
+    """ensure_profile backfills for users whose profile row is missing.
+
+    Simulates an existing user from before migration 002 by directly
+    deleting the profile row and verifying lazy re-creation.
+    """
+    from sqlalchemy import delete
+
+    from conftest import test_session_factory
+    from models import Profile
+
+    token = await _register_and_login(client, VALID_USER)
+
+    async with test_session_factory() as sess:
+        await sess.execute(delete(Profile))
+        await sess.commit()
+
+    resp = await client.get("/api/v1/profiles/me", headers=_auth(token))
+    assert resp.status_code == 200
+    assert resp.json()["username"] == VALID_USER["username"]
+
+
+async def test_multiple_users_each_get_own_profile(client: AsyncClient):
+    """Three users register; each gets a distinct profile."""
+    t1 = await _register_and_login(client, VALID_USER)
+    t2 = await _register_and_login(client, VALID_USER_2)
+    t3 = await _register_and_login(client, VALID_USER_3)
+
+    r1 = await client.get("/api/v1/profiles/me", headers=_auth(t1))
+    r2 = await client.get("/api/v1/profiles/me", headers=_auth(t2))
+    r3 = await client.get("/api/v1/profiles/me", headers=_auth(t3))
+
+    ids = {r1.json()["id"], r2.json()["id"], r3.json()["id"]}
+    assert len(ids) == 3

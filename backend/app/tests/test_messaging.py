@@ -453,3 +453,38 @@ async def test_unread_count_per_user(client: AsyncClient):
         f"{BASE}/messaging/conversations", headers=_auth(t2)
     )
     assert resp_receiver.json()["conversations"][0]["unread_count"] == 2
+
+
+@pytest.mark.asyncio
+async def test_send_message_denied_after_block(client: AsyncClient):
+    """Existing DM must refuse sends once a block is in place."""
+    t1, u1 = await _register_and_login(client, "msgblock1@t.com", "msgblock1")
+    t2, u2 = await _register_and_login(client, "msgblock2@t.com", "msgblock2")
+
+    create = await client.post(
+        f"{BASE}/messaging/conversations",
+        json={"participant_ids": [u2["id"]], "is_group": False},
+        headers=_auth(t1),
+    )
+    assert create.status_code == 201
+    convo_id = create.json()["id"]
+
+    ok = await client.post(
+        f"{BASE}/messaging/conversations/{convo_id}/messages",
+        json={"content": "hello before block"},
+        headers=_auth(t1),
+    )
+    assert ok.status_code == 201
+
+    block = await client.post(
+        f"{BASE}/relationships/users/{u2['id']}/block",
+        headers=_auth(t1),
+    )
+    assert block.status_code == 204
+
+    denied = await client.post(
+        f"{BASE}/messaging/conversations/{convo_id}/messages",
+        json={"content": "should fail"},
+        headers=_auth(t1),
+    )
+    assert denied.status_code == 403

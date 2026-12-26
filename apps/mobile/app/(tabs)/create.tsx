@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   TextInput,
@@ -9,13 +9,11 @@ import {
   Alert,
   Platform,
   Modal,
-  Animated,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { KinText, colors, spacing } from '@kin/design-system';
 import { useAuth } from '../../lib/auth-context';
-import { t } from '../../lib/i18n';
 
 function getApiBase(): string {
   if (Platform.OS === 'web' && typeof globalThis !== 'undefined') {
@@ -27,7 +25,14 @@ function getApiBase(): string {
 }
 const API_BASE = getApiBase();
 
-type GateStep = 'idle' | 'scanning' | 'matched' | 'error';
+interface VerificationStatus {
+  status: string;
+  provider_available: boolean;
+  biometric_available: boolean;
+  required_for_posts: boolean;
+  is_verified: boolean;
+  message: string;
+}
 
 export default function CreatePostScreen() {
   const { tokens } = useAuth();
@@ -35,46 +40,71 @@ export default function CreatePostScreen() {
   const [content, setContent] = useState('');
   const [loading, setLoading] = useState(false);
   const [showGate, setShowGate] = useState(false);
-  const [gateStep, setGateStep] = useState<GateStep>('idle');
-  const scanAnim = useRef(new Animated.Value(0)).current;
+  const [verification, setVerification] = useState<VerificationStatus | null>(null);
+  const [verLoading, setVerLoading] = useState(false);
+  const [bioResult, setBioResult] = useState<string | null>(null);
 
   const canPost = content.trim().length > 0 && !loading;
 
-  const runScanAnimation = useCallback(() => {
-    scanAnim.setValue(0);
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(scanAnim, { toValue: 1, duration: 1500, useNativeDriver: false }),
-        Animated.timing(scanAnim, { toValue: 0, duration: 1500, useNativeDriver: false }),
-      ]),
-      { iterations: 2 }
-    ).start();
-  }, [scanAnim]);
+  const loadVerification = useCallback(async () => {
+    if (!tokens?.access_token) {
+      setVerification(null);
+      return;
+    }
+    setVerLoading(true);
+    try {
+      const resp = await fetch(`${API_BASE}/verification/me`, {
+        headers: { Authorization: `Bearer ${tokens.access_token}` },
+      });
+      if (!resp.ok) throw new Error(`status ${resp.status}`);
+      setVerification(await resp.json());
+    } catch {
+      setVerification({
+        status: 'unavailable',
+        provider_available: false,
+        biometric_available: false,
+        required_for_posts: true,
+        is_verified: false,
+        message: 'Could not load verification status.',
+      });
+    } finally {
+      setVerLoading(false);
+    }
+  }, [tokens?.access_token]);
+
+  useEffect(() => { loadVerification(); }, [loadVerification]);
 
   function openSelfieGate() {
     if (!canPost) return;
+    setBioResult(null);
     setShowGate(true);
-    setGateStep('idle');
+    loadVerification();
   }
 
-  function runScan() {
-    setGateStep('scanning');
-    runScanAnimation();
-    setTimeout(() => {
-      setGateStep('matched');
-      setTimeout(() => {
-        setShowGate(false);
-        setGateStep('idle');
-        handlePublish();
-      }, 1200);
-    }, 3000);
+  async function attemptBiometric() {
+    if (!tokens?.access_token) return;
+    setBioResult(null);
+    try {
+      const resp = await fetch(`${API_BASE}/verification/biometric`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${tokens.access_token}` },
+      });
+      const data = await resp.json();
+      if (data.success) {
+        // Should never happen without a real provider.
+        setBioResult('Unexpected success flag — rechecking verification…');
+        await loadVerification();
+      } else {
+        setBioResult(data.message || 'Biometric scan unavailable.');
+      }
+    } catch {
+      setBioResult('Biometric request failed.');
+    }
   }
 
   async function handlePublish() {
     if (!tokens?.access_token) {
-      Alert.alert('Published (Demo)', 'Your post is now live. Sign in for real posting.');
-      setContent('');
-      router.replace('/(tabs)/home');
+      Alert.alert('Sign in required', 'Sign in to publish posts.');
       return;
     }
     setLoading(true);
@@ -89,22 +119,20 @@ export default function CreatePostScreen() {
       });
       if (!resp.ok) {
         const err = await resp.json().catch(() => ({}));
-        throw new Error(err.detail || err.message || `Error ${resp.status}`);
+        const code = err?.error?.code || '';
+        const msg = err?.error?.message || err.detail || err.message || `Error ${resp.status}`;
+        throw new Error(code ? `${code}: ${msg}` : msg);
       }
       setContent('');
-      Alert.alert('Published', 'Your post is now live with Selfie Matched ✓ badge.');
+      setShowGate(false);
+      Alert.alert('Published', 'Your post is live.');
       router.replace('/(tabs)/home');
     } catch (e: any) {
-      Alert.alert('Error', e?.message || 'Failed to publish');
+      Alert.alert('Cannot publish', e?.message || 'Failed to publish');
     } finally {
       setLoading(false);
     }
   }
-
-  const scanTop = scanAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['10%', '82%'],
-  });
 
   if (!tokens) {
     return (
@@ -121,9 +149,11 @@ export default function CreatePostScreen() {
     );
   }
 
+  const verified = verification?.is_verified === true;
+  const statusLabel = verification?.status ?? 'loading';
+
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()}>
           <KinText variant="bodyLarge" color={colors.neutral[400]}>✕</KinText>
@@ -142,10 +172,10 @@ export default function CreatePostScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* Gate Notice */}
       <View style={styles.gateNotice}>
         <KinText variant="caption" color={colors.kin.navy} style={styles.gateNoticeText}>
-          🔒 Mandatory Identity-Match Gate — You must pass a live face scan before publishing
+          Identity verification is required to publish. Backend enforces this —
+          client UI cannot grant a match.
         </KinText>
       </View>
 
@@ -164,84 +194,74 @@ export default function CreatePostScreen() {
         <KinText variant="caption" color={colors.neutral[400]} style={styles.charCount}>
           {content.length}/5000
         </KinText>
-
-        {/* Media buttons */}
-        <View style={styles.mediaRow}>
-          <TouchableOpacity style={styles.mediaBtn}>
-            <KinText variant="bodyMedium">📷</KinText>
-            <KinText variant="caption" color={colors.neutral[500]}>Photo</KinText>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.mediaBtn}>
-            <KinText variant="bodyMedium">🎥</KinText>
-            <KinText variant="caption" color={colors.neutral[500]}>Video</KinText>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.mediaBtn}>
-            <KinText variant="bodyMedium">📍</KinText>
-            <KinText variant="caption" color={colors.neutral[500]}>Location</KinText>
-          </TouchableOpacity>
-        </View>
       </ScrollView>
 
-      {/* Selfie Gate Modal */}
       <Modal visible={showGate} animationType="fade" transparent>
         <View style={styles.gateOverlay}>
           <View style={styles.gateContent}>
             <View style={styles.gateBadge}>
               <KinText variant="caption" color="#FFFFFF" style={styles.gateBadgeText}>
-                🔒 Identity-Match Camera Gate
+                Identity verification gate
               </KinText>
             </View>
 
-            {/* Face scanner area */}
-            <View style={styles.faceScanner}>
-              {gateStep === 'scanning' && (
-                <Animated.View
-                  style={[styles.scanLine, { top: scanTop }]}
-                />
-              )}
-              {gateStep === 'matched' ? (
-                <View style={styles.matchOverlay}>
-                  <View style={styles.matchCheck}>
-                    <KinText variant="headingLarge" color="#059669">✓</KinText>
+            {verLoading ? (
+              <ActivityIndicator color={colors.kin.teal} />
+            ) : (
+              <>
+                <KinText variant="labelLarge" color="#FFFFFF" style={styles.gateTitle}>
+                  Status: {statusLabel}
+                </KinText>
+                <KinText variant="caption" color="rgba(255,255,255,0.75)" style={styles.gateDesc}>
+                  {verification?.message
+                    || 'Verification status unknown.'}
+                </KinText>
+
+                {!verification?.biometric_available && (
+                  <View style={styles.unavailableCard}>
+                    <KinText variant="caption" color="#FEF3C7" style={{ textAlign: 'center', lineHeight: 16 }}>
+                      Biometric / liveness scan is unavailable — no approved
+                      biometric provider is configured. No match will be claimed.
+                    </KinText>
                   </View>
-                  <KinText variant="labelLarge" color="#FFFFFF" style={{ marginTop: 8 }}>
-                    Face Matched!
+                )}
+
+                <TouchableOpacity style={styles.scanBtn} onPress={attemptBiometric}>
+                  <KinText variant="labelLarge" color="#FFFFFF">
+                    Attempt biometric (honest)
                   </KinText>
-                  <KinText variant="caption" color="rgba(255,255,255,0.9)">
-                    99.4% confidence
+                </TouchableOpacity>
+
+                {bioResult && (
+                  <KinText variant="caption" color="#FCA5A5" style={{ textAlign: 'center', marginBottom: 12 }}>
+                    {bioResult}
                   </KinText>
-                </View>
-              ) : (
-                <KinText style={styles.faceIcon}>🧑</KinText>
-              )}
-            </View>
+                )}
 
-            <KinText variant="labelLarge" color="#FFFFFF" style={styles.gateTitle}>
-              {gateStep === 'scanning' ? 'Scanning...' :
-               gateStep === 'matched' ? 'Verified! Publishing...' :
-               'Confirm you\'re the real person'}
-            </KinText>
-            <KinText variant="caption" color="rgba(255,255,255,0.65)" style={styles.gateDesc}>
-              {gateStep === 'idle'
-                ? 'Checking liveness & matching your face to the photo you\'re posting and your Gov ID...'
-                : gateStep === 'scanning'
-                ? 'Analyzing liveness patterns...'
-                : 'Identity confirmed. Your post carries the Real badge.'}
-            </KinText>
-
-            {gateStep === 'idle' && (
-              <TouchableOpacity style={styles.scanBtn} onPress={runScan}>
-                <KinText variant="labelLarge" color="#FFFFFF">Start Live Face Scan</KinText>
-              </TouchableOpacity>
-            )}
-
-            {gateStep === 'scanning' && (
-              <ActivityIndicator size="small" color={colors.kin.teal} style={{ marginTop: 12 }} />
+                {verified ? (
+                  <TouchableOpacity
+                    style={styles.scanBtn}
+                    onPress={handlePublish}
+                    disabled={loading}
+                  >
+                    <KinText variant="labelLarge" color="#FFFFFF">
+                      Publish (verified)
+                    </KinText>
+                  </TouchableOpacity>
+                ) : (
+                  <View style={styles.unavailableCard}>
+                    <KinText variant="caption" color="#FECACA" style={{ textAlign: 'center' }}>
+                      Cannot publish — verification is not approved
+                      ({statusLabel}).
+                    </KinText>
+                  </View>
+                )}
+              </>
             )}
 
             <TouchableOpacity
               style={styles.cancelGate}
-              onPress={() => { setShowGate(false); setGateStep('idle'); }}
+              onPress={() => setShowGate(false)}
             >
               <KinText variant="caption" color="rgba(255,255,255,0.5)">Cancel</KinText>
             </TouchableOpacity>
@@ -289,25 +309,6 @@ const styles = StyleSheet.create({
     lineHeight: 24,
   },
   charCount: { textAlign: 'right', marginTop: spacing.sm },
-  mediaRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginTop: 20,
-    paddingTop: 16,
-    borderTopWidth: 1,
-    borderTopColor: colors.neutral[100],
-  },
-  mediaBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: colors.neutral[50],
-    borderWidth: 1,
-    borderColor: colors.neutral[200],
-  },
   authPrompt: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 32 },
   signInBtn: {
     marginTop: 16,
@@ -338,46 +339,17 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   gateBadgeText: { fontSize: 10, fontWeight: '700' },
-  faceScanner: {
-    width: 180,
-    height: 220,
-    borderRadius: 999,
-    borderWidth: 4,
-    borderColor: 'rgba(0,194,203,0.8)',
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 16,
-  },
-  scanLine: {
-    position: 'absolute',
-    left: '8%',
-    right: '8%',
-    height: 3,
-    borderRadius: 999,
-    backgroundColor: colors.kin.teal,
-    shadowColor: colors.kin.teal,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.9,
-    shadowRadius: 14,
-  },
-  faceIcon: { fontSize: 60, opacity: 0.85 },
-  matchOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(16,185,129,0.85)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  matchCheck: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   gateTitle: { marginBottom: 4, textAlign: 'center' },
-  gateDesc: { textAlign: 'center', maxWidth: 260, marginBottom: 20, lineHeight: 16 },
+  gateDesc: { textAlign: 'center', maxWidth: 280, marginBottom: 16, lineHeight: 16 },
+  unavailableCard: {
+    width: '100%',
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+    marginBottom: 12,
+  },
   scanBtn: {
     width: '100%',
     paddingVertical: 14,

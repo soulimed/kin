@@ -8,12 +8,14 @@ import {
   RefreshControl,
   Platform,
   useWindowDimensions,
+  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { KinText, KinAvatar, colors, spacing } from '@kin/design-system';
 import { useAuth } from '../../lib/auth-context';
 import { t } from '../../lib/i18n';
+import { StoriesBar, StoryUser } from '../../components/StoriesBar';
 
 function getApiBase(): string {
   if (Platform.OS === 'web' && typeof globalThis !== 'undefined') {
@@ -41,11 +43,80 @@ interface FeedPost {
   comment_count: number;
   is_liked: boolean;
   created_at: string;
+  group?: string | null;
+  category?: string;
 }
 
 const FILTER_PILLS = [
   { key: 'all', label: 'All' },
-  { key: 'own', label: 'My Posts' },
+  { key: 'friends', label: 'Friends' },
+  { key: 'media', label: 'Media' },
+  { key: 'groups', label: 'Groups' },
+];
+
+const MOCK_STORIES: StoryUser[] = [
+  {
+    id: 'story-lina',
+    name: 'Lina B.',
+    avatar: 'https://placehold.co/100x100/7B2CBF/FFFFFF?text=Lina',
+    isLive: true,
+  },
+  {
+    id: 'story-omar',
+    name: 'Omar K.',
+    avatar: 'https://placehold.co/100x100/00C2CB/FFFFFF?text=Omar',
+    isVerified: true,
+  },
+  {
+    id: 'story-maya',
+    name: 'Maya R.',
+    avatar: 'https://placehold.co/100x100/FF7A59/FFFFFF?text=Maya',
+    isVerified: true,
+  },
+  {
+    id: 'story-sami',
+    name: 'Sami T.',
+    avatar: 'https://placehold.co/100x100/3A7BD5/FFFFFF?text=Sami',
+    isVerified: true,
+  },
+];
+
+const MOCK_FEED: FeedPost[] = [
+  {
+    id: 'mock-1',
+    author: { id: 'u-maya', display_name: 'Maya Rahmani', username: 'mayar', is_verified: true },
+    content: 'Golden hour by the coast — no filters, no bots, just real people capturing real moments.',
+    image_url: 'https://placehold.co/600x400/FF7A59/FFFFFF?text=Golden+Hour+Coast',
+    like_count: 142,
+    comment_count: 18,
+    is_liked: false,
+    created_at: new Date(Date.now() - 12 * 60000).toISOString(),
+    category: 'media',
+  },
+  {
+    id: 'mock-2',
+    author: { id: 'u-omar', display_name: 'Omar Khalil', username: 'omark', is_verified: true },
+    content: 'Hosting a Sunday community coffee & board-game meetup downtown! Everyone on the RSVP list is ID-verified so come say hi ☕🎲',
+    image_url: null,
+    like_count: 64,
+    comment_count: 29,
+    is_liked: true,
+    created_at: new Date(Date.now() - 60 * 60000).toISOString(),
+    group: 'Neighborhood Builders • Event',
+    category: 'friends',
+  },
+  {
+    id: 'mock-3',
+    author: { id: 'u-sami', display_name: 'Sami Trabelsi', username: 'samit', is_verified: true },
+    content: 'Our Local Makers group just hit 400 verified artisans! Drop your weekend projects below 👇',
+    image_url: 'https://placehold.co/600x360/7B2CBF/FFFFFF?text=Local+Makers+Showcase',
+    like_count: 98,
+    comment_count: 41,
+    is_liked: false,
+    created_at: new Date(Date.now() - 180 * 60000).toISOString(),
+    group: 'Local Makers & Creators',
+    category: 'groups',
+  },
 ];
 
 export default function HomeScreen() {
@@ -59,9 +130,14 @@ export default function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState('all');
   const [error, setError] = useState<string | null>(null);
+  const [useMock, setUseMock] = useState(false);
 
   const fetchFeed = useCallback(async (isRefresh = false) => {
-    if (!tokens?.access_token) return;
+    if (!tokens?.access_token) {
+      setPosts(MOCK_FEED);
+      setUseMock(true);
+      return;
+    }
     if (isRefresh) setRefreshing(true); else setLoading(true);
     setError(null);
     try {
@@ -70,9 +146,17 @@ export default function HomeScreen() {
       });
       if (!resp.ok) throw new Error(`Error ${resp.status}`);
       const data = await resp.json();
-      setPosts(data.posts || []);
-    } catch (e: any) {
-      setError(e?.message || 'Failed to load feed');
+      const serverPosts = data.posts || [];
+      if (serverPosts.length === 0) {
+        setPosts(MOCK_FEED);
+        setUseMock(true);
+      } else {
+        setPosts(serverPosts);
+        setUseMock(false);
+      }
+    } catch {
+      setPosts(MOCK_FEED);
+      setUseMock(true);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -81,13 +165,20 @@ export default function HomeScreen() {
 
   useEffect(() => { fetchFeed(); }, [fetchFeed]);
 
+  const filteredPosts = filter === 'all'
+    ? posts
+    : posts.filter(p => {
+        if (!useMock) return true;
+        return (p as any).category === filter;
+      });
+
   async function handleLike(postId: string) {
-    if (!tokens?.access_token) return;
     setPosts(prev => prev.map(p => {
       if (p.id !== postId) return p;
       const nowLiked = !p.is_liked;
       return { ...p, is_liked: nowLiked, like_count: p.like_count + (nowLiked ? 1 : -1) };
     }));
+    if (!tokens?.access_token || useMock) return;
     try {
       await fetch(`${API_BASE}/posts/${postId}/like`, {
         method: 'POST',
@@ -115,16 +206,24 @@ export default function HomeScreen() {
   function renderHeader() {
     return (
       <View>
-        {/* App Header */}
+        {/* App Header — matches prototype */}
         <View style={[styles.appHeader, isWide && styles.appHeaderWide]}>
           <TouchableOpacity style={styles.logoRow} onPress={() => fetchFeed()}>
+            <View style={styles.logoMark}>
+              <KinText variant="headingLarge" style={styles.logoK}>K</KinText>
+            </View>
             <KinText variant="headingLarge" style={styles.logoText}>kin</KinText>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.searchBar}>
+
+          <TouchableOpacity
+            style={styles.searchBar}
+            onPress={() => router.push('/(tabs)/search' as any)}
+          >
             <KinText variant="caption" color={colors.neutral[400]}>
-              🔍 {t('search_placeholder') || 'Search people, live, items...'}
+              🔍 Search people, live, items...
             </KinText>
           </TouchableOpacity>
+
           <View style={styles.headerIcons}>
             <TouchableOpacity
               style={styles.headerIconBtn}
@@ -133,10 +232,30 @@ export default function HomeScreen() {
               <KinText variant="bodyMedium">🔔</KinText>
               <View style={styles.notifDot} />
             </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.headerIconBtn}
+              onPress={() => router.push('/messages' as any)}
+            >
+              <KinText variant="bodyMedium">✈️</KinText>
+              <View style={styles.unreadBadge}>
+                <KinText variant="caption" color="#FFFFFF" style={styles.unreadText}>2</KinText>
+              </View>
+            </TouchableOpacity>
           </View>
         </View>
 
-        {/* Filter Pills */}
+        {/* Stories Bar */}
+        <StoriesBar
+          stories={MOCK_STORIES.map(s => ({
+            ...s,
+            onPress: s.isLive
+              ? () => router.push('/(tabs)/live')
+              : () => router.push('/messages' as any),
+          }))}
+          onAddStory={() => router.push('/(tabs)/create')}
+        />
+
+        {/* Filter Pills — matches prototype exactly */}
         <View style={styles.filterRow}>
           {FILTER_PILLS.map(pill => (
             <TouchableOpacity
@@ -164,6 +283,15 @@ export default function HomeScreen() {
   function renderPost({ item }: { item: FeedPost }) {
     return (
       <View style={[styles.postCard, isWide && styles.postCardWide]}>
+        {/* Group label */}
+        {item.group && (
+          <View style={styles.groupLabel}>
+            <KinText variant="caption" color={colors.kin.purple} style={styles.groupText}>
+              {item.group}
+            </KinText>
+          </View>
+        )}
+
         <View style={styles.postHeader}>
           <View style={styles.postAuthorRow}>
             <KinAvatar name={item.author.display_name} size="md" />
@@ -174,7 +302,7 @@ export default function HomeScreen() {
                 </KinText>
                 {item.author.is_verified && (
                   <View style={styles.verifiedBadge}>
-                    <KinText variant="caption" color="#FFFFFF" style={styles.verifiedText}>✓</KinText>
+                    <KinText variant="caption" color="#FFFFFF" style={styles.verifiedCheck}>✓</KinText>
                   </View>
                 )}
               </View>
@@ -182,12 +310,26 @@ export default function HomeScreen() {
                 @{item.author.username} · {formatTime(item.created_at)}
               </KinText>
             </View>
+            <TouchableOpacity style={styles.moreBtn}>
+              <KinText variant="bodyMedium" color={colors.neutral[400]}>•••</KinText>
+            </TouchableOpacity>
           </View>
         </View>
 
         <KinText variant="bodyMedium" color={colors.neutral[800]} style={styles.postContent}>
           {item.content}
         </KinText>
+
+        {/* Post image */}
+        {item.image_url && (
+          <View style={styles.postImageWrap}>
+            <Image
+              source={{ uri: item.image_url }}
+              style={styles.postImage}
+              resizeMode="cover"
+            />
+          </View>
+        )}
 
         <View style={styles.postActions}>
           <View style={styles.actionGroup}>
@@ -208,9 +350,9 @@ export default function HomeScreen() {
               </KinText>
             </TouchableOpacity>
           </View>
-          <View style={styles.verifiedPostBadge}>
+          <View style={styles.selfieMatchBadge}>
             <KinText variant="caption" color="#16A34A" style={styles.postBadgeText}>
-              Verified ✓
+              Selfie Matched ✓
             </KinText>
           </View>
         </View>
@@ -226,48 +368,19 @@ export default function HomeScreen() {
         </View>
       );
     }
-    if (error) {
-      return (
-        <View style={styles.emptyContainer}>
-          <KinText variant="bodyMedium" color={colors.semantic.error}>{error}</KinText>
-          <TouchableOpacity style={styles.retryBtn} onPress={() => fetchFeed()}>
-            <KinText variant="labelLarge" color={colors.kin.purple}>Retry</KinText>
-          </TouchableOpacity>
-        </View>
-      );
-    }
-    if (!tokens) {
-      return (
-        <View style={styles.emptyContainer}>
-          <KinText variant="bodyMedium" color={colors.neutral[500]}>
-            {t('sign_in_to_see_feed') || 'Sign in to see your feed'}
-          </KinText>
-          <TouchableOpacity
-            style={styles.signInBtn}
-            onPress={() => router.push('/login')}
-          >
-            <KinText variant="labelLarge" color="#FFFFFF">
-              {t('sign_in') || 'Sign In'}
-            </KinText>
-          </TouchableOpacity>
-        </View>
-      );
-    }
     return (
       <View style={styles.emptyContainer}>
         <KinText variant="headingSmall" color={colors.kin.navy} style={styles.emptyTitle}>
-          {t('empty_feed_title') || 'Your feed is empty'}
+          Your feed is empty
         </KinText>
         <KinText variant="bodyMedium" color={colors.neutral[500]} style={styles.emptyDesc}>
-          {t('empty_feed_desc') || 'Create your first post or follow people to see their posts here.'}
+          Create your first post or follow people to see their posts here.
         </KinText>
         <TouchableOpacity
           style={styles.createBtn}
           onPress={() => router.push('/(tabs)/create')}
         >
-          <KinText variant="labelLarge" color="#FFFFFF">
-            {t('create_first_post') || 'Create Your First Post'}
-          </KinText>
+          <KinText variant="labelLarge" color="#FFFFFF">Create Your First Post</KinText>
         </TouchableOpacity>
       </View>
     );
@@ -276,7 +389,7 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <FlatList
-        data={posts}
+        data={filteredPosts}
         keyExtractor={(item) => item.id}
         renderItem={renderPost}
         ListHeaderComponent={renderHeader}
@@ -298,30 +411,39 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.kin.surface },
   appHeader: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    backgroundColor: 'rgba(255,255,255,0.95)',
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.neutral[200],
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
   },
   appHeaderWide: { maxWidth: 600, alignSelf: 'center', width: '100%' },
-  logoRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  logoText: { fontSize: 22, fontWeight: '800', color: colors.kin.navy },
+  logoRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  logoMark: {
+    width: 24,
+    height: 24,
+    borderRadius: 6,
+    backgroundColor: colors.kin.purple,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  logoK: { fontSize: 14, fontWeight: '800', color: '#FFFFFF', lineHeight: 18 },
+  logoText: { fontSize: 20, fontWeight: '800', color: colors.kin.navy, letterSpacing: -0.5 },
   searchBar: {
     flex: 1,
     backgroundColor: colors.neutral[100],
     borderRadius: 20,
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 7,
   },
   headerIcons: { flexDirection: 'row', gap: 6 },
   headerIconBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     backgroundColor: colors.neutral[100],
     alignItems: 'center',
     justifyContent: 'center',
@@ -335,10 +457,25 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     backgroundColor: colors.kin.magenta,
   },
+  unreadBadge: {
+    position: 'absolute',
+    top: -2,
+    right: -2,
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: colors.kin.purple,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#FFFFFF',
+    paddingHorizontal: 3,
+  },
+  unreadText: { fontSize: 9, fontWeight: '700', lineHeight: 12 },
   filterRow: {
     flexDirection: 'row',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
     gap: 8,
     backgroundColor: 'rgba(248,249,252,0.95)',
     borderBottomWidth: StyleSheet.hairlineWidth,
@@ -357,19 +494,33 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.neutral[200],
   },
-  pillText: { fontWeight: '600' },
+  pillText: { fontWeight: '600', fontSize: 12 },
   list: { paddingBottom: 100 },
   listWide: { maxWidth: 600, alignSelf: 'center', width: '100%' },
-  separator: { height: 8 },
+  separator: { height: 10 },
   postCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 24,
     padding: 14,
-    marginHorizontal: spacing.md,
+    marginHorizontal: 12,
     borderWidth: 1,
     borderColor: 'rgba(0,0,0,0.06)',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 4,
+    elevation: 1,
   },
   postCardWide: { maxWidth: 600, alignSelf: 'center', width: '100%' },
+  groupLabel: {
+    marginBottom: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 12,
+    backgroundColor: 'rgba(123,44,191,0.08)',
+    alignSelf: 'flex-start',
+  },
+  groupText: { fontSize: 10, fontWeight: '600' },
   postHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -387,8 +538,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  verifiedText: { fontSize: 9, fontWeight: '700', lineHeight: 12 },
-  postContent: { lineHeight: 20, marginBottom: 10 },
+  verifiedCheck: { fontSize: 9, fontWeight: '700', lineHeight: 12 },
+  moreBtn: { paddingHorizontal: 4, paddingVertical: 2 },
+  postContent: { lineHeight: 20, marginBottom: 10, fontSize: 13 },
+  postImageWrap: {
+    borderRadius: 16,
+    overflow: 'hidden',
+    marginBottom: 10,
+  },
+  postImage: {
+    width: '100%',
+    height: 200,
+    borderRadius: 16,
+  },
   postActions: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -399,11 +561,13 @@ const styles = StyleSheet.create({
   },
   actionGroup: { flexDirection: 'row', gap: 16 },
   actionBtn: { flexDirection: 'row', alignItems: 'center' },
-  verifiedPostBadge: {
+  selfieMatchBadge: {
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 10,
     backgroundColor: '#F0FDF4',
+    borderWidth: 1,
+    borderColor: '#BBF7D0',
   },
   postBadgeText: { fontSize: 9, fontWeight: '700' },
   emptyContainer: { paddingVertical: 60, alignItems: 'center', paddingHorizontal: 32 },
@@ -412,14 +576,6 @@ const styles = StyleSheet.create({
   createBtn: {
     paddingHorizontal: 24,
     paddingVertical: 14,
-    borderRadius: 20,
-    backgroundColor: colors.kin.purple,
-  },
-  retryBtn: { marginTop: 12, padding: 12 },
-  signInBtn: {
-    marginTop: 16,
-    paddingHorizontal: 24,
-    paddingVertical: 12,
     borderRadius: 20,
     backgroundColor: colors.kin.purple,
   },

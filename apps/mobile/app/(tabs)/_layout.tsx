@@ -1,11 +1,10 @@
 import React from 'react';
-import { View, StyleSheet, Platform } from 'react-native';
+import { View, StyleSheet, Platform, Text } from 'react-native';
 import { Tabs } from 'expo-router';
 import { colors } from '@kin/design-system';
 import { t } from '../../lib/i18n';
 
 const KIN_NAVY = colors.kin.navy;
-const KIN_TEAL = colors.kin.teal;
 
 export default function TabsLayout() {
   return (
@@ -52,8 +51,8 @@ export default function TabsLayout() {
           title: '',
           tabBarIcon: () => (
             <View style={styles.createButton}>
-              <View style={styles.createInner}>
-                <TabIcon emoji="+" focused={false} isCreate />
+              <View style={styles.createGradient}>
+                <Text style={styles.createText}>+</Text>
               </View>
             </View>
           ),
@@ -78,21 +77,15 @@ export default function TabsLayout() {
           ),
         }}
       />
-      {/* Hidden screens still accessible via router.push */}
+      {/* Hidden tabs — accessible via router.push */}
       <Tabs.Screen name="notifications" options={{ href: null }} />
       <Tabs.Screen name="settings" options={{ href: null }} />
+      <Tabs.Screen name="search" options={{ href: null }} />
     </Tabs>
   );
 }
 
-import { Text } from 'react-native';
-
-function TabIcon({ emoji, focused, isCreate }: { emoji: string; focused: boolean; isCreate?: boolean }) {
-  if (isCreate) {
-    return (
-      <Text style={styles.createText}>+</Text>
-    );
-  }
+function TabIcon({ emoji, focused }: { emoji: string; focused: boolean }) {
   return (
     <Text style={{ fontSize: 20, opacity: focused ? 1 : 0.6 }}>
       {emoji}
@@ -111,7 +104,7 @@ const styles = StyleSheet.create({
     borderColor: '#FFFFFF',
     overflow: 'hidden',
   },
-  createInner: {
+  createGradient: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',

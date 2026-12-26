@@ -14,6 +14,13 @@ import * as SecureStore from 'expo-secure-store';
 import { KinText, colors, spacing } from '@kin/design-system';
 import { t } from '../lib/i18n';
 
+async function getStoredToken(): Promise<string | null> {
+  if (Platform.OS === 'web') {
+    try { return localStorage.getItem('accessToken'); } catch { return null; }
+  }
+  return SecureStore.getItemAsync('accessToken');
+}
+
 function getApiBase(): string {
   if (Platform.OS === 'web' && typeof globalThis !== 'undefined') {
     return (globalThis as Record<string, unknown>).__EXPO_PUBLIC_API_URL as string
@@ -68,7 +75,7 @@ export default function MessagesScreen() {
   const [token, setToken] = useState<string | null>(null);
 
   useEffect(() => {
-    SecureStore.getItemAsync('accessToken').then(setToken);
+    getStoredToken().then(setToken);
   }, []);
 
   const fetchConversations = useCallback(async () => {

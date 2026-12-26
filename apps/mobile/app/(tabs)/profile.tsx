@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   useWindowDimensions,
   ActivityIndicator,
-  Image,
   Modal,
   TextInput,
 } from 'react-native';
@@ -26,15 +25,6 @@ import { useRelationships } from '../../lib/relationships-context';
 
 const PROFILE_TABS = ['Posts', 'Media', 'Escrow'];
 
-const MOCK_GRID = [
-  'https://placehold.co/300x300/FF7A59/FFFFFF?text=Coast',
-  'https://placehold.co/300x300/7B2CBF/FFFFFF?text=Makers',
-  'https://placehold.co/300x300/00C2CB/FFFFFF?text=Coffee',
-  'https://placehold.co/300x300/3A7BD5/FFFFFF?text=Tech',
-  'https://placehold.co/300x300/D63384/FFFFFF?text=Music',
-  'https://placehold.co/300x300/1A1A2E/FFFFFF?text=Night',
-];
-
 export default function ProfileScreen() {
   const { width } = useWindowDimensions();
   const isWide = width > 600;
@@ -44,8 +34,8 @@ export default function ProfileScreen() {
 
   const [activeTab, setActiveTab] = useState('Posts');
   const [isPrivate, setIsPrivate] = useState(true);
-  const [followerCount, setFollowerCount] = useState(248);
-  const [followingCount, setFollowingCount] = useState(132);
+  const [followerCount, setFollowerCount] = useState(0);
+  const [followingCount, setFollowingCount] = useState(0);
   const [showEditModal, setShowEditModal] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [editName, setEditName] = useState('');
@@ -95,9 +85,19 @@ export default function ProfileScreen() {
     } catch {}
   }
 
-  const displayName = profile?.display_name ?? 'Amine Sahli';
-  const username = profile?.username ?? 'amine_sahli';
-  const bio = profile?.bio ?? 'Building closer communities & trading vintage gear safely on Kin Escrow. 100% real, zero bots.';
+  const displayName = profile?.display_name ?? user?.display_name ?? 'Loading…';
+  const username = profile?.username ?? user?.username ?? '…';
+  const bio = profile?.bio ?? '';
+
+  if (loading && !profile && !user) {
+    return (
+      <SafeAreaView style={styles.safe} edges={['top']}>
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <ActivityIndicator size="large" color={colors.kin.teal} />
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -114,9 +114,6 @@ export default function ProfileScreen() {
                 <KinText variant="headingMedium" color={colors.kin.navy}>
                   {displayName}
                 </KinText>
-                <View style={styles.verifiedBadge}>
-                  <KinText variant="caption" color="#FFFFFF" style={styles.vText}>✓</KinText>
-                </View>
               </View>
               <KinText variant="caption" color={colors.neutral[500]}>
                 @{username}
@@ -124,9 +121,11 @@ export default function ProfileScreen() {
             </View>
           </View>
 
-          <KinText variant="bodySmall" color={colors.neutral[600]} style={styles.bio}>
-            {bio}
-          </KinText>
+          {!!bio && (
+            <KinText variant="bodySmall" color={colors.neutral[600]} style={styles.bio}>
+              {bio}
+            </KinText>
+          )}
 
           {/* Stats */}
           <View style={styles.statsRow}>
@@ -141,7 +140,7 @@ export default function ProfileScreen() {
             </TouchableOpacity>
             <View style={styles.statDivider} />
             <View style={styles.stat}>
-              <KinText variant="headingSmall" color={colors.kin.navy}>12</KinText>
+              <KinText variant="headingSmall" color={colors.kin.navy}>0</KinText>
               <KinText variant="caption" color={colors.neutral[500]}>Escrow</KinText>
             </View>
           </View>
@@ -176,14 +175,11 @@ export default function ProfileScreen() {
           ))}
         </View>
 
-        {/* Grid */}
         {activeTab === 'Posts' && (
-          <View style={styles.grid}>
-            {MOCK_GRID.map((img, i) => (
-              <View key={i} style={styles.gridItem}>
-                <Image source={{ uri: img }} style={styles.gridImg} />
-              </View>
-            ))}
+          <View style={styles.emptyTab}>
+            <KinText variant="bodyMedium" color={colors.neutral[400]}>
+              No posts in your grid yet
+            </KinText>
           </View>
         )}
 
@@ -196,9 +192,10 @@ export default function ProfileScreen() {
         {activeTab === 'Escrow' && (
           <View style={styles.emptyTab}>
             <View style={styles.escrowSummary}>
-              <KinText variant="labelLarge" color={colors.kin.navy}>🛡️ Escrow History</KinText>
+              <KinText variant="labelLarge" color={colors.kin.navy}>Escrow History</KinText>
               <KinText variant="caption" color={colors.neutral[500]} style={{ marginTop: 4 }}>
-                12 trades completed • $2,840 protected • 100% safe
+                Escrow history unavailable — payment provider not configured.
+                No fabricated trades or totals.
               </KinText>
             </View>
           </View>
@@ -259,16 +256,18 @@ export default function ProfileScreen() {
               </TouchableOpacity>
             </View>
             <TouchableOpacity style={styles.settingsRow}>
-              <KinText variant="labelMedium" color={colors.kin.navy}>🪪 KYC & ID Verification Status</KinText>
-              <KinText variant="caption" color="#059669" style={{ fontWeight: '600' }}>Verified ✓</KinText>
+              <KinText variant="labelMedium" color={colors.kin.navy}>KYC & ID Verification</KinText>
+              <KinText variant="caption" color={colors.neutral[500]} style={{ fontWeight: '600' }}>
+                Unavailable
+              </KinText>
             </TouchableOpacity>
             <TouchableOpacity style={styles.settingsRow} onPress={() => { setShowSettings(false); router.push('/privacy-settings'); }}>
-              <KinText variant="labelMedium" color={colors.kin.navy}>🔒 Privacy Settings</KinText>
+              <KinText variant="labelMedium" color={colors.kin.navy}>Privacy Settings</KinText>
               <KinText variant="caption" color={colors.neutral[400]}>→</KinText>
             </TouchableOpacity>
             <TouchableOpacity style={styles.settingsRow}>
-              <KinText variant="labelMedium" color={colors.kin.navy}>🛡️ Escrow Payout Settings</KinText>
-              <KinText variant="caption" color={colors.neutral[400]}>→</KinText>
+              <KinText variant="labelMedium" color={colors.kin.navy}>Escrow Payout Settings</KinText>
+              <KinText variant="caption" color={colors.neutral[500]}>Unavailable</KinText>
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.signOutRow}

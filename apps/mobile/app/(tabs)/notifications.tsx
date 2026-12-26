@@ -1,54 +1,37 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   View,
-  ScrollView,
   StyleSheet,
   TouchableOpacity,
+  RefreshControl,
+  ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { KinText, colors } from '@kin/design-system';
 
-const NOTIFICATIONS = [
-  {
-    id: 'n1',
-    emoji: '♥',
-    text: 'Maya Rahmani liked your Golden Hour post.',
-    sub: '12m ago',
-    unread: true,
-  },
-  {
-    id: 'n2',
-    emoji: '🛡️',
-    text: 'Escrow #4091 — Buyer confirmed delivery for "Vintage Denim Jacket". $58 released to your payout.',
-    sub: '45m ago',
-    unread: true,
-  },
-  {
-    id: 'n3',
-    emoji: '👥',
-    text: 'Omar Khalil started following you.',
-    sub: '1h ago',
-    unread: true,
-  },
-  {
-    id: 'n4',
-    emoji: '✓',
-    text: 'Face-Match Verified! Your latest post was published with the Real badge.',
-    sub: '1h ago',
-    unread: false,
-  },
-  {
-    id: 'n5',
-    emoji: '📺',
-    text: 'Lina Benali went live: "Community Q&A: Building Closer Cities"',
-    sub: '2h ago',
-    unread: false,
-  },
-];
-
+/**
+ * Notifications: no hardcoded entries or unread counts.
+ * Until a notifications API exists, this screen is honestly empty.
+ * Unread badge on home is driven by messaging unread only.
+ */
 export default function NotificationsScreen() {
   const router = useRouter();
+  const [refreshing, setRefreshing] = useState(false);
+  const [items] = useState<never[]>([]);
+
+  const refresh = useCallback(async () => {
+    setRefreshing(true);
+    // No notifications API yet — keep empty.
+    await new Promise((r) => setTimeout(r, 200));
+    setRefreshing(false);
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      refresh();
+    }, [refresh]),
+  );
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -57,29 +40,26 @@ export default function NotificationsScreen() {
           <KinText variant="bodyLarge">←</KinText>
         </TouchableOpacity>
         <KinText variant="headingSmall" color={colors.kin.navy}>Notifications</KinText>
-        <TouchableOpacity>
-          <KinText variant="caption" color={colors.kin.purple} style={{ fontWeight: '700' }}>
-            Mark all read
-          </KinText>
-        </TouchableOpacity>
+        <View style={{ width: 64 }} />
       </View>
 
-      <ScrollView style={styles.list} contentContainerStyle={styles.listContent}>
-        {NOTIFICATIONS.map(n => (
-          <View key={n.id} style={[styles.notifRow, n.unread && styles.notifUnread]}>
-            <View style={styles.emojiCircle}>
-              <KinText variant="bodyMedium">{n.emoji}</KinText>
-            </View>
-            <View style={styles.notifContent}>
-              <KinText variant="bodySmall" color={colors.kin.navy} style={styles.notifText}>
-                {n.text}
-              </KinText>
-              <KinText variant="caption" color={colors.neutral[400]} style={{ marginTop: 2 }}>
-                {n.sub}
-              </KinText>
-            </View>
+      <ScrollView
+        contentContainerStyle={styles.listContent}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.kin.teal} />
+        }
+      >
+        {items.length === 0 && (
+          <View style={styles.empty}>
+            <KinText variant="headingSmall" color={colors.kin.navy} style={{ marginBottom: 8 }}>
+              No notifications
+            </KinText>
+            <KinText variant="bodyMedium" color={colors.neutral[500]} style={{ textAlign: 'center', lineHeight: 20 }}>
+              Notifications will appear here when a notifications API is available.
+              Nothing is fabricated.
+            </KinText>
           </View>
-        ))}
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -104,30 +84,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  list: { flex: 1 },
-  listContent: { paddingBottom: 100 },
-  notifRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.neutral[100],
-  },
-  notifUnread: {
-    backgroundColor: 'rgba(123,44,191,0.04)',
-  },
-  emojiCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: colors.neutral[50],
+  listContent: { paddingBottom: 100, flexGrow: 1 },
+  empty: {
+    paddingHorizontal: 32,
+    paddingTop: 80,
     alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.neutral[100],
   },
-  notifContent: { flex: 1 },
-  notifText: { lineHeight: 16 },
 });

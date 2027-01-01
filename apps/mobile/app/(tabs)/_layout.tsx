@@ -2,11 +2,13 @@ import React from 'react';
 import { View, StyleSheet, Platform, Text } from 'react-native';
 import { Tabs } from 'expo-router';
 import { colors } from '@kin/design-system';
-import { t } from '../../lib/i18n';
+import { useLocale } from '../../lib/locale-context';
 
 const KIN_NAVY = colors.kin.navy;
 
 export default function TabsLayout() {
+  const { t } = useLocale();
+
   return (
     <Tabs
       screenOptions={{

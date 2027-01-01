@@ -1,5 +1,20 @@
-import { I18nManager } from 'react-native';
+import { Platform } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
 import type { Locale } from '@kin/shared';
+import { applyAppLayout } from './locale-layout';
+
+const LOCALE_KEY = 'kin_locale';
+const isNative = Platform.OS === 'ios' || Platform.OS === 'android';
+
+export const LANGUAGE_OPTIONS: { locale: Locale; label: string }[] = [
+  { locale: 'ar', label: 'العربية' },
+  { locale: 'fr', label: 'Français' },
+  { locale: 'en', label: 'English' },
+];
+
+export function isLocale(value: string | null): value is Locale {
+  return value === 'ar' || value === 'fr' || value === 'en';
+}
 
 export const translations: Record<Locale, Record<string, string>> = {
   ar: {
@@ -134,7 +149,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     just_now: '\u0627\u0644\u0622\u0646',
   },
   fr: {
-    welcome_title: 'Bienvenue sur KIN',
+    welcome_title: 'Bienvenue sur',
     welcome_subtitle: 'Votre espace num\u00e9rique personnel',
     get_started: 'Commencer',
     login: 'Connexion',
@@ -265,7 +280,7 @@ export const translations: Record<Locale, Record<string, string>> = {
     just_now: 'Maintenant',
   },
   en: {
-    welcome_title: 'Welcome to KIN',
+    welcome_title: 'Welcome to',
     welcome_subtitle: 'Your personal digital space',
     get_started: 'Get Started',
     login: 'Sign In',
@@ -397,15 +412,48 @@ export const translations: Record<Locale, Record<string, string>> = {
   },
 };
 
-let currentLocale: Locale = 'ar';
+function readWebLocale(): Locale | null {
+  if (typeof localStorage === 'undefined') return null;
+  try {
+    const value = localStorage.getItem(LOCALE_KEY);
+    return isLocale(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function applyDirection(locale: Locale, reloadIfNeeded = false) {
+  applyAppLayout(locale, reloadIfNeeded);
+}
+
+async function persistLocale(locale: Locale) {
+  if (isNative) {
+    await SecureStore.setItemAsync(LOCALE_KEY, locale);
+    return;
+  }
+  if (typeof localStorage === 'undefined') return;
+  try {
+    localStorage.setItem(LOCALE_KEY, locale);
+  } catch {
+    // Private browsing or quota errors keep the choice in memory only.
+  }
+}
+
+let currentLocale: Locale = readWebLocale() ?? 'ar';
+applyDirection(currentLocale);
 
 export function setLocale(locale: Locale) {
   currentLocale = locale;
-  const isRTL = locale === 'ar';
-  if (I18nManager.isRTL !== isRTL) {
-    I18nManager.allowRTL(isRTL);
-    I18nManager.forceRTL(isRTL);
+  applyDirection(locale, true);
+  void persistLocale(locale);
+}
+
+export async function loadPersistedLocale(): Promise<Locale | null> {
+  if (isNative) {
+    const value = await SecureStore.getItemAsync(LOCALE_KEY);
+    return isLocale(value) ? value : null;
   }
+  return readWebLocale();
 }
 
 export function t(key: string): string {

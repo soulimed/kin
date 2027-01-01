@@ -4,10 +4,11 @@ import { router } from 'expo-router';
 import { KinText, KinButton, colors, spacing } from '@kin/design-system';
 import { t } from '../lib/i18n';
 import { useAuth } from '../lib/auth-context';
+import { usePhoneColumn } from '../lib/screen-layout';
 
 export default function VerifyEmailPendingScreen() {
   const { width } = useWindowDimensions();
-  const isWide = width > 600;
+  const isWide = usePhoneColumn(width);
   const { user, resendVerification } = useAuth();
   const [resendLoading, setResendLoading] = useState(false);
   const [resendMessage, setResendMessage] = useState('');

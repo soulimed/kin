@@ -13,6 +13,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
 import { KinText, colors, spacing } from '@kin/design-system';
 import { t } from '../lib/i18n';
+import { useLocale } from '../lib/locale-context';
+import { getBackChevron } from '../lib/locale-layout';
 
 async function getStoredToken(): Promise<string | null> {
   if (Platform.OS === 'web') {
@@ -41,6 +43,7 @@ interface MessageData {
 }
 
 export default function ChatScreen() {
+  const { locale } = useLocale();
   const params = useLocalSearchParams<{ conversationId: string; name: string }>();
   const { conversationId, name } = params;
 
@@ -165,7 +168,7 @@ export default function ChatScreen() {
       <View style={styles.chatHeader}>
         <View style={styles.chatHeaderLeft}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-            <KinText variant="bodyLarge">←</KinText>
+            <KinText variant="bodyLarge">{getBackChevron(locale)}</KinText>
           </TouchableOpacity>
           <View style={styles.chatAvatar}>
             <KinText variant="labelSmall" color="#FFF">

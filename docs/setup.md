@@ -4,7 +4,6 @@
 2. Clone via SSH or HTTPS with credentials that can reach this private repository.
 3. Copy `.env.example` to `.env` and fill placeholders. Never commit `.env`.
 4. Install language/runtime tooling once the stack decision lands (documented in the root README and here).
-5. Use helpers under `scripts/` when available.
 
 ## Cursor / cloud agents
 

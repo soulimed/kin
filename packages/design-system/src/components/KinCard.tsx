@@ -1,8 +1,9 @@
 import React, { ReactNode } from 'react';
-import { View, ViewProps, StyleSheet, I18nManager } from 'react-native';
+import { View, ViewProps, StyleSheet, Platform } from 'react-native';
 import { spacing } from '../tokens/spacing';
 import { radius } from '../tokens/radius';
 import { elevation } from '../tokens/elevation';
+import { isRtlLayout } from '../rtl';
 
 interface KinCardProps extends ViewProps {
   children: ReactNode;
@@ -24,7 +25,7 @@ export function KinCard({
         { padding: spacing[padding] },
         variant === 'elevated' && elevation.sm,
         variant === 'outlined' && styles.outlined,
-        { direction: I18nManager.isRTL ? 'rtl' : 'ltr' },
+        Platform.OS === 'web' ? null : { direction: isRtlLayout() ? 'rtl' : 'ltr' },
         style,
       ]}
       {...rest}

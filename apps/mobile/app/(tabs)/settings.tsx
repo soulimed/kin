@@ -4,16 +4,19 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { KinText, colors } from '@kin/design-system';
 import { useAuth } from '../../lib/auth-context';
+import { useLocale } from '../../lib/locale-context';
+import { getBackChevron, getForwardChevron } from '../../lib/locale-layout';
 
 export default function SettingsScreen() {
   const router = useRouter();
   const { logout } = useAuth();
+  const { locale } = useLocale();
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <KinText variant="bodyLarge">←</KinText>
+          <KinText variant="bodyLarge">{getBackChevron(locale)}</KinText>
         </TouchableOpacity>
         <KinText variant="headingSmall" color={colors.kin.navy}>Account & Security</KinText>
         <View style={{ width: 32 }} />
@@ -27,17 +30,17 @@ export default function SettingsScreen() {
 
         <TouchableOpacity style={styles.row} onPress={() => router.push('/privacy-settings')}>
           <KinText variant="labelMedium" color={colors.kin.navy}>🔒 Privacy Settings</KinText>
-          <KinText variant="caption" color={colors.neutral[400]}>→</KinText>
+          <KinText variant="caption" color={colors.neutral[400]}>{getForwardChevron(locale)}</KinText>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.row}>
           <KinText variant="labelMedium" color={colors.kin.navy}>🛡️ Escrow Payout Settings</KinText>
-          <KinText variant="caption" color={colors.neutral[400]}>→</KinText>
+          <KinText variant="caption" color={colors.neutral[400]}>{getForwardChevron(locale)}</KinText>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.row}>
           <KinText variant="labelMedium" color={colors.kin.navy}>🔔 Notification Preferences</KinText>
-          <KinText variant="caption" color={colors.neutral[400]}>→</KinText>
+          <KinText variant="caption" color={colors.neutral[400]}>{getForwardChevron(locale)}</KinText>
         </TouchableOpacity>
 
         <TouchableOpacity

@@ -17,11 +17,12 @@ import {
   useRelationships,
   type PublicProfile,
 } from '../lib/relationships-context';
+import { usePhoneColumn } from '../lib/screen-layout';
 
 export default function UserProfileScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { width } = useWindowDimensions();
-  const isWide = width > 600;
+  const isWide = usePhoneColumn(width);
   const { user: currentUser } = useAuth();
   const {
     getUserProfile,

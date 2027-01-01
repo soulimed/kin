@@ -13,11 +13,9 @@ kin/
 │   ├── shared/        # @kin/shared — types, constants, i18n
 │   ├── api-client/    # @kin/api-client — fetch wrapper
 │   └── design-system/ # @kin/design-system — tokens, theme, components
-├── docs/
-│   ├── phase-0/       # Phase 0 planning (preserved)
-│   └── phase-1/       # Phase 1A documentation
-├── infrastructure/    # Docker/deployment placeholders
-└── scripts/           # Helper scripts
+└── docs/
+    ├── phase-0/       # Phase 0 planning (preserved)
+    └── phase-1/       # Phase 1A documentation
 ```
 
 ## Workspace management

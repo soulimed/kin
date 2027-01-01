@@ -1,6 +1,7 @@
 import React from 'react';
-import { Text, TextProps, StyleSheet, I18nManager } from 'react-native';
+import { Text, TextProps, StyleSheet } from 'react-native';
 import { typography } from '../tokens/typography';
+import { isRtlLayout } from '../rtl';
 
 type TypographyVariant = keyof typeof typography;
 
@@ -18,13 +19,14 @@ export function KinText({
   children,
   ...rest
 }: KinTextProps) {
-  const textAlign = align === 'auto' ? (I18nManager.isRTL ? 'right' : 'left') : align;
+  const rtl = isRtlLayout();
+  const textAlign = align === 'auto' ? (rtl ? 'right' : 'left') : align;
 
   return (
     <Text
       style={[
         typography[variant],
-        { textAlign, writingDirection: I18nManager.isRTL ? 'rtl' : 'ltr' },
+        { textAlign, writingDirection: rtl ? 'rtl' : 'ltr' },
         color ? { color } : undefined,
         style,
       ]}

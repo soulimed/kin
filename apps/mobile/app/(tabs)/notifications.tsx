@@ -9,6 +9,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { KinText, colors } from '@kin/design-system';
+import { useLocale } from '../../lib/locale-context';
+import { getBackChevron } from '../../lib/locale-layout';
 
 /**
  * Notifications: no hardcoded entries or unread counts.
@@ -17,6 +19,7 @@ import { KinText, colors } from '@kin/design-system';
  */
 export default function NotificationsScreen() {
   const router = useRouter();
+  const { locale } = useLocale();
   const [refreshing, setRefreshing] = useState(false);
   const [items] = useState<never[]>([]);
 
@@ -37,7 +40,7 @@ export default function NotificationsScreen() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <KinText variant="bodyLarge">←</KinText>
+          <KinText variant="bodyLarge">{getBackChevron(locale)}</KinText>
         </TouchableOpacity>
         <KinText variant="headingSmall" color={colors.kin.navy}>Notifications</KinText>
         <View style={{ width: 64 }} />

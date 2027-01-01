@@ -19,18 +19,22 @@ import {
   spacing,
 } from '@kin/design-system';
 import { t } from '../../lib/i18n';
+import { useLocale } from '../../lib/locale-context';
+import { getForwardChevron } from '../../lib/locale-layout';
 import { useAuth } from '../../lib/auth-context';
 import { useProfile } from '../../lib/profile-context';
 import { useRelationships } from '../../lib/relationships-context';
+import { usePhoneColumn } from '../../lib/screen-layout';
 
 const PROFILE_TABS = ['Posts', 'Media', 'Escrow'];
 
 export default function ProfileScreen() {
   const { width } = useWindowDimensions();
-  const isWide = width > 600;
+  const isWide = usePhoneColumn(width);
   const { user, tokens, logout } = useAuth();
   const { profile, loading, error, fetchProfile, updateProfile, clearError } = useProfile();
   const { getPrivacySettings, getUserProfile } = useRelationships();
+  const { locale } = useLocale();
 
   const [activeTab, setActiveTab] = useState('Posts');
   const [isPrivate, setIsPrivate] = useState(true);
@@ -263,7 +267,7 @@ export default function ProfileScreen() {
             </TouchableOpacity>
             <TouchableOpacity style={styles.settingsRow} onPress={() => { setShowSettings(false); router.push('/privacy-settings'); }}>
               <KinText variant="labelMedium" color={colors.kin.navy}>Privacy Settings</KinText>
-              <KinText variant="caption" color={colors.neutral[400]}>→</KinText>
+              <KinText variant="caption" color={colors.neutral[400]}>{getForwardChevron(locale)}</KinText>
             </TouchableOpacity>
             <TouchableOpacity style={styles.settingsRow}>
               <KinText variant="labelMedium" color={colors.kin.navy}>Escrow Payout Settings</KinText>

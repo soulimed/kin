@@ -2,13 +2,17 @@ import React, { useState } from 'react';
 import { View, StyleSheet, TouchableOpacity, ScrollView, useWindowDimensions, Switch } from 'react-native';
 import { router } from 'expo-router';
 import { KinText, KinButton, KinInput, colors, spacing } from '@kin/design-system';
-import { t } from '../lib/i18n';
 import { useAuth } from '../lib/auth-context';
+import { useLocale } from '../lib/locale-context';
+import { getBackChevron } from '../lib/locale-layout';
+import { BrandLockup } from '../components/BrandLockup';
+import { usePhoneColumn } from '../lib/screen-layout';
 
 export default function RegisterScreen() {
   const { width } = useWindowDimensions();
-  const isWide = width > 600;
+  const isWide = usePhoneColumn(width);
   const { register, loading, error, clearError } = useAuth();
+  const { t, locale } = useLocale();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -55,13 +59,13 @@ export default function RegisterScreen() {
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={[styles.container, isWide && styles.containerWide]}>
       <TouchableOpacity onPress={() => router.back()} style={styles.back}>
-        <KinText variant="bodyLarge" color={colors.primary[500]}>{'\u2190'}</KinText>
+        <KinText variant="bodyLarge" color={colors.primary[500]}>{getBackChevron(locale)}</KinText>
       </TouchableOpacity>
 
       <View style={styles.header}>
-        <KinText variant="displayMedium" color={colors.neutral[900]}>{t('register')}</KinText>
+        <BrandLockup title={t('register')} />
         <KinText variant="bodyMedium" color={colors.neutral[500]} style={styles.subtitle}>
-          KIN {'\u2014'} {t('adults_only')}
+          {t('adults_only')}
         </KinText>
       </View>
 

@@ -79,11 +79,10 @@ A good PR:
 
 - Copy `.env.example` → `.env` and fill placeholders locally.
 - Keep `.env` out of Git (it is listed in `.gitignore`).
-- Prefer documented scripts under `scripts/` for repeatable setup steps.
 
 ## Code and docs
 
-- Put application code under `src/` unless a later stack convention says otherwise.
+- Put member-app code under `apps/mobile/`, admin code under `apps/admin/`, API code under `backend/app/`, and shared libraries under `packages/`.
 - Put lasting project docs under `docs/`.
 - Prefer clarity over cleverness; match existing style once code lands.
 

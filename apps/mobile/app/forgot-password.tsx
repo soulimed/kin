@@ -1,14 +1,17 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, TouchableOpacity, useWindowDimensions } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, ScrollView, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
 import { KinText, KinButton, KinInput, colors, spacing } from '@kin/design-system';
-import { t } from '../lib/i18n';
 import { useAuth } from '../lib/auth-context';
+import { useLocale } from '../lib/locale-context';
+import { getBackChevron } from '../lib/locale-layout';
+import { usePhoneColumn } from '../lib/screen-layout';
 
 export default function ForgotPasswordScreen() {
   const { width } = useWindowDimensions();
-  const isWide = width > 600;
+  const isWide = usePhoneColumn(width);
   const { requestPasswordReset } = useAuth();
+  const { t, locale } = useLocale();
 
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
@@ -34,7 +37,11 @@ export default function ForgotPasswordScreen() {
 
   if (sent) {
     return (
-      <View style={[styles.container, isWide && styles.containerWide]}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[styles.container, isWide && styles.containerWide]}
+        bounces={false}
+      >
         <KinText variant="displayMedium" color={colors.neutral[900]} align="center">
           {t('check_email')}
         </KinText>
@@ -48,14 +55,19 @@ export default function ForgotPasswordScreen() {
           onPress={() => router.replace('/login')}
           style={styles.button}
         />
-      </View>
+      </ScrollView>
     );
   }
 
   return (
-    <View style={[styles.container, isWide && styles.containerWide]}>
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={[styles.container, isWide && styles.containerWide]}
+      bounces={false}
+      keyboardShouldPersistTaps="handled"
+    >
       <TouchableOpacity onPress={() => router.back()} style={styles.back}>
-        <KinText variant="bodyLarge" color={colors.primary[500]}>{'\u2190'}</KinText>
+        <KinText variant="bodyLarge" color={colors.primary[500]}>{getBackChevron(locale)}</KinText>
       </TouchableOpacity>
 
       <View style={styles.header}>
@@ -89,12 +101,13 @@ export default function ForgotPasswordScreen() {
         disabled={loading}
         style={styles.button}
       />
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: spacing['3xl'], backgroundColor: '#FFFFFF', justifyContent: 'center' },
+  scroll: { flex: 1, width: '100%', backgroundColor: '#FFFFFF' },
+  container: { flexGrow: 1, padding: spacing['3xl'], backgroundColor: '#FFFFFF', justifyContent: 'center' },
   containerWide: { maxWidth: 480, alignSelf: 'center', width: '100%' },
   back: { marginBottom: spacing['2xl'] },
   header: { marginBottom: spacing['3xl'] },

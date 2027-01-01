@@ -4,12 +4,12 @@ import {
   StyleSheet,
   ActivityIndicator,
   ViewStyle,
-  I18nManager,
 } from 'react-native';
 import { KinText } from './KinText';
 import { colors } from '../tokens/colors';
 import { spacing } from '../tokens/spacing';
 import { radius } from '../tokens/radius';
+import { isRtlLayout } from '../rtl';
 
 interface KinButtonProps {
   title: string;
@@ -42,7 +42,7 @@ export function KinButton({
         sizeStyles[size],
         variantStyles[variant],
         isDisabled && styles.disabled,
-        { flexDirection: I18nManager.isRTL ? 'row-reverse' : 'row' },
+        { flexDirection: isRtlLayout() ? 'row-reverse' : 'row' },
         style,
       ]}
     >

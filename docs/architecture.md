@@ -35,4 +35,4 @@ Once Phase 1 Foundation begins under the approved stack (after **H1** / **H2** g
 - Authn/authz model (as implemented)
 - Deployment topology
 
-Until then, treat `src/` as the future home of application code and keep design notes in `docs/phase-0/` rather than scattering them in chat-only artifacts.
+Application code lives in `apps/mobile/`, `apps/admin/`, `backend/app/`, and `packages/`. Keep design notes in `docs/` rather than scattering them in chat-only artifacts.

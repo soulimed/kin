@@ -15,10 +15,11 @@ import {
 } from '@kin/design-system';
 import { t } from '../lib/i18n';
 import { useProfile } from '../lib/profile-context';
+import { usePhoneColumn } from '../lib/screen-layout';
 
 export default function ProfileSetupScreen() {
   const { width } = useWindowDimensions();
-  const isWide = width > 600;
+  const isWide = usePhoneColumn(width);
   const { loading, error, completeProfile, checkUsername, clearError } =
     useProfile();
 

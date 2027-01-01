@@ -3,7 +3,7 @@
 // Run: node apps/mobile/scripts/generate-assets.js
 //
 // Assets: icon (1024, white bg for iOS), adaptive foreground/background (1024, RGBA),
-//         splash icon (512, RGBA), notification icon (96, white silhouette),
+//         splash icon (welcome lockup, RGBA), notification icon (96, white silhouette),
 //         favicon (32), PWA icons (192, 512), welcome logo (320, RGBA wordmark).
 //
 // Source artwork: assets/source/ — high-res transparent PNGs of the K mark,
@@ -34,4 +34,8 @@ for (const [n, d] of Object.entries(assets)) {
   fs.writeFileSync(p, Buffer.from(d, 'base64'));
   console.log(`  ${n} (${(fs.statSync(p).size / 1024).toFixed(1)} KB)`);
 }
+
+// Splash uses the founder welcome lockup so launch matches the first screen.
+fs.copyFileSync(path.join(dir, 'logo-welcome.png'), path.join(dir, 'splash-icon.png'));
+console.log(`  splash-icon.png (${(fs.statSync(path.join(dir, 'splash-icon.png')).size / 1024).toFixed(1)} KB)`);
 console.log('Done.');

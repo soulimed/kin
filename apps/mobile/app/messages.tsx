@@ -13,6 +13,8 @@ import { router } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
 import { KinText, colors, spacing } from '@kin/design-system';
 import { t } from '../lib/i18n';
+import { useLocale } from '../lib/locale-context';
+import { getBackChevron } from '../lib/locale-layout';
 
 async function getStoredToken(): Promise<string | null> {
   if (Platform.OS === 'web') {
@@ -68,6 +70,7 @@ function formatTime(dateStr: string): string {
 }
 
 export default function MessagesScreen() {
+  const { locale } = useLocale();
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -190,7 +193,7 @@ export default function MessagesScreen() {
       <View style={styles.header}>
         <View style={styles.headerTop}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-            <KinText variant="bodyLarge">←</KinText>
+            <KinText variant="bodyLarge">{getBackChevron(locale)}</KinText>
           </TouchableOpacity>
           <KinText variant="headingSmall" color={colors.kin.navy}>
             {t('messages')}

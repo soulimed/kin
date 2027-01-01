@@ -15,6 +15,7 @@ import { useRouter } from 'expo-router';
 import { KinText, KinAvatar, colors } from '@kin/design-system';
 import { useAuth } from '../../lib/auth-context';
 import { StoriesBar } from '../../components/StoriesBar';
+import { usePhoneColumn } from '../../lib/screen-layout';
 
 function getApiBase(): string {
   if (Platform.OS === 'web' && typeof globalThis !== 'undefined') {
@@ -54,7 +55,7 @@ export default function HomeScreen() {
   const { tokens } = useAuth();
   const router = useRouter();
   const { width } = useWindowDimensions();
-  const isWide = width > 600;
+  const isWide = usePhoneColumn(width);
 
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [loading, setLoading] = useState(false);

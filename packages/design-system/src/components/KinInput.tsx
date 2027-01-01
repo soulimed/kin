@@ -4,13 +4,13 @@ import {
   TextInput,
   TextInputProps,
   StyleSheet,
-  I18nManager,
 } from 'react-native';
 import { KinText } from './KinText';
 import { colors } from '../tokens/colors';
 import { spacing } from '../tokens/spacing';
 import { radius } from '../tokens/radius';
 import { fontFamilies } from '../tokens/typography';
+import { isRtlLayout } from '../rtl';
 
 interface KinInputProps extends TextInputProps {
   label?: string;
@@ -33,7 +33,7 @@ export function KinInput({ label, error, hint, style, ...rest }: KinInputProps) 
           styles.input,
           focused && styles.focused,
           error ? styles.errorBorder : undefined,
-          { textAlign: I18nManager.isRTL ? 'right' : 'left' },
+          { textAlign: isRtlLayout() ? 'right' : 'left' },
           style,
         ]}
         placeholderTextColor={colors.neutral[400]}

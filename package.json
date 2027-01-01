@@ -2,7 +2,7 @@
   "name": "kin",
   "version": "0.0.0",
   "private": true,
-  "description": "KIN \u2014 Tunisia-first digital ecosystem",
+  "description": "KIN — Tunisia-first digital ecosystem",
   "workspaces": [
     "packages/*",
     "apps/*"
@@ -21,10 +21,14 @@
     "test:all": "npm run typecheck && npm run lint && npm run backend:test && npm run backend:lint"
   },
   "dependencies": {
-    "expo-asset": "~11.0.5",
     "query-string": "^9.1.1"
   },
+  "overrides": {
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.2"
+  },
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.13.0"
   }
 }

@@ -10,7 +10,12 @@
     "web": {
       "bundler": "metro",
       "output": "single",
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "splash": {
+        "image": "./assets/splash-icon.png",
+        "backgroundColor": "#FFFFFF",
+        "resizeMode": "contain"
+      }
     },
     "plugins": [
       "expo-router",
@@ -18,14 +23,28 @@
       "expo-localization",
       "./plugins/withIosSceneDelegate",
       "./plugins/withAndroidKotlinVersion",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#FFFFFF",
+          "image": "./assets/splash-icon.png",
+          "resizeMode": "contain",
+          "imageWidth": 180,
+          "android": {
+            "image": "./assets/adaptive-icon.png",
+            "imageWidth": 160,
+            "backgroundColor": "#FFFFFF"
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
     },
     "splash": {
       "image": "./assets/splash-icon.png",
-      "backgroundColor": "#EDF2F7",
+      "backgroundColor": "#FFFFFF",
       "resizeMode": "contain"
     },
     "ios": {
@@ -48,7 +67,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#EDF2F7"
+        "backgroundColor": "#FFFFFF"
       },
       "package": "com.kin.app"
     }

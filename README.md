@@ -21,8 +21,6 @@ Private source repository for the **KIN** project — a Tunisia-first, people-fi
 | `docs/` | Project documentation |
 | `docs/phase-0/` | **Phase 0** business & technical planning pack |
 | `docs/phase-1/` | **Phase 1A** architecture, guides, design system docs |
-| `infrastructure/` | Infrastructure placeholders |
-| `scripts/` | Helper scripts |
 | `.env.example` | Environment variable template (no secrets) |
 | `CONTRIBUTING.md` | How to contribute and the branch/commit strategy |
 | `SECURITY.md` | How to report vulnerabilities |
